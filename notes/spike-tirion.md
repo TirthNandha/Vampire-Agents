@@ -21,9 +21,14 @@ Both ran on a throwaway clone of the target with `--prompt-permission-mode fail-
 
 The fix changed 4 lines in `test/express.json.js`: the input used to build each expected message. Each assertion still compares as before, and no test was removed or skipped. A rerun of the whole suite gave 1150 passing, 0 failing.
 
+## Through the Omega runner (Step 2 done)
+
+`src/tools/tirion.ts` started the real Tirion on a fresh copy of the target, with `config/tirion-settings.toml` naming `GEMINI_API_KEY`. It exited 0 with outcome `completed`, no refused approvals, and an estimated cost of $0.170. It made the same 4-line change, and the whole suite passed afterwards.
+
+The first try failed: setting `TIRION_BUILD_PROVIDER_PROFILE=google` and the key is not enough, because a settings file must name the variable that holds the key.
+
 ## Not verified yet
 
-- `TIRION_BUILD_PROVIDER_PROFILE=google` with no settings record, which `src/tools/tirion.ts` relies on.
 - Exit codes 75 and 143 (taken from `tirion --help` and PLAN.md, not observed).
 - A live call from the Omega agents to Gemini's OpenAI-compatible endpoint.
 
