@@ -1,0 +1,105 @@
+import { spawn } from "node:child_process";
+import type { Env } from "../config.js";
+
+export interface RunResult {
+  stdout: string;
+  stderr: string;
+  /** Null when the command could not start or was killed. */
+  status: number | null;
+  timedOut: boolean;
+}
+
+export interface RunOptions {
+  cwd: string;
+  timeoutMs?: number;
+  /** Added to the cleaned environment. This is the only way a secret reaches a command. */
+  env?: Record<string, string>;
+}
+
+export type Run = (command: string, args: readonly string[], options: RunOptions) => Promise<RunResult>;
+
+export class CommandError extends Error {
+  override name = "CommandError";
+}
+
+const SECRET_NAME = /(KEY|TOKEN|SECRET|PASSWORD|WEBHOOK_URL)$/;
+
+/** The environment without secrets: the target's code and its dependencies run with this. */
+export function cleanEnv(env: Env): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(env).filter((entry): entry is [string, string] => !SECRET_NAME.test(entry[0]) && entry[1] !== undefined)
+  );
+}
+
+/** Runs one command with a time limit. A timeout kills the whole process group. */
+export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {} }) =>
+  new Promise((resolve) => {
+    const child = spawn(command, args, {
+      cwd,
+      env: { ...cleanEnv(process.env), ...env },
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true
+    });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        process.kill(-(child.pid as number), "SIGKILL");
+      } catch {
+        // already gone
+      }
+    }, timeoutMs);
+    const settle = (status: number | null, error = "") => {
+      clearTimeout(timer);
+      resolve({
+        stdout: Buffer.concat(out).toString("utf8"),
+        stderr: Buffer.concat(err).toString("utf8") || error,
+        status,
+        timedOut
+      });
+    };
+    child.stdout.on("data", (chunk: Buffer) => out.push(chunk));
+    child.stderr.on("data", (chunk: Buffer) => err.push(chunk));
+    child.on("error", (error) => settle(null, error.message));
+    child.on("close", (status) => settle(status));
+  });
+
+/** Describes a failed command in one line. */
+export function failure(command: string, args: readonly string[], result: RunResult): CommandError {
+  const why = result.timedOut ? "timed out" : `exited ${result.status}`;
+  const detail = result.stderr.trim().split("\n").slice(-3).join(" ");
+  return new CommandError(`${command} ${args.join(" ")} ${why}: ${detail}`);
+}
+
+/** Runs a command and returns its stdout, throwing unless it exited 0. */
+export async function mustRun(
+  exec: Run,
+  command: string,
+  args: readonly string[],
+  options: RunOptions
+): Promise<string> {
+  const result = await exec(command, args, options);
+  if (result.status !== 0) {
+    throw failure(command, args, result);
+  }
+  return result.stdout;
+}
+
+export interface RetryOptions {
+  attempts?: number;
+  backoffMs?: number;
+}
+
+/** For network calls: tries again after a failure, waiting longer each time. */
+export async function retry<T>(work: () => Promise<T>, { attempts = 3, backoffMs = 2000 }: RetryOptions = {}): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await work();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      await new Promise((resolve) => setTimeout(resolve, backoffMs * attempt));
+    }
+  }
+}
