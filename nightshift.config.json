@@ -1,0 +1,16 @@
+{
+  "target": {
+    "repo": "TirthNandha/express-nightshift",
+    "path": "../express-nightshift",
+    "baseBranch": "baseline"
+  },
+  "budgets": {
+    "maxNightUsd": 10,
+    "maxItemUsd": 1
+  },
+  "limits": {
+    "fixAttempts": 3,
+    "gateTimeoutMinutes": 20,
+    "tirionTimeoutSeconds": 1200
+  }
+}
