@@ -19,10 +19,10 @@ Missing any of the first eleven rows stops the project from being judged or cost
 | Requirement | How we meet it | Due | Status |
 | --- | --- | --- | --- |
 | Every team member registered | Each member registers with a WeMakeDevs account | Fri 18 Dec | To do |
-| Public repo started during the hackathon | `Vampires-Agents` created on 18 Dec and still empty | Fri 18 Dec | To do |
-| Tirion is the main build tool | Plan in Tirion first, build in Tirion, commit as you go; list Claude Code and any other AI tool in the README | All week | To do |
-| Agents run on Omega | Install only `@future-agi/omega-core`, `@future-agi/omega-sdk` and `@future-agi/omega-memory`; never anything from the `@omega` scope | Fri 18 Dec | To do |
-| Repo on SonarQube Cloud, gate passing on main, on real code | CI-based analysis with test coverage on every push to `Vampires-Agents` | Sat 19 Dec | To do |
+| Public repo started during the hackathon | `TirthNandha/Vampires-Agents`, public, created on 18 Dec | Fri 18 Dec | Done |
+| Tirion is the main build tool | Plan in Tirion first, build in Tirion, commit as you go; list Claude Code and any other AI tool in the README | All week | In progress: AI tools list goes in the README |
+| Agents run on Omega | Install only `@future-agi/omega-core`, `@future-agi/omega-sdk` and `@future-agi/omega-memory`; never anything from the `@omega` scope | Fri 18 Dec | In progress: packages installed, no agents yet |
+| Repo on SonarQube Cloud, gate passing on main, on real code | CI-based analysis with test coverage on every push to `Vampires-Agents` | Sat 19 Dec | Done: gate passing on 18 Dec; keep it green |
 | Clear agent roles | Named agents with one job each (see Step 3) | Sat 19 Dec | To do |
 | Readable, timestamped run log in `runs/` | One line per step: time, step, result | Sat 19 Dec | To do |
 | Agents rely on Tirion and SonarQube to check work | Tirion fixes with SonarQube checks connected; the verifier waits for the gate on each PR | Sun 20 Dec | To do |
@@ -32,12 +32,12 @@ Missing any of the first eleven rows stops the project from being judged or cost
 | README | What the agents do, how to run them, setup steps, `.env.example`, AI tools used, how to run the pull-the-plug test | Mon 21 Dec | To do |
 | Submit the SonarQube Cloud project link | From the `Vampires-Agents` project page | Wed 23 Dec | To do |
 | Submit the 6-hour run log | Link to the file in `runs/` | Wed 23 Dec | To do |
-| Feedback form on Tirion and Omega | Keep a friction log all week, then fill it in | Wed 23 Dec | To do |
+| Feedback form on Tirion and Omega | Keep a friction log all week, then fill it in | Wed 23 Dec | In progress: `notes/friction.md` |
 | Project page on WeMakeDevs | Submit by 6 PM, not midnight | Wed 23 Dec | To do |
 | Own time and computer, no employer code or secrets | Personal machine and accounts only | All week | To do |
 | Bonus: best morning report | Honest, useful, fun report (Step 5) | Sun 20 Dec | To do |
 | Bonus: social posts on X and LinkedIn | Say it is for the Night Shift hackathon; tag Sonar, Future AGI and WeMakeDevs; live before close | Tue 22 Dec | To do |
-| Draw: star Omega on GitHub | Star `future-agi/omega` | Fri 18 Dec | To do |
+| Draw: star Omega on GitHub | Star `future-agi/omega` | Fri 18 Dec | Done |
 
 Judges run the pull-the-plug test themselves on finalists, so the README must let a stranger reproduce it in a few commands.
 
