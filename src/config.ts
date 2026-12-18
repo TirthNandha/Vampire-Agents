@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 
 /** Settings for one night, read from nightshift.config.json. */
 export interface NightshiftConfig {
-  target: { repo: string; path: string; baseBranch: string };
+  target: { repo: string; path: string; baseBranch: string; sonarProjectKey: string };
   budgets: { maxNightUsd: number; maxItemUsd: number };
   limits: { fixAttempts: number; gateTimeoutMinutes: number; tirionTimeoutSeconds: number };
 }
@@ -65,7 +65,8 @@ export function parseConfig(raw: unknown, env: Env = {}): NightshiftConfig {
     target: {
       repo,
       path: env["TARGET_REPO_PATH"] || text(target["path"], "target.path"),
-      baseBranch: text(target["baseBranch"], "target.baseBranch")
+      baseBranch: text(target["baseBranch"], "target.baseBranch"),
+      sonarProjectKey: text(target["sonarProjectKey"], "target.sonarProjectKey")
     },
     budgets: { maxNightUsd, maxItemUsd },
     limits: {

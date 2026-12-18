@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ConfigError, loadConfig, parseConfig } from "../src/config.js";
 
 const valid = () => ({
-  target: { repo: "owner/express-nightshift", path: "../target", baseBranch: "baseline" },
+  target: { repo: "owner/express-nightshift", path: "../target", baseBranch: "baseline", sonarProjectKey: "key" },
   budgets: { maxNightUsd: 10, maxItemUsd: 1 },
   limits: { fixAttempts: 3, gateTimeoutMinutes: 20, tirionTimeoutSeconds: 1200 }
 });
@@ -41,6 +41,7 @@ describe("parseConfig", () => {
     ["target", "repo", "", "non-empty string"],
     ["target", "path", 7, "non-empty string"],
     ["target", "baseBranch", "  ", "non-empty string"],
+    ["target", "sonarProjectKey", undefined, "non-empty string"],
     ["budgets", "maxNightUsd", 0, "above 0"],
     ["budgets", "maxItemUsd", "1", "above 0"],
     ["budgets", "maxItemUsd", 11, "must not exceed"],
