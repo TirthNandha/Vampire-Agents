@@ -118,7 +118,13 @@ export function createRunLog(options: {
     if (endsMidLine(file)) appendFileSync(file, "\n");
   }
   const secrets = secretsFrom(env);
-  const clean = (text: string) => redact(text, secrets).replaceAll(/\s*[\r\n]+\s*/g, " ");
+  // One event per line, so line breaks become spaces
+  const clean = (text: string) =>
+    redact(text, secrets)
+      .split(/[\r\n]/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join(" ");
 
   return {
     textFile,
