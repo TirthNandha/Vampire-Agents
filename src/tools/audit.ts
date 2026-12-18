@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { failure, retry, type RetryOptions, type Run } from "./exec.js";
+import { failure, mustRun, retry, type RetryOptions, type Run } from "./exec.js";
 
 export interface Advisory {
   title: string;
@@ -33,6 +33,8 @@ export interface ScoutedPackage {
 }
 
 export interface ScoutReport {
+  /** The Node versions the project says it supports, from package.json engines. */
+  nodeEngine?: string;
   packages: ScoutedPackage[];
 }
 
@@ -51,6 +53,7 @@ interface AuditJson {
 interface Manifest {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  engines?: { node?: string };
 }
 
 interface Tree {
@@ -164,5 +167,20 @@ export async function scout(options: {
       ...(await describe(name))
     });
   }
-  return { packages };
+  const nodeEngine = manifest.engines?.node;
+  return { ...(nodeEngine === undefined ? {} : { nodeEngine }), packages };
+}
+
+/** The Node versions one release declares, or undefined when it declares none. */
+export async function nodeEngineOf(options: {
+  dir: string;
+  exec: Run;
+  name: string;
+  version: string;
+  retries?: RetryOptions;
+}): Promise<string | undefined> {
+  const { dir, exec, name, version, retries } = options;
+  const args = ["view", `${name}@${version}`, "engines.node", "--json"];
+  const out = await retry(() => mustRun(exec, "npm", args, { cwd: dir, timeoutMs: COMMAND_TIMEOUT_MS }), retries);
+  return out.trim() === "" ? undefined : parse<string>(out, "npm view");
 }

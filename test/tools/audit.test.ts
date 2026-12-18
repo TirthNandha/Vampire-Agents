@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { chainsTo, scout } from "../../src/tools/audit.js";
+import { chainsTo, nodeEngineOf, scout } from "../../src/tools/audit.js";
 import type { Run, RunResult } from "../../src/tools/exec.js";
 
 const advisory = { title: "Prototype pollution", url: "https://example/1", severity: "high", range: "<6.7.3" };
@@ -108,6 +108,23 @@ describe("scout", () => {
   it("fails when the lock file does not list a vulnerable copy", async () => {
     write("package-lock.json", { packages: {} });
     await expect(scout({ dir, exec: npm(), retries })).rejects.toThrow("is not in package-lock.json");
+  });
+});
+
+describe("nodeEngineOf", () => {
+  const answer =
+    (stdout: string): Run =>
+    async (_command, args) => {
+      expect(args.slice(0, 3)).toEqual(["view", "qs@6.7.3", "engines.node"]);
+      return { stdout, stderr: "", status: 0, timedOut: false };
+    };
+
+  it.each([
+    ['">=0.6"\n', ">=0.6"],
+    ["\n", undefined]
+  ])("reads %j", async (stdout, expected) => {
+    const engine = await nodeEngineOf({ dir: ".", exec: answer(stdout), name: "qs", version: "6.7.3" });
+    expect(engine).toBe(expected);
   });
 });
 
