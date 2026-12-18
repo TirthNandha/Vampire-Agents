@@ -7,7 +7,7 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | # | Decision |
 | --- | --- |
 | 1 | Node 22 LTS everywhere: crew, target baseline and both CI pipelines (`.nvmrc` plus `engines`). |
-| 2 | The target is `TirthNandha/express-nightshift`. The crew repo stays `himanshu-systems/Vampires-Agents`. |
+| 2 | The target is `TirthNandha/express-nightshift`. The crew repo is `TirthNandha/Vampires-Agents` (moved from `himanshu-systems` on 18 Dec, full history kept). |
 | 3 | The 4 `express.json` tests that fail on Node's error wording are one flagged "needs you" item. Tirion may change only the expected wording, never loosen an assertion; the PR stays a draft. |
 | 4 | One human setup commit to the target's `baseline` (CI, Sonar config, c8) before night 1. "Never push to baseline" applies to the crew only. |
 | 5 | Major means the first non-zero version number changes (1.x→2.x, 0.4→0.7). Majors and runtime jumps are parked, not attempted. |
@@ -30,7 +30,7 @@ Every task follows AGENTS.md: idempotent steps, atomic checkpoints, vitest tests
 | Task | What it does | Files | Proven by | PLAN section |
 | --- | --- | --- | --- | --- |
 | T2.1 | Crew scaffold, with a config loader that rejects missing or invalid budgets and target | `package.json` (ESM, `engines >=22.18 <23`, scripts `nightshift`, `test`, `demo:pull-the-plug`), `.nvmrc`, `tsconfig.json` (strict), `vitest.config.ts` (lcov to `coverage/lcov.info`), `.gitignore`, `.env.example` (`GEMINI_API_KEY`, `GITHUB_TOKEN`, `SONAR_TOKEN`, `SONAR_ORG`, `TARGET_REPO_PATH`, `DISCORD_WEBHOOK_URL`), `nightshift.config.json`, `src/config.ts` | `test/config.test.ts` | Step 1 crew repo; Step 3 Budgets |
-| T2.2 | Crew CI | `.github/workflows/ci.yml` (Node 22, `npm ci`, vitest with coverage, SonarQube Cloud scan, gitleaks), `sonar-project.properties` | Green gate on crew `main` with real code. Needs Himanshu to import the project and add `SONAR_TOKEN`. | Step 1 SonarQube Cloud |
+| T2.2 | Crew CI | `.github/workflows/ci.yml` (Node 22, `npm ci`, vitest with coverage, SonarQube Cloud scan, gitleaks), `sonar-project.properties` | Green gate on crew `main` with real code. Needs Tirth to import the project into SonarQube Cloud (CI-based analysis) and add `SONAR_TOKEN`. | Step 1 SonarQube Cloud |
 | T2.3 | Atomic JSON writes (temp file, then rename) | `src/state/atomic.ts` | `test/state/atomic.test.ts`: a crash mid-write leaves the old file whole | Step 4 Saving progress |
 | T2.4 | Run log: Step 4 line format plus JSONL, with token redaction | `src/tools/log.ts` | `test/tools/log.test.ts`: format, RESUME, PARK and BUDGET lines, redaction | Step 4 The run log |
 | T2.5 | Target setup (the one human setup commit) | `gh repo fork expressjs/express --fork-name express-nightshift`; tag 4.17.1 pushed to `baseline` and made the default; on `baseline`: `.github/workflows/ci.yml` (Node 22, mocha without `--bail`, c8 lcov, Sonar scan), `sonar-project.properties`, `.nvmrc` | A test PR on the fork shows CI and a gate result | Step 1 target repo; Risks "How to use it" |
@@ -146,7 +146,7 @@ Gaps found in PLAN.md and how they were closed:
 
 External dependencies, not open decisions:
 
-1. Himanshu imports the crew repo into SonarQube Cloud and adds `SONAR_TOKEN`, or grants Tirth admin.
+1. Tirth imports `TirthNandha/Vampires-Agents` into SonarQube Cloud (CI-based analysis) and adds `SONAR_TOKEN` as a repository secret.
 2. The organisers confirm pm2 restarts on Discord.
 3. Gemini model IDs and prices are picked in T3.1.
 4. The second target is decided after the T4.12 dry run.

@@ -8,7 +8,7 @@ We are building an Omega crew that works through a repo’s vulnerable and outda
 
 **Decision 1: Tirion is the main coding tool, not Claude Code.** The rules say Tirion must be the main tool, any other AI tool must be listed in the README, and the demo must show Tirion building. Tirion can use a Claude plan or API key as its model, so you can keep working with Claude inside Tirion. We build in Tirion directly: Plan mode first, then Build, committing as we go. The exact prompts are in the Tirion prompts tab. Any other AI tool used for help goes in the README.
 
-**Decision 2: two repos.** `Vampires-Agents` ([github.com/himanshu-systems/Vampires-Agents](https://github.com/himanshu-systems/Vampires-Agents)) is the crew: TypeScript on Omega, the submission repo, connected to SonarQube Cloud with a green gate on real code. `express-nightshift` is the target: a fork of an old Express release that the crew works on.
+**Decision 2: two repos.** `Vampires-Agents` ([github.com/TirthNandha/Vampires-Agents](https://github.com/TirthNandha/Vampires-Agents), moved from `himanshu-systems` on 18 Dec) is the crew: TypeScript on Omega, the submission repo, connected to SonarQube Cloud with a green gate on real code. `express-nightshift` is the target: a fork of an old Express release that the crew works on.
 
 **Decision 3: core first, extras later.** The core is scan, reachability triage, upgrade, test, Tirion fix, draft PR, SonarQube gate and report. Runtime end-of-life, secrets and container images come only after a clean overnight run.
 
@@ -60,7 +60,7 @@ By the end of tonight both repos exist, both tools run, and SonarQube Cloud anal
 
 ### The crew repo: `Vampires-Agents`
 
-1. `gh repo clone himanshu-systems/Vampires-Agents && cd Vampires-Agents`
+1. `gh repo clone TirthNandha/Vampires-Agents && cd Vampires-Agents`
 2. Open Tirion in the folder and use **Plan** mode first. Paste the hackathon’s starter prompt from the hackathon page, then add: *“The project is a TypeScript Omega crew that upgrades vulnerable dependencies in another repo overnight. Use only @future-agi/omega-core, @future-agi/omega-sdk and @future-agi/omega-memory. Set up TypeScript, vitest with lcov coverage, a .env.example, an AGENTS.md with these rules, and a runs/ folder.”*
 3. Switch to **Build** mode, let Tirion scaffold it, run the tests, and commit. Commit after every working change from now on; the commit history is evidence that Tirion built it.
 4. Create `AGENTS.md` (Tirion’s project instructions file) with the rules from the summary: Omega packages only from `@future-agi`, every step idempotent, never push to `main` of the target, log every step to `runs/`.
