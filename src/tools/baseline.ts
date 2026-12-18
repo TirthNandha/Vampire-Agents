@@ -72,7 +72,9 @@ export function parseMochaReport(output: string): TestResults {
   if (!tests || passes === undefined || pending === undefined || failures === undefined) {
     throw new BaselineError("mocha report has no test results");
   }
-  const failing = (report.failures ?? []).map((failure) => failure.fullTitle ?? "(unnamed)").sort();
+  const failing = (report.failures ?? [])
+    .map((failure) => failure.fullTitle ?? "(unnamed)")
+    .sort((a, b) => a.localeCompare(b));
   return { tests, passes, pending, failures, failing };
 }
 
