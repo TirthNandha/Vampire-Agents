@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { checkIntegrity } from "../../src/tools/integrity.js";
+
+const change = (path: string, ...lines: string[]) =>
+  [`diff --git a/${path} b/${path}`, "index 1..2 100644", `--- a/${path}`, `+++ b/${path}`, "@@ -1 +1 @@", ...lines].join(
+    "\n"
+  ) + "\n";
+
+describe("checkIntegrity", () => {
+  it("accepts library and package.json changes, and an edited expectation", () => {
+    const diff =
+      change("package.json", '-"qs": "6.7.0"', '+"qs": "6.15.0"') +
+      change("lib/express.js", "-it('not a test file', fn)") +
+      change("test/express.json.js", "-  .expect(400, parseError('#rue'))", "+  .expect(400, parseError('#'))");
+    expect(checkIntegrity(diff)).toEqual([]);
+    expect(checkIntegrity("")).toEqual([]);
+  });
+
+  it("accepts a test that is rewritten under the same title", () => {
+    const diff = change("test/a.js", "-it('works', function () {})", "+it('works', (done) => done())");
+    expect(checkIntegrity(diff)).toEqual([]);
+  });
+
+  it.each([
+    "it.skip('a', fn)",
+    "describe.only('a', fn)",
+    "xit('a', fn)",
+    "xdescribe ('a', fn)",
+    "  this.skip()"
+  ])("rejects an added %s", (line) => {
+    const problems = checkIntegrity(change("test/a.js", `+${line}`));
+    expect(problems).toEqual([`test/a.js: adds ${line.trim()}`]);
+  });
+
+  it("rejects a removed or commented-out test", () => {
+    const diff = change("test/a.js", '-it("first", fn)', "-describe('group', fn)", "+// gone");
+    expect(checkIntegrity(diff)).toEqual([
+      'test/a.js: removes the test "first"',
+      'test/a.js: removes the test "group"'
+    ]);
+  });
+
+  it("rejects one of two equal titles disappearing", () => {
+    const diff = change("lib/a.test.js", "-it('same', one)", "-it('same', two)", "+it('same', one)");
+    expect(checkIntegrity(diff)).toEqual(['lib/a.test.js: removes the test "same"']);
+  });
+
+  it("rejects a deleted test file", () => {
+    const diff = "diff --git a/test/a.js b/test/a.js\ndeleted file mode 100644\n--- a/test/a.js\n+++ /dev/null\n";
+    expect(checkIntegrity(diff)).toEqual(["test/a.js: test file deleted"]);
+  });
+
+  it.each([".github/workflows/ci.yml", ".github/known-failures.json", "sonar-project.properties", "test/mocha.opts", ".mocharc.json"])(
+    "rejects a change to %s",
+    (path) => {
+      expect(checkIntegrity(change(path, "+x"))).toEqual([`${path}: changes what CI or the tests run`]);
+    }
+  );
+
+  it("handles a change with no content lines", () => {
+    expect(checkIntegrity("diff --git a/test/a.js b/test/a.js\nold mode 100644\nnew mode 100755\n")).toEqual([]);
+  });
+});
