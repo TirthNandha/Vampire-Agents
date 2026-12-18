@@ -1,0 +1,14 @@
+# Settings for the crew's own Tirion home, kept apart from your personal ~/.tirion.
+# This names the variable that holds the key. Never write the key itself here.
+schema_version = 1
+
+[provider_profiles.google]
+service = "google"
+authentication.primary = { source = "environment", name = "GEMINI_API_KEY" }
+
+[model_profiles.fixer]
+provider_profile = "google"
+base_model = "gemini-4-neon"
+
+[roles]
+build = "fixer"

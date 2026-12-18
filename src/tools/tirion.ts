@@ -8,7 +8,7 @@ import {
   type SubagentSessionStatus
 } from "@future-agi/omega-core";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Env } from "../config.js";
 
@@ -40,8 +40,10 @@ export interface TirionRun {
 }
 
 export interface TirionRunnerOptions {
-  /** Folder for session records and raw results. It must not be committed. */
+  /** Folder for session records, raw results and Tirion's home. It must not be committed. */
   stateDir: string;
+  /** The crew's Tirion settings. They name the variable holding the Gemini key. */
+  settingsFile: string;
   env: Env;
   timeoutSeconds: number;
   /** Extra time for Tirion to write its result after its own timeout, before it is killed. */
@@ -116,6 +118,10 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   const stateDir = resolve(options.stateDir);
   const results = join(stateDir, "tirion-results");
   mkdirSync(results, { recursive: true });
+  // Tirion gets its own home, so the crew never depends on the user's personal settings
+  const home = join(stateDir, "tirion-home");
+  mkdirSync(join(home, "config"), { recursive: true });
+  copyFileSync(options.settingsFile, join(home, "config", "user-settings.toml"));
 
   const store = new FileSubagentSessionStore(join(stateDir, "subagent-sessions.json"));
   const supervisor = new SubagentSupervisor({ store, runner: new CommandSubagentRunner() });
@@ -142,8 +148,7 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
           "--timeout", String(timeoutSeconds),
           "--result-file", resultFile
         ],
-        // Chooses Gemini for this launch only; the user's Tirion settings stay as they are
-        env: { GEMINI_API_KEY: key, TIRION_BUILD_PROVIDER_PROFILE: "google" },
+        env: { GEMINI_API_KEY: key, TIRION_HOME: home },
         timeoutMs: (timeoutSeconds + graceSeconds) * 1000
       });
       // inheritEnv false: the GitHub and SonarQube tokens never reach Tirion

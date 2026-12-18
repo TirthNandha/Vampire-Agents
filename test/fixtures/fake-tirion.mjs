@@ -23,7 +23,7 @@ if (prompt === "hang") {
     args,
     prompt,
     cwd: process.cwd(),
-    providerProfile: process.env.TIRION_BUILD_PROVIDER_PROFILE,
+    home: process.env.TIRION_HOME,
     hasKey: Boolean(process.env.GEMINI_API_KEY),
     sawParentSecret: Boolean(process.env.PARENT_SECRET)
   };

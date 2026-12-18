@@ -1,6 +1,6 @@
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,7 @@ describe("createTirionRunner", () => {
     dir = realpathSync(mkdtempSync(join(tmpdir(), "nightshift-tirion-")));
     // Omega encrypts the session file with a key kept in its home; keep tests out of ~/.omega
     vi.stubEnv("OMEGA_HOME", join(dir, "omega-home"));
+    writeFileSync(join(dir, "settings.toml"), "schema_version = 1\n");
   });
   afterEach(() => {
     runners.splice(0).forEach((runner) => runner.dispose());
@@ -27,6 +28,7 @@ describe("createTirionRunner", () => {
   const create = (overrides: Partial<TirionRunnerOptions> = {}) => {
     const runner = createTirionRunner({
       stateDir: join(dir, "state"),
+      settingsFile: join(dir, "settings.toml"),
       env: { GEMINI_API_KEY: KEY },
       timeoutSeconds: 20,
       command: [process.execPath, fake],
@@ -54,7 +56,7 @@ describe("createTirionRunner", () => {
     expect(seen).toMatchObject({
       prompt: "fix the tests",
       cwd: dir,
-      providerProfile: "google",
+      home: join(dir, "state", "tirion-home"),
       hasKey: true,
       sawParentSecret: false
     });
@@ -62,6 +64,7 @@ describe("createTirionRunner", () => {
       "--prompt - --format result-json --prompt-permission-mode fail-on-ask --mode build " +
         "--access workspace --shell-sandbox required --build-base-model gemini-4-neon --timeout 20 --result-file "
     );
+    expect(readFileSync(join(seen.home, "config", "user-settings.toml"), "utf8")).toBe("schema_version = 1\n");
   });
 
   it("saves each run as a session, without the key", async () => {
