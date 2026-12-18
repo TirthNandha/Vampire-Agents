@@ -6,6 +6,8 @@
 node_modules/
 dist/
 coverage/
+# Session records and raw Tirion results: may hold unredacted output
+runs/state/
 .omega/
 .scannerwork/
 .DS_Store

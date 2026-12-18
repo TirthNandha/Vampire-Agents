@@ -1,0 +1,131 @@
+import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTirionRunner, type TirionRunner, type TirionRunnerOptions } from "../../src/tools/tirion.js";
+
+const fake = fileURLToPath(new URL("../fixtures/fake-tirion.mjs", import.meta.url));
+const KEY = "fake-gemini-value";
+
+describe("createTirionRunner", () => {
+  let dir: string;
+  const runners: TirionRunner[] = [];
+  beforeEach(() => {
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "nightshift-tirion-")));
+    // Omega encrypts the session file with a key kept in its home; keep tests out of ~/.omega
+    vi.stubEnv("OMEGA_HOME", join(dir, "omega-home"));
+  });
+  afterEach(() => {
+    runners.splice(0).forEach((runner) => runner.dispose());
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const create = (overrides: Partial<TirionRunnerOptions> = {}) => {
+    const runner = createTirionRunner({
+      stateDir: join(dir, "state"),
+      env: { GEMINI_API_KEY: KEY },
+      timeoutSeconds: 20,
+      command: [process.execPath, fake],
+      ...overrides
+    });
+    runners.push(runner);
+    return runner;
+  };
+  const sessions = () => new FileSubagentSessionStore(join(dir, "state", "subagent-sessions.json"));
+
+  it("runs headless in the worktree and reads the result", async () => {
+    vi.stubEnv("PARENT_SECRET", "must-not-leak");
+    const run = await create().run({ itemId: "qs", prompt: "fix the tests", mode: "build" }, dir);
+
+    expect(run).toMatchObject({
+      ok: true,
+      status: "succeeded",
+      exitCode: 0,
+      outcome: "completed",
+      retryable: false,
+      model: "gemini-4-neon"
+    });
+    expect(run.costUsd).toBeCloseTo(0.033225);
+    const seen = JSON.parse(run.finalText);
+    expect(seen).toMatchObject({
+      prompt: "fix the tests",
+      cwd: dir,
+      providerProfile: "google",
+      hasKey: true,
+      sawParentSecret: false
+    });
+    expect(seen.args.join(" ")).toContain(
+      "--prompt - --format result-json --prompt-permission-mode fail-on-ask --mode build " +
+        "--access workspace --shell-sandbox required --build-base-model gemini-4-neon --timeout 20 --result-file "
+    );
+  });
+
+  it("saves each run as a session, without the key", async () => {
+    await create().run({ itemId: "@scope/pkg", prompt: "explain", mode: "ask" }, dir);
+    const saved = await sessions().list();
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ status: "succeeded", metadata: { itemId: "@scope/pkg" } });
+    // The file is encrypted, so check the decoded records
+    expect(JSON.stringify(saved)).not.toContain(KEY);
+  });
+
+  it("reports a refused approval as not ok", async () => {
+    const run = await create().run({ itemId: "qs", prompt: "deny", mode: "build" }, dir);
+    expect(run).toMatchObject({ ok: false, status: "failed", exitCode: 1, denials: 1, error: "approval refused" });
+    expect(run.costUsd).toBeUndefined();
+  });
+
+  it("marks a dropped provider connection as retryable", async () => {
+    const run = await create().run({ itemId: "qs", prompt: "drop", mode: "build" }, dir);
+    expect(run).toMatchObject({ ok: false, exitCode: 75, retryable: true, finalText: "" });
+  });
+
+  it("kills a run that overstays its timeout", async () => {
+    const runner = create({ timeoutSeconds: 1, graceSeconds: 0 });
+    const run = await runner.run({ itemId: "qs", prompt: "hang", mode: "build" }, dir);
+    expect(run).toMatchObject({ ok: false, status: "timed_out" });
+  });
+
+  it("cancels runs in flight when stopped", async () => {
+    const runner = create();
+    const pending = runner.run({ itemId: "qs", prompt: "hang", mode: "build" }, dir);
+    await vi.waitFor(async () => expect((await sessions().list())[0]?.status).toBe("running"));
+    await runner.stop("terminal closed");
+    expect(await pending).toMatchObject({ ok: false, status: "cancelled" });
+  });
+
+  it("finds only items whose latest run was cut off by a dead process", async () => {
+    const deadPid = spawnSync(process.execPath, ["-e", ""]).pid;
+    const record = (id: string, itemId: string | undefined, over: Partial<SubagentSessionRecord>) => ({
+      id,
+      task: "t",
+      profileId: "tirion-fixer",
+      profileName: "Tirion",
+      runtime: "shell" as const,
+      status: "running" as const,
+      createdAt: "2026-12-19T01:00:00.000Z",
+      updatedAt: "2026-12-19T01:00:00.000Z",
+      budget: { maxDurationMs: 1000 },
+      supervisorProcessId: deadPid,
+      ...(itemId === undefined ? {} : { metadata: { itemId } }),
+      ...over
+    });
+    const runner = create();
+    const store = sessions();
+    await store.save(record("1", "orphaned", {}));
+    await store.save(record("2", "still-running", { supervisorProcessId: process.pid }));
+    await store.save(record("3", "retried", {}));
+    await store.save(record("4", "retried", { status: "succeeded", createdAt: "2026-12-19T02:00:00.000Z" }));
+    await store.save(record("5", undefined, {}));
+
+    expect(await runner.interruptedItems()).toEqual(["orphaned"]);
+  });
+
+  it("refuses to start without a key", () => {
+    expect(() => create({ env: {} })).toThrow("GEMINI_API_KEY is not set");
+  });
+});

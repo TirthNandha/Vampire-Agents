@@ -1,0 +1,182 @@
+import {
+  CommandSubagentRunner,
+  FileSubagentSessionStore,
+  LocalSandbox,
+  SubagentSupervisor,
+  createShellSubagentProfile,
+  type SubagentSessionRecord,
+  type SubagentSessionStatus
+} from "@future-agi/omega-core";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import type { Env } from "../config.js";
+
+/** The stronger model, for fixes. The agents' cheaper model is in src/models.ts. */
+export const FIXER_MODEL = "gemini-4-neon";
+
+export interface TirionTask {
+  /** The queue item this run belongs to; a restart uses it to find interrupted work. */
+  itemId: string;
+  prompt: string;
+  mode: "ask" | "build";
+}
+
+export interface TirionRun {
+  /** True only when Tirion exited 0 and reported the task completed. */
+  ok: boolean;
+  status: SubagentSessionStatus;
+  exitCode: number;
+  /** Exit 75: the provider connection dropped and a rerun is safe. */
+  retryable: boolean;
+  outcome: string | undefined;
+  finalText: string;
+  /** The model Tirion says it used. */
+  model: string | undefined;
+  /** Tirion's own estimate. Undefined when it wrote no result, for example after a timeout. */
+  costUsd: number | undefined;
+  denials: number;
+  error: string | undefined;
+}
+
+export interface TirionRunnerOptions {
+  /** Folder for session records and raw results. It must not be committed. */
+  stateDir: string;
+  env: Env;
+  timeoutSeconds: number;
+  /** Extra time for Tirion to write its result after its own timeout, before it is killed. */
+  graceSeconds?: number;
+  command?: readonly [string, ...string[]];
+  model?: string;
+}
+
+export interface TirionRunner {
+  run(task: TirionTask, worktree: string): Promise<TirionRun>;
+  /** Items whose latest run was cut off because the process supervising it died. */
+  interruptedItems(): Promise<string[]>;
+  /** Cancels every run in flight, so closing the crew does not leave Tirion working. */
+  stop(reason: string): Promise<void>;
+  dispose(): void;
+}
+
+interface ResultJson {
+  outcome?: { status?: string };
+  final_text?: string;
+  effective_model?: string;
+  usage?: { session?: { estimated_usd_micros?: number } };
+  permissions?: { denied?: number };
+  error?: string;
+}
+
+const FINISHED: ReadonlySet<SubagentSessionStatus> = new Set(["succeeded", "failed", "timed_out", "cancelled"]);
+
+function readResult(file: string): ResultJson | undefined {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as ResultJson;
+  } catch {
+    return undefined;
+  }
+}
+
+function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): TirionRun {
+  const exitCode = session.result?.exitCode ?? -1;
+  const outcome = result?.outcome?.status;
+  const micros = result?.usage?.session?.estimated_usd_micros;
+  return {
+    ok: session.status === "succeeded" && outcome === "completed",
+    status: session.status,
+    exitCode,
+    retryable: exitCode === 75,
+    outcome,
+    finalText: result?.final_text ?? "",
+    model: result?.effective_model,
+    costUsd: micros === undefined ? undefined : micros / 1_000_000,
+    denials: result?.permissions?.denied ?? 0,
+    error: result?.error ?? session.error
+  };
+}
+
+function isAlive(pid: number | undefined): boolean {
+  if (pid === undefined) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/** Runs Tirion headless and records every run as an Omega subagent session. */
+export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
+  const { env, timeoutSeconds, graceSeconds = 30, command = ["tirion"], model = FIXER_MODEL } = options;
+  const key = env["GEMINI_API_KEY"];
+  if (!key) {
+    throw new Error("GEMINI_API_KEY is not set");
+  }
+  const stateDir = resolve(options.stateDir);
+  const results = join(stateDir, "tirion-results");
+  mkdirSync(results, { recursive: true });
+
+  const store = new FileSubagentSessionStore(join(stateDir, "subagent-sessions.json"));
+  const supervisor = new SubagentSupervisor({ store, runner: new CommandSubagentRunner() });
+  const active = new Set<string>();
+
+  return {
+    async run(task, worktree) {
+      const resultFile = join(results, `${task.itemId.replaceAll(/[^\w.-]/g, "_")}-${randomUUID()}.json`);
+      const [program, ...prefix] = command;
+      const profile = createShellSubagentProfile({
+        id: "tirion-fixer",
+        name: "Tirion",
+        command: program,
+        // The prompt goes to stdin ("--prompt -"), so it never shows up in the process list
+        args: [
+          ...prefix,
+          "--prompt", "-",
+          "--format", "result-json",
+          "--prompt-permission-mode", "fail-on-ask",
+          "--mode", task.mode,
+          "--access", "workspace",
+          "--shell-sandbox", "required",
+          "--build-base-model", model,
+          "--timeout", String(timeoutSeconds),
+          "--result-file", resultFile
+        ],
+        // Chooses Gemini for this launch only; the user's Tirion settings stay as they are
+        env: { GEMINI_API_KEY: key, TIRION_BUILD_PROVIDER_PROFILE: "google" },
+        timeoutMs: (timeoutSeconds + graceSeconds) * 1000
+      });
+      // inheritEnv false: the GitHub and SonarQube tokens never reach Tirion
+      const sandbox = new LocalSandbox({ mode: "local", root: worktree, inheritEnv: false });
+      const started = await supervisor.start({ task: task.prompt, profile, sandbox, metadata: { itemId: task.itemId } });
+      active.add(started.id);
+      try {
+        const session = await supervisor.wait(started.id);
+        return toRun(session, readResult(resultFile));
+      } finally {
+        active.delete(started.id);
+      }
+    },
+
+    async interruptedItems() {
+      const latest = new Map<string, SubagentSessionRecord>();
+      for (const record of await store.list()) {
+        const itemId = record.metadata?.["itemId"];
+        if (typeof itemId !== "string") continue;
+        const seen = latest.get(itemId);
+        if (!seen || record.createdAt >= seen.createdAt) latest.set(itemId, record);
+      }
+      return [...latest]
+        .filter(([, record]) => !FINISHED.has(record.status) && !isAlive(record.supervisorProcessId))
+        .map(([itemId]) => itemId);
+    },
+
+    async stop(reason) {
+      await Promise.all([...active].map((id) => supervisor.cancel(id, reason)));
+    },
+
+    dispose() {
+      supervisor.dispose();
+    }
+  };
+}
