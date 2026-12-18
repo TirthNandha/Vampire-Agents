@@ -10,10 +10,19 @@ Run on 19 Dec 2026 with Tirion 0.5.0.983 and a paid Gemini key.
 - Cost is in `usage.session.estimated_usd_micros`.
 - `--build-provider-profile google` exits 1 when the settings have no `[provider_profiles.google]`. The error says `TIRION_BUILD_PROVIDER_PROFILE=google` selects the built-in profile for one launch.
 
+## The two by-hand runs
+
+Both ran on a throwaway clone of the target with `--prompt-permission-mode fail-on-ask` and `--shell-sandbox required`. Both exited 0, asked for no approval and were not sandbox-degraded.
+
+| Run | Flags | Steps | Tool calls | Estimated cost |
+| --- | --- | --- | --- | --- |
+| Explain the 4 JSON failures | `--mode ask` | 5 | 9 | $0.114 |
+| Fix them with `tasks/fix-json-wording.md` | `--mode build --access workspace` | 6 | 8 | $0.175 |
+
+The fix changed 4 lines in `test/express.json.js`: the input used to build each expected message. Each assertion still compares as before, and no test was removed or skipped. A rerun of the whole suite gave 1150 passing, 0 failing.
+
 ## Not verified yet
 
-- The two by-hand runs (explain the 4 JSON failures, then fix them with `tasks/fix-json-wording.md`).
-- Whether `--access workspace` with `fail-on-ask` lets Tirion edit and run tests without stopping.
 - `TIRION_BUILD_PROVIDER_PROFILE=google` with no settings record, which `src/tools/tirion.ts` relies on.
 - Exit codes 75 and 143 (taken from `tirion --help` and PLAN.md, not observed).
 - A live call from the Omega agents to Gemini's OpenAI-compatible endpoint.

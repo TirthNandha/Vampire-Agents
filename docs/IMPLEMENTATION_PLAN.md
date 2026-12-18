@@ -148,6 +148,6 @@ External dependencies, not open decisions:
 
 1. Tirth imports `TirthNandha/Vampires-Agents` into SonarQube Cloud (CI-based analysis) and adds `SONAR_TOKEN` as a repository secret.
 2. The organisers confirm pm2 restarts on Discord.
-3. The two by-hand Tirion runs of T3.1 are still to be done; see `notes/spike-tirion.md`.
+3. T3.1 is done; what is still unverified is listed in `notes/spike-tirion.md`.
 4. The second target is decided after the T4.12 dry run.
 5. Gemini's OpenAI-compatible endpoint URL is taken from Google's docs; no live call has been made yet.
