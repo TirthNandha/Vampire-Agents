@@ -1,0 +1,81 @@
+{
+  "recordedAt": "2026-12-18T15:02:09.457Z",
+  "repo": "TirthNandha/express-nightshift",
+  "revision": "e1b45ebd050b6f06aa38cda5aaf0c21708b0c71e",
+  "node": "v22.24.0",
+  "tests": {
+    "tests": 1150,
+    "passes": 1146,
+    "pending": 0,
+    "failures": 4,
+    "failing": [
+      "express.json() with strict option when true should include correct message in stack trace",
+      "express.json() with strict option when true should not parse primitives",
+      "express.json() with strict option when true should not parse primitives with leading whitespaces",
+      "express.json() with strict option when undefined should 400 on primitives"
+    ]
+  },
+  "audit": {
+    "all": {
+      "counts": {
+        "info": 0,
+        "low": 7,
+        "moderate": 8,
+        "high": 9,
+        "critical": 7,
+        "total": 31
+      },
+      "packages": {
+        "ajv": "moderate",
+        "body-parser": "high",
+        "connect-redis": "high",
+        "cookie": "low",
+        "cookie-session": "low",
+        "diff": "low",
+        "ejs": "critical",
+        "eslint": "moderate",
+        "express-session": "low",
+        "flat-cache": "moderate",
+        "glob": "moderate",
+        "handlebars": "critical",
+        "hbs": "critical",
+        "istanbul": "moderate",
+        "marked": "high",
+        "minimatch": "high",
+        "minimist": "critical",
+        "mkdirp": "critical",
+        "mocha": "critical",
+        "morgan": "moderate",
+        "multiparty": "high",
+        "on-headers": "low",
+        "optimist": "critical",
+        "path-to-regexp": "high",
+        "qs": "high",
+        "redis": "high",
+        "rimraf": "moderate",
+        "send": "low",
+        "serve-static": "low",
+        "shelljs": "high",
+        "table": "moderate"
+      }
+    },
+    "production": {
+      "counts": {
+        "info": 0,
+        "low": 3,
+        "moderate": 0,
+        "high": 3,
+        "critical": 0,
+        "total": 6
+      },
+      "packages": {
+        "body-parser": "high",
+        "cookie": "low",
+        "path-to-regexp": "high",
+        "qs": "high",
+        "send": "low",
+        "serve-static": "low"
+      }
+    }
+  }
+}

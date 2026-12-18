@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "prenightshift": "npm run build",
-    "nightshift": "node --env-file-if-exists=.env dist/main.js"
+    "nightshift": "node --env-file-if-exists=.env dist/main.js",
+    "prebaseline": "npm run build",
+    "baseline": "node --env-file-if-exists=.env dist/record-baseline.js"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

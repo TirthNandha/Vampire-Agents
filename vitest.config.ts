@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/main.ts"],
+      exclude: ["src/main.ts", "src/record-baseline.ts"],
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage"
     }

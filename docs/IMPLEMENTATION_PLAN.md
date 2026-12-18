@@ -34,7 +34,7 @@ Every task follows AGENTS.md: idempotent steps, atomic checkpoints, vitest tests
 | T2.3 | Atomic JSON writes (temp file, then rename) | `src/state/atomic.ts` | `test/state/atomic.test.ts`: a crash mid-write leaves the old file whole | Step 4 Saving progress |
 | T2.4 | Run log: Step 4 line format plus JSONL, with token redaction | `src/tools/log.ts` | `test/tools/log.test.ts`: format, RESUME, PARK and BUDGET lines, redaction | Step 4 The run log |
 | T2.5 | Target setup (setup PR) | `gh repo fork expressjs/express --fork-name express-nightshift`; tag 4.17.1 pushed to `baseline` and made the default; in a setup PR into `baseline`: `.github/workflows/ci.yml` (Node 22, mocha without `--bail`, c8 lcov, Sonar scan), `sonar-project.properties`, `.nvmrc` | A test PR on the fork shows CI and a gate result | Step 1 target repo; Risks "How to use it" |
-| T2.6 | Baseline recorder | `src/tools/tests.ts` (mocha JSON reporter), `scripts/record-baseline.ts`, `nightshift.baseline.json` (pass/fail IDs, raw audit JSON with and without dev dependencies, Node version, timestamp) | `test/tools/tests.test.ts` with fixture mocha output | Step 1 target 3–4; Risks |
+| T2.6 | Baseline recorder | `src/tools/baseline.ts` (mocha JSON reporter), `src/record-baseline.ts` (`npm run baseline`), `nightshift.baseline.json` (failing test names and totals, audit counts and package severities with and without dev dependencies, Node version, revision, timestamp) | `test/tools/baseline.test.ts` with fixture mocha output | Step 1 target 3–4; Risks |
 | T2.7 | Docs and notes | `AGENTS.md`: Gemini, budget. `docs/PLAN.md`: a note that this file supersedes the durable-run and `sweepStaleSessions` parts. | Review | Summary decisions |
 
 ### P3 Tirion headless spike (PLAN Step 2)
