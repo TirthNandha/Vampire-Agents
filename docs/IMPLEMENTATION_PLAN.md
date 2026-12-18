@@ -9,13 +9,13 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | 1 | Node 22 LTS everywhere: crew, target baseline and both CI pipelines (`.nvmrc` plus `engines`). |
 | 2 | The target is `TirthNandha/express-nightshift`. The crew repo is `TirthNandha/Vampires-Agents` (moved from `himanshu-systems` on 18 Dec, full history kept). |
 | 3 | The 4 `express.json` tests that fail on Node's error wording are one flagged "needs you" item. Tirion may change only the expected wording, never loosen an assertion; the PR stays a draft. |
-| 4 | One human setup commit to the target's `baseline` (CI, Sonar config, c8) before night 1. "Never push to baseline" applies to the crew only. |
+| 4 | The target's CI, Sonar config and c8 coverage reach `baseline` through a setup PR that a person merges before night 1. |
 | 5 | Major means the first non-zero version number changes (1.x→2.x, 0.4→0.7). Majors and runtime jumps are parked, not attempted. |
 | 6 | Dry-run the queue before Saturday night; with fewer than about 25 attempted items, add a second old fork then. |
 | 7 | Paid Gemini key: a stronger Gemini model for Tirion fixes, a cheaper one for the Triage and Reporter agents. Model IDs are picked in T3.1. |
 | 8 | Budget: $10 per night, $1 per item. Item cap hit: park the item. Night cap hit: start no new items, say so in the report. |
 | 9 | pm2 restarts are allowed; each restart is logged as a RESUME line. We confirm with the organisers on Discord. |
-| 10 | `notes/` is committed; the friction log is `notes/Suggestions.md`. |
+| 10 | `notes/` is committed; the friction log is `notes/friction.md`. |
 | IP-Q1 | Omega APIs come only from cookbook recipes 09, 39, 41, 45 and 52. Queue state is our own atomic file plus recipe 39 checkpoints. |
 | IP-Q2 | Omega agents call Gemini through `chatCompletionsModel` on Gemini's OpenAI-compatible endpoint, with our own price table. |
 | IP-Q3 | When a target PR fails the gate, the crew fetches the PR's Sonar issues, has Tirion make one fix, re-checks, and otherwise parks. |
@@ -33,9 +33,9 @@ Every task follows AGENTS.md: idempotent steps, atomic checkpoints, vitest tests
 | T2.2 | Crew CI | `.github/workflows/ci.yml` (Node 22, `npm ci`, vitest with coverage, SonarQube Cloud scan, gitleaks), `sonar-project.properties` | Green gate on crew `main` with real code. Needs Tirth to import the project into SonarQube Cloud (CI-based analysis) and add `SONAR_TOKEN`. | Step 1 SonarQube Cloud |
 | T2.3 | Atomic JSON writes (temp file, then rename) | `src/state/atomic.ts` | `test/state/atomic.test.ts`: a crash mid-write leaves the old file whole | Step 4 Saving progress |
 | T2.4 | Run log: Step 4 line format plus JSONL, with token redaction | `src/tools/log.ts` | `test/tools/log.test.ts`: format, RESUME, PARK and BUDGET lines, redaction | Step 4 The run log |
-| T2.5 | Target setup (the one human setup commit) | `gh repo fork expressjs/express --fork-name express-nightshift`; tag 4.17.1 pushed to `baseline` and made the default; on `baseline`: `.github/workflows/ci.yml` (Node 22, mocha without `--bail`, c8 lcov, Sonar scan), `sonar-project.properties`, `.nvmrc` | A test PR on the fork shows CI and a gate result | Step 1 target repo; Risks "How to use it" |
+| T2.5 | Target setup (setup PR) | `gh repo fork expressjs/express --fork-name express-nightshift`; tag 4.17.1 pushed to `baseline` and made the default; in a setup PR into `baseline`: `.github/workflows/ci.yml` (Node 22, mocha without `--bail`, c8 lcov, Sonar scan), `sonar-project.properties`, `.nvmrc` | A test PR on the fork shows CI and a gate result | Step 1 target repo; Risks "How to use it" |
 | T2.6 | Baseline recorder | `src/tools/tests.ts` (mocha JSON reporter), `scripts/record-baseline.ts`, `nightshift.baseline.json` (pass/fail IDs, raw audit JSON with and without dev dependencies, Node version, timestamp) | `test/tools/tests.test.ts` with fixture mocha output | Step 1 target 3–4; Risks |
-| T2.7 | Docs and notes | `AGENTS.md`: crew-only push rule, setup-commit exception, Gemini, budget. `docs/PLAN.md`: a note that this file supersedes the durable-run and `sweepStaleSessions` parts. | Review | Summary decisions |
+| T2.7 | Docs and notes | `AGENTS.md`: Gemini, budget. `docs/PLAN.md`: a note that this file supersedes the durable-run and `sweepStaleSessions` parts. | Review | Summary decisions |
 
 ### P3 Tirion headless spike (PLAN Step 2)
 
@@ -91,7 +91,7 @@ Every task follows AGENTS.md: idempotent steps, atomic checkpoints, vitest tests
 | Task | What it does | Files | Proven by | PLAN section |
 | --- | --- | --- | --- | --- |
 | T8.1 | README with all 10 sections, plus the keyless demo and the real setup | `README.md`, `docs/PROMPTS.md`, a Mermaid architecture diagram | A stranger runs the demo from the README | README sections |
-| T8.2 | Human tasks: demo video (aim 2:50), social posts, feedback form from `notes/Suggestions.md`, project page by 6 PM IST Wed 23 Dec, everyone registered, Omega starred; no pushes to `main` after submitting | — | — | Demo video; Social posts; Submission |
+| T8.2 | Human tasks: demo video (aim 2:50), social posts, feedback form from `notes/friction.md`, project page by 6 PM IST Wed 23 Dec, everyone registered, Omega starred; no pushes to `main` after submitting | — | — | Demo video; Social posts; Submission |
 
 ## §3 Omega APIs and where each comes from
 
@@ -127,7 +127,7 @@ Every row of the PLAN.md requirements checklist, mapped to its task.
 | 12 | README | T8.1 |
 | 13 | Submit the SonarQube Cloud link | T8.2 |
 | 14 | Submit the 6-hour run log | T7.2, T8.2 |
-| 15 | Feedback form | T8.2, from `notes/Suggestions.md` |
+| 15 | Feedback form | T8.2, from `notes/friction.md` |
 | 16 | Project page on WeMakeDevs | T8.2 |
 | 17 | Own time and computer | T8.2 (human) |
 | 18 | Bonus: best morning report | T6.1 |
@@ -140,7 +140,7 @@ Gaps found in PLAN.md and how they were closed:
 - Judges could not run pull-the-plug without our keys: T5.5 and T8.1 (IP-Q4).
 - Off-recipe durable-run APIs: replaced by T3.3, T5.1 and T5.2 (IP-Q1).
 - No AI Studio Gemini provider in omega-core (its Gemini providers are Vertex-only): T3.4 (IP-Q2).
-- AGENTS.md push rule lacks the setup-commit exception: T2.7.
+- A direct setup push would break the AGENTS.md push rule: the setup goes in as a PR (T2.5).
 
 ## §5 Open items
 
