@@ -20,7 +20,10 @@ The full plan, including roles, steps, repo layout, the log format and the risks
 ## Rules
 
 - **Omega packages:** use only `@future-agi/omega-core`, `@future-agi/omega-sdk` and `@future-agi/omega-memory`. Never install anything from the `@omega` scope. Omega's cookbook (https://github.com/future-agi/omega, recipes 09, 39, 41, 45 and 52) imports from `@omega/core`; import the same names from `@future-agi/omega-core`.
-- **Runtime:** Node 22.18 or newer, strict TypeScript.
+- **Runtime:** Node 22.18 or newer, strict TypeScript. Run `nvm use` first (`.nvmrc` pins Node 22).
+- **Omega APIs:** use only those shown in cookbook recipes 09, 39, 41, 45 and 52.
+- **Models:** Gemini, through `GEMINI_API_KEY`. Tirion fixes use `gemini-4-neon`; the Omega agents use `gemini-4-hydrogen`.
+- **Budgets:** $10 per night and $1 per item. Over the item cap, park the item; over the night cap, start no new items and say so in the report.
 - **Tests:**
   - Use vitest, with lcov coverage written to `coverage/lcov.info`.
   - Every new module gets tests.

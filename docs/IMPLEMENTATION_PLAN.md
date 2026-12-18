@@ -12,7 +12,7 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | 4 | The target's CI, Sonar config and c8 coverage reach `baseline` through a setup PR that a person merges before night 1. |
 | 5 | Major means the first non-zero version number changes (1.x→2.x, 0.4→0.7). Majors and runtime jumps are parked, not attempted. |
 | 6 | Dry-run the queue before Saturday night; with fewer than about 25 attempted items, add a second old fork then. |
-| 7 | Paid Gemini key: a stronger Gemini model for Tirion fixes, a cheaper one for the Triage and Reporter agents. Model IDs are picked in T3.1. |
+| 7 | Paid Gemini key: a stronger Gemini model for Tirion fixes, a cheaper one for the Triage and Reporter agents. Tirion fixes use `gemini-4-neon`, the agents `gemini-4-hydrogen` (picked 19 Dec). |
 | 8 | Budget: $10 per night, $1 per item. Item cap hit: park the item. Night cap hit: start no new items, say so in the report. |
 | 9 | pm2 restarts are allowed; each restart is logged as a RESUME line. We confirm with the organisers on Discord. |
 | 10 | `notes/` is committed; the friction log is `notes/friction.md`. |
@@ -148,6 +148,6 @@ External dependencies, not open decisions:
 
 1. Tirth imports `TirthNandha/Vampires-Agents` into SonarQube Cloud (CI-based analysis) and adds `SONAR_TOKEN` as a repository secret.
 2. The organisers confirm pm2 restarts on Discord.
-3. Gemini model IDs and prices are picked in T3.1.
+3. The two by-hand Tirion runs of T3.1 are still to be done; see `notes/spike-tirion.md`.
 4. The second target is decided after the T4.12 dry run.
-5. Gemini's OpenAI-compatible endpoint URL is confirmed in T3.4.
+5. Gemini's OpenAI-compatible endpoint URL is taken from Google's docs; no live call has been made yet.

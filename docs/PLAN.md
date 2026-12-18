@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Himanshu Chavda
 
+> Where this file and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) disagree, the latter wins. In particular, the crew does not use `DurableRunController`, `FileDurableRunStore`, `DurableRunWorker` or `sweepStaleSessions`: they are not in the cookbook recipes.
+
 ## Summary
 
 We are building an Omega crew that works through a repo’s vulnerable and outdated dependencies overnight. It ranks each vulnerability by whether the vulnerable code actually ships and runs, upgrades on a branch, has Tirion fix whatever breaks, and marks a PR ready only when tests and the SonarQube Cloud quality gate pass. Everything else is reverted and explained in the morning report. The target is a fork of Express 4.17.1, already checked on 18 December: 31 vulnerable packages by `npm audit` and about 1,150 tests that run in seconds.
