@@ -14,7 +14,7 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | 6 | Dry-run the queue before Saturday night; with fewer than about 25 attempted items, add a second old fork then. |
 | 7 | Paid Gemini key: a stronger Gemini model for Tirion fixes, a cheaper one for the Triage and Reporter agents. Tirion fixes use `gemini-4-neon`, the agents `gemini-4-hydrogen` (picked 19 Dec). |
 | 8 | Budget: $10 per night, $1 per item. Item cap hit: park the item. Night cap hit: start no new items, say so in the report. |
-| 9 | pm2 restarts are allowed; each restart is logged as a RESUME line. We confirm with the organisers on Discord. |
+| 9 | pm2 restarts are allowed; each restart is logged as a RESUME line. Confirmed by Tirth on 19 Dec; the crash precautions in §6 come first. |
 | 10 | `notes/` is committed; the friction log is `notes/friction.md`. |
 | IP-Q1 | Omega APIs come only from cookbook recipes 09, 39, 41, 45 and 52. Queue state is our own atomic file plus recipe 39 checkpoints. |
 | IP-Q2 | Omega agents call Gemini through `chatCompletionsModel` on Gemini's OpenAI-compatible endpoint, with our own price table. |
@@ -147,7 +147,27 @@ Gaps found in PLAN.md and how they were closed:
 External dependencies, not open decisions:
 
 1. Tirth imports `TirthNandha/Vampires-Agents` into SonarQube Cloud (CI-based analysis) and adds `SONAR_TOKEN` as a repository secret.
-2. The organisers confirm pm2 restarts on Discord.
+2. Settled on 19 Dec: automatic pm2 restarts are used (decision 9).
 3. T3.1 is done; what is still unverified is listed in `notes/spike-tirion.md`.
 4. The second target is decided after the T4.12 dry run.
 5. Gemini's OpenAI-compatible endpoint URL is taken from Google's docs; no live call has been made yet.
+
+## §6 Crash precautions (required before any unattended night)
+
+A restart is the last resort. The aim is that the crew never needs one.
+
+| Risk | Precaution | Task | Proven by |
+| --- | --- | --- | --- |
+| One item's error ends the night | Each item runs inside its own error boundary: log, park, go to the next | T4.10, T5.1 | A step that throws leaves the queue running |
+| An unhandled error leaves the crew half alive | Handlers for `uncaughtException` and `unhandledRejection` log one redacted line and exit non-zero | T5.3 | Child-process test |
+| A network call hangs or fails | Every `gh`, git, npm, Sonar and Gemini call has a timeout and limited retries with backoff; Tirion exit 75 is retried | T4.1, T4.6 to T4.8 | Fake-failure tests |
+| Tirion outlives a killed crew and keeps editing (Omega starts it in its own process group; not yet tested) | On signals, call `runner.stop()`. After `kill -9`, find and stop the old Tirion and reset its worktree before retrying | T5.2, T5.4 | Pull-the-plug checks that no old Tirion is left |
+| Two crews run at once | A lock file holding the process ID; a stale lock is taken over | T5.3 | Test |
+| One item crashes the crew on every restart | Count attempts per item in the queue state; after 2 crashes, park it | T5.2 | Test |
+| pm2 restarts a finished night and spends a second budget | No restart after exit 0; restart delay and a restart cap otherwise | T7.1 | Preflight test of the pm2 config |
+| A restart rebuilds and fails | pm2 runs `node dist/main.js` on Node 22, not `npm run nightshift` | T7.1 | Preflight test |
+| A restart forgets what was spent | The budget ledger is saved atomically and reloaded | T4.11 | Test |
+| The machine is not ready | Preflight refuses to start unless these pass: Node 22, `tirion --version`, writable Omega home, `gh` and Sonar tokens, a live Gemini call, free disk, clean target, started from a normal terminal (not inside a Tirion session) | T7.1 | Preflight tests |
+| Sleep or low memory | Mains power, `caffeinate`, other heavy apps closed | T7.1 | Preflight checklist |
+
+Before the official run: the pull-the-plug script passes 10 times and one full trial night finishes with no unplanned restart.
