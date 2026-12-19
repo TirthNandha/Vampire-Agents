@@ -1,0 +1,9 @@
+{"at":"2026-12-19T13:11:01+05:30","kind":"START","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"triage"}
+{"at":"2026-12-19T13:11:31+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"triage","message":"reachable: Express directly re-exports body-parser's json, raw, text, and urlencoded middleware without restricting options, making all three body-parser DoS advisories reachable through its public API."}
+{"at":"2026-12-19T13:11:41+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"upgrade","message":"nightshift/body-parser-1.20.9 installed"}
+{"at":"2026-12-19T13:11:43+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"test","message":"FAIL 1145/1150 passing, 5 failing (1 new failures)"}
+{"at":"2026-12-19T13:16:28+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"fix","message":"PASS after 2 attempt(s): 1152/1156 passing, 4 failing"}
+{"at":"2026-12-19T13:16:36+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"draft-pr","message":"PR #2 https://github.com/TirthNandha/express-nightshift/pull/2"}
+{"at":"2026-12-19T13:17:58+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-19T13:18:05+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"item","message":"ready: PR #2 passed CI and the quality gate"}
+{"at":"2026-12-19T13:18:05+05:30","kind":"END","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"ready, spent $0.89 on this item"}

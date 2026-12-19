@@ -1,0 +1,9 @@
+2026-12-19T13:11:01+05:30  START     item 02/24  body-parser 1.19.0 -> 1.20.9  triage
+2026-12-19T13:11:31+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  triage    reachable: Express directly re-exports body-parser's json, raw, text, and urlencoded middleware without restricting options, making all three body-parser DoS advisories reachable through its public API.
+2026-12-19T13:11:41+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  upgrade   nightshift/body-parser-1.20.9 installed
+2026-12-19T13:11:43+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  test      FAIL 1145/1150 passing, 5 failing (1 new failures)
+2026-12-19T13:16:28+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  fix       PASS after 2 attempt(s): 1152/1156 passing, 4 failing
+2026-12-19T13:16:36+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  draft-pr  PR #2 https://github.com/TirthNandha/express-nightshift/pull/2
+2026-12-19T13:17:58+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  gate      CI success, SonarQube OK
+2026-12-19T13:18:05+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  item      ready: PR #2 passed CI and the quality gate
+2026-12-19T13:18:05+05:30  END       item 02/24  body-parser 1.19.0 -> 1.20.9  ready, spent $0.89 on this item
