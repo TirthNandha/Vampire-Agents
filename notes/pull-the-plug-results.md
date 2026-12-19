@@ -1,0 +1,27 @@
+# Pull-the-plug results (task T5.4)
+
+19 Dec 2026, commit `2512e02`, keyless demo (`scripts/pull-the-plug.sh --demo`), 12 made-up items, run five at a time.
+
+| Run | Killed after | In progress at the kill | Finished before | Tirion run cut off | Pull requests / branches | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 341 s | item 7, after upgrade | 6 | no | 12 / 12 | PASS |
+| 2 | 295 s | item 6, fixing a broken test | 5 | yes | 12 / 12 | PASS |
+| 3 | 167 s | item 4, triage | 3 | yes | 12 / 12 | PASS |
+| 4 | 121 s | item 3, after upgrade | 2 | no | 12 / 12 | PASS |
+| 5 | 353 s | item 7, after test | 6 | no | 12 / 12 | PASS |
+| 6 | 158 s | item 3, after fix | 2 | no | 12 / 12 | PASS |
+| 7 | 474 s | item 9, after fix | 8 | no | 12 / 12 | PASS |
+| 8 | 345 s | item 7, after upgrade | 6 | no | 12 / 12 | PASS |
+| 9 | 299 s | item 6, after a failing test | 5 | no | 12 / 12 | PASS |
+| 10 | 170 s | item 4, triage | 3 | yes | 12 / 12 | PASS |
+
+Every run logged a `RESUME` line, skipped the finished items, finished all 12 and left no Tirion process behind.
+
+## Real runs against `express-nightshift`
+
+| Run | Result |
+| --- | --- |
+| Killed after 308 s, waiting for CI | PASS. It exposed a chance test failure and repeated steps, both since fixed. |
+| Planned kill at 429 s | FAIL: the night finished its new items after 318 s, so nothing was interrupted. |
+
+Not yet tried on the real crew: a kill during a real Tirion run.
