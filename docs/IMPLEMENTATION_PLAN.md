@@ -20,6 +20,10 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | IP-Q2 | Omega agents call Gemini through `chatCompletionsModel` on Gemini's OpenAI-compatible endpoint, with our own price table. |
 | IP-Q3 | When a target PR fails the gate, the crew fetches the PR's Sonar issues, has Tirion make one fix, re-checks, and otherwise parks. |
 | IP-Q4 | Judges get both a keyless demo (`npm run demo:pull-the-plug`) and documented real setup. |
+| P4-1 | An upgrade installs the newest release within the major version. |
+| P4-2 | A shipped package whose vulnerable code is not reachable is still upgraded, ranked after reachable ones. |
+| P4-3 | A runtime jump is an upgrade that cannot run on Node 22, or drops a Node version Express supports. It is parked. |
+| P4-4 | The crew's Tirion gets read-only SonarQube tools. |
 
 ## §2 Tasks by phase
 
