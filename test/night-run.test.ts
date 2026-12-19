@@ -1,0 +1,151 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { NightshiftConfig } from "../src/config.js";
+import { preflight, type PreflightOptions } from "../src/preflight.js";
+import { run, type Run } from "../src/tools/exec.js";
+
+let dir: string;
+beforeEach(() => {
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "nightshift-night-run-")));
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe("preflight", () => {
+  const env = { GEMINI_API_KEY: "g", GITHUB_TOKEN: "h", SONAR_TOKEN: "s", SONAR_ORG: "o" };
+  const options = (over: Partial<PreflightOptions> = {}): PreflightOptions => {
+    const target = join(dir, "target");
+    mkdirSync(join(target, ".github", "workflows"), { recursive: true });
+    writeFileSync(join(target, ".github", "workflows", "ci.yml"), "x");
+    writeFileSync(join(dir, "baseline.json"), '{"revision":"abc"}');
+    const exec: Run = async (command, args) => ({
+      stdout: command === "tirion" ? "tirion 1\n" : args[0] === "rev-parse" ? "abc\n" : "",
+      stderr: "",
+      status: 0,
+      timedOut: false
+    });
+    return {
+      config: {
+        target: { repo: "o/r", path: target, baseBranch: "main", sonarProjectKey: "o_r" },
+        baselineFile: join(dir, "baseline.json")
+      } as NightshiftConfig,
+      env,
+      exec,
+      get: async () => 200,
+      nodeVersion: "v22.24.0",
+      omegaHome: join(dir, "omega"),
+      freeBytes: () => 10 * 1024 ** 3,
+      ...over
+    };
+  };
+
+  it("passes a ready machine", async () => {
+    const checks = await preflight(options());
+    expect(checks.filter((check) => !check.ok)).toEqual([]);
+    expect(checks).toHaveLength(12);
+  });
+
+  it("names everything that is not ready", async () => {
+    const base = options();
+    rmSync(join(base.config.target.path, ".github"), { recursive: true });
+    const checks = await preflight({
+      ...base,
+      env: { TIRION_SANDBOX: "1" },
+      exec: async (_command, args) => ({
+        stdout: args[0] === "status" ? " M a" : args[0] === "rev-parse" ? "moved" : "",
+        stderr: "",
+        status: args[0] === "repo" ? 1 : 0,
+        timedOut: false
+      }),
+      get: async () => 401,
+      nodeVersion: "v20.0.0",
+      freeBytes: () => 1
+    });
+    expect(checks.filter((check) => !check.ok).map((check) => check.name)).toEqual([
+      "Node",
+      "Normal terminal",
+      "Keys",
+      "Disk space",
+      "Target clone",
+      "Target CI",
+      "Baseline",
+      "GitHub",
+      "Gemini",
+      "SonarQube"
+    ]);
+  });
+
+  it("uses the real disk and the default Omega home", async () => {
+    vi.stubEnv("HOME", dir);
+    const rest: PreflightOptions = { ...options(), exec: run };
+    delete rest.omegaHome;
+    delete rest.freeBytes;
+    const checks = await preflight(rest);
+    expect(checks.find((check) => check.name === "Omega home")?.ok).toBe(true);
+    expect(checks.find((check) => check.name === "Disk space")?.detail).toMatch(/free/);
+  });
+});
+
+describe("scripts/night.sh", () => {
+  const script = fileURLToPath(new URL("../scripts/night.sh", import.meta.url));
+
+  /** A stand-in crew that exits with the codes given, one per start. */
+  const night = (codes: number[], extra: Record<string, string> = {}, targets: string[] = ["a.json"]) => {
+    writeFileSync(join(dir, "codes"), codes.join("\n"));
+    writeFileSync(
+      join(dir, "crew.sh"),
+      `n=$(cat "${dir}/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "${dir}/n"\n` +
+        `echo "$NIGHTSHIFT_CONFIG" >> "${dir}/targets"\nexit $(sed -n "\${n}p" "${dir}/codes")\n`
+    );
+    const result = spawnSync("bash", [script, ...targets], {
+      encoding: "utf8",
+      env: {
+        PATH: process.env["PATH"] ?? "",
+        NIGHT_AWAKE: "1",
+        BUILD_CMD: "true",
+        PREFLIGHT_CMD: "true",
+        CREW_CMD: `bash ${join(dir, "crew.sh")}`,
+        RESTART_DELAY: "0",
+        SUPERVISOR_LOG: join(dir, "log"),
+        ...extra
+      }
+    });
+    return { status: result.status, log: readFileSync(join(dir, "log"), "utf8") };
+  };
+
+  it("restarts after a crash and moves on to the next target", () => {
+    const { status, log } = night([1, 137, 0, 0], {}, ["a.json", "b.json"]);
+    expect(status).toBe(0);
+    expect(log.match(/RESTART/g)).toHaveLength(2);
+    expect(log).toContain("DONE b.json");
+    expect(readFileSync(join(dir, "targets"), "utf8")).toBe("a.json\na.json\na.json\nb.json\n");
+  });
+
+  it("does not restart a crew a person stopped", () => {
+    const { status, log } = night([143]);
+    expect(status).toBe(143);
+    expect(log).not.toContain("RESTART");
+  });
+
+  it("gives up after the restart cap", () => {
+    const { status, log } = night([1, 1, 1], { MAX_RESTARTS: "2" });
+    expect(status).toBe(1);
+    expect(log).toContain("GAVE UP a.json after 2 restarts");
+  });
+
+  it("skips a target that fails preflight", () => {
+    const { status, log } = night([0], { PREFLIGHT_CMD: "false" });
+    expect(status).toBe(1);
+    expect(log).toContain("SKIP a.json");
+  });
+
+  it("parses as bash", () => {
+    expect(() => execFileSync("bash", ["-n", script])).not.toThrow();
+  });
+});
