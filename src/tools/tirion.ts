@@ -148,10 +148,15 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
           "--timeout", String(timeoutSeconds),
           "--result-file", resultFile
         ],
-        env: { GEMINI_API_KEY: key, TIRION_HOME: home },
+        // The SonarQube pair is for Tirion's read-only SonarQube tools; no other secret is passed
+        env: {
+          GEMINI_API_KEY: key,
+          TIRION_HOME: home,
+          ...(env["SONAR_TOKEN"] ? { SONAR_TOKEN: env["SONAR_TOKEN"], SONAR_ORG: env["SONAR_ORG"] ?? "" } : {})
+        },
         timeoutMs: (timeoutSeconds + graceSeconds) * 1000
       });
-      // inheritEnv false: the GitHub and SonarQube tokens never reach Tirion
+      // inheritEnv false: the GitHub token never reaches Tirion
       const sandbox = new LocalSandbox({ mode: "local", root: worktree, inheritEnv: false });
       const started = await supervisor.start({ task: task.prompt, profile, sandbox, metadata: { itemId: task.itemId } });
       active.add(started.id);

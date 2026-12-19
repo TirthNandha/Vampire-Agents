@@ -67,6 +67,12 @@ describe("createTirionRunner", () => {
     expect(readFileSync(join(seen.home, "config", "user-settings.toml"), "utf8")).toBe("schema_version = 1\n");
   });
 
+  it("passes the SonarQube pair when there is a token", async () => {
+    const runner = create({ env: { GEMINI_API_KEY: KEY, SONAR_TOKEN: "fake-sonar", SONAR_ORG: "org" } });
+    const run = await runner.run({ itemId: "qs", prompt: "x", mode: "ask" }, dir);
+    expect(JSON.parse(run.finalText)).toMatchObject({ sonarOrg: "org" });
+  });
+
   it("saves each run as a session, without the key", async () => {
     await create().run({ itemId: "@scope/pkg", prompt: "explain", mode: "ask" }, dir);
     const saved = await sessions().list();

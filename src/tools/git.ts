@@ -18,8 +18,8 @@ export interface Repo {
   head(worktree: string): Promise<string>;
   /** Commit subjects on the branch, newest first. */
   subjects(worktree: string): Promise<string[]>;
-  /** Throws away uncommitted changes in a night-shift worktree, left by a crash or a rejected fix. */
-  discard(worktree: string): Promise<void>;
+  /** Throws away changes in a night-shift worktree since `to`, left by a crash or a rejected fix. */
+  discard(worktree: string, to?: string): Promise<void>;
 }
 
 export function createRepo(options: { repoDir: string; worktreesDir: string; baseRef: string; exec: Run }): Repo {
@@ -28,11 +28,11 @@ export function createRepo(options: { repoDir: string; worktreesDir: string; bas
   const git = (cwd: string, ...args: string[]) =>
     mustRun(exec, "git", ["-c", "core.hooksPath=/dev/null", ...args], { cwd });
 
-  const discard = async (worktree: string) => {
+  const discard = async (worktree: string, to = "HEAD") => {
     if (!worktree.startsWith(worktreesDir)) {
       throw new UpgradeError(`refusing to discard changes outside ${worktreesDir}`);
     }
-    await git(worktree, "reset", "--hard", "HEAD");
+    await git(worktree, "reset", "--hard", to);
     await git(worktree, "clean", "-fd");
   };
 
