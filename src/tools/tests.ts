@@ -1,10 +1,8 @@
-import { BaselineError, MOCHA_ARGS, parseMochaReport, type TestResults } from "./baseline.js";
+import { BaselineError, type TestResults } from "./baseline-types.js";
 import type { Run } from "./exec.js";
+import { DEFAULT_RUNNER, parseRun, testCommand, type ParsedRun, type TestFailure, type TestRunner } from "./runner.js";
 
-export interface TestFailure {
-  title: string;
-  message: string;
-}
+export type { TestFailure } from "./runner.js";
 
 export interface TestOutcome {
   /** True when nothing that passed in the baseline fails, disappeared or got skipped. */
@@ -21,21 +19,18 @@ export interface TestOutcome {
   detail: string;
 }
 
-interface Report {
-  failures?: { fullTitle?: string; err?: { message?: string } }[];
-}
-
 /** Judges one mocha JSON report against the baseline. */
 export function compareWithBaseline(output: string, baseline: TestResults): TestOutcome {
-  const results = parseMochaReport(output);
-  const report = JSON.parse(output.slice(output.search(/^\{\s*$/m))) as Report;
+  return compare(parseRun(DEFAULT_RUNNER, { stdout: output, stderr: "", status: 0 }), baseline);
+}
+
+function compare({ results, failures }: ParsedRun, baseline: TestResults): TestOutcome {
   // Two tests can share a title, so each baseline failure excuses one failure only
   const known = [...baseline.failing];
   const newFailures: TestFailure[] = [];
-  for (const failure of report.failures ?? []) {
-    const title = failure.fullTitle ?? "(unnamed)";
-    const at = known.indexOf(title);
-    if (at === -1) newFailures.push({ title, message: failure.err?.message ?? "" });
+  for (const failure of failures) {
+    const at = known.indexOf(failure.title);
+    if (at === -1) newFailures.push(failure);
     else known.splice(at, 1);
   }
 
@@ -54,15 +49,16 @@ export function compareWithBaseline(output: string, baseline: TestResults): Test
   };
 }
 
-/** Runs the target's tests with mocha directly, never through npm test. */
+/** Runs the target's tests with its runner directly, so that the results can be compared one by one. */
 export async function runTests(options: {
   dir: string;
   baseline: TestResults;
   exec: Run;
   timeoutMs?: number;
+  runner?: TestRunner;
 }): Promise<TestOutcome> {
-  const { dir, baseline, exec, timeoutMs = 600_000 } = options;
-  const once = () => runOnce(dir, baseline, exec, timeoutMs);
+  const { dir, baseline, exec, timeoutMs = 600_000, runner = DEFAULT_RUNNER } = options;
+  const once = () => runOnce(dir, baseline, exec, timeoutMs, runner);
   const first = await once();
   if (first.newFailures.length === 0) return first;
   // A test can fail by chance, for example when another program answers on its port. Only a failure
@@ -73,14 +69,21 @@ export async function runTests(options: {
   return { ...second, summary: `${second.summary}; failed once and passed on a rerun: ${flaky}` };
 }
 
-async function runOnce(dir: string, baseline: TestResults, exec: Run, timeoutMs: number): Promise<TestOutcome> {
-  const result = await exec("npx", MOCHA_ARGS, { cwd: dir, timeoutMs });
+async function runOnce(
+  dir: string,
+  baseline: TestResults,
+  exec: Run,
+  timeoutMs: number,
+  runner: TestRunner
+): Promise<TestOutcome> {
+  const test = testCommand(runner);
+  const result = await exec(test.command, test.args, { cwd: dir, timeoutMs });
   try {
     if (result.timedOut) throw new BaselineError("the tests did not finish in time");
-    return compareWithBaseline(result.stdout, baseline);
+    return compare(parseRun(runner, result), baseline);
   } catch (error) {
     if (!(error instanceof BaselineError)) throw error;
-    // A change can stop mocha from starting at all; that is a break to fix, not a crew error
+    // A change can stop the tests from starting at all; that is a break to fix, not a crew error
     return {
       ok: false,
       newFailures: [],

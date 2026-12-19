@@ -1,9 +1,21 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
+import { RUNNERS, type TestRunner } from "./tools/runner.js";
 
 /** Settings for one night, read from nightshift.config.json. */
 export interface NightshiftConfig {
-  target: { repo: string; path: string; baseBranch: string; sonarProjectKey: string };
+  target: {
+    repo: string;
+    path: string;
+    baseBranch: string;
+    sonarProjectKey: string;
+    /** Unset means the Express target's mocha run. */
+    tests?: TestRunner;
+    /** Makes a queue item out of the tests that already fail, fixed with this task file. */
+    baselineFix?: { id: string; name: string; task: string };
+  };
+  /** Where the baseline is kept, next to the config file unless set. */
+  baselineFile?: string;
   budgets: { maxNightUsd: number; maxItemUsd: number };
   limits: { fixAttempts: number; gateTimeoutMinutes: number; tirionTimeoutSeconds: number };
 }
@@ -43,6 +55,29 @@ function count(value: unknown, name: string): number {
   return result;
 }
 
+function testRunner(value: unknown): TestRunner {
+  const { runner, args = [] } = section(value, "target.tests");
+  if (!(RUNNERS as readonly unknown[]).includes(runner)) {
+    throw new ConfigError(`target.tests.runner must be one of ${RUNNERS.join(", ")}`);
+  }
+  if (!Array.isArray(args) || !args.every((arg) => typeof arg === "string")) {
+    throw new ConfigError("target.tests.args must be a list of strings");
+  }
+  return { runner: runner as TestRunner["runner"], args: args as string[] };
+}
+
+function baselineFix(value: unknown) {
+  const fix = section(value, "target.baselineFix");
+  const id = text(fix["id"], "target.baselineFix.id");
+  if (!/^[\w.-]+$/.test(id)) throw new ConfigError("target.baselineFix.id may hold letters, digits, . _ and -");
+  return { id, name: text(fix["name"], "target.baselineFix.name"), task: text(fix["task"], "target.baselineFix.task") };
+}
+
+/** Each target keeps its own state, so their queues never mix. */
+export function stateDirFor(configFile: string, repo: string): string {
+  return basename(configFile) === "nightshift.config.json" ? "runs/state" : `runs/state-${repo.replace("/", "__")}`;
+}
+
 /** Checks the parsed JSON. TARGET_REPO_PATH, when set, replaces target.path. */
 export function parseConfig(raw: unknown, env: Env = {}): NightshiftConfig {
   const root = section(raw, "config");
@@ -66,8 +101,11 @@ export function parseConfig(raw: unknown, env: Env = {}): NightshiftConfig {
       repo,
       path: env["TARGET_REPO_PATH"] || text(target["path"], "target.path"),
       baseBranch: text(target["baseBranch"], "target.baseBranch"),
-      sonarProjectKey: text(target["sonarProjectKey"], "target.sonarProjectKey")
+      sonarProjectKey: text(target["sonarProjectKey"], "target.sonarProjectKey"),
+      ...(target["tests"] === undefined ? {} : { tests: testRunner(target["tests"]) }),
+      ...(target["baselineFix"] === undefined ? {} : { baselineFix: baselineFix(target["baselineFix"]) })
     },
+    ...(root["baselineFile"] === undefined ? {} : { baselineFile: text(root["baselineFile"], "baselineFile") }),
     budgets: { maxNightUsd, maxItemUsd },
     limits: {
       fixAttempts: count(limits["fixAttempts"], "limits.fixAttempts"),
@@ -87,5 +125,6 @@ export function loadConfig(file: string, env: Env = {}): NightshiftConfig {
   }
   const config = parseConfig(raw, env);
   config.target.path = resolve(dirname(file), config.target.path);
+  config.baselineFile = resolve(dirname(file), config.baselineFile ?? "nightshift.baseline.json");
   return config;
 }

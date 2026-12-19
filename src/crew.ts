@@ -15,17 +15,19 @@ export interface PlanDeps {
   baseline: Baseline;
   exec: Run;
   stateDir: string;
+  /** Unset leaves the failing tests alone; only new failures count. */
+  baselineFix?: { id: string; name: string } | undefined;
 }
 
 const queueFile = (stateDir: string) => join(stateDir, "queue.json");
 
 /** Scout, then the ranked queue. It costs nothing: no model is called. */
 export async function planQueue(deps: PlanDeps): Promise<Queue> {
-  const { targetDir, baseline, exec, stateDir } = deps;
+  const { targetDir, baseline, exec, stateDir, baselineFix } = deps;
   const report = await scout({ dir: targetDir, exec });
   const queue = await buildQueue(report, {
     node: baseline.node,
-    baselineFailures: baseline.tests.failing,
+    ...(baselineFix ? { baselineFix, baselineFailures: baseline.tests.failing } : {}),
     engineOf: (name, version) => nodeEngineOf({ dir: targetDir, exec, name, version })
   });
   const ranked = { items: rankQueue(queue.items), parked: queue.parked };

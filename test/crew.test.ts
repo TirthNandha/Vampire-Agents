@@ -43,7 +43,13 @@ describe("crew", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  const plan = () => ({ targetDir: dir, baseline, exec: npm, stateDir: join(dir, "state") });
+  const plan = () => ({
+    targetDir: dir,
+    baseline,
+    exec: npm,
+    stateDir: join(dir, "state"),
+    baselineFix: { id: "express-json-wording", name: "express.json() error wording" }
+  });
 
   const deps = (maxNightUsd = 10): OneItemDeps => {
     const budget = openBudget({ file: join(dir, "budget.json"), caps: { maxNightUsd, maxItemUsd: 1 } });

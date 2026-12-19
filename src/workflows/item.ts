@@ -57,13 +57,15 @@ export interface ItemDeps {
   sonar: Sonar;
   test: (worktree: string) => Promise<TestOutcome>;
   tasksDir: string;
+  /** The task file for the failing-tests item. */
+  wordingTask?: string;
   stateDir: string;
   limits: { fixAttempts: number; gateTimeoutMinutes: number };
   log: (step: Step | "item", message: string) => void;
   poll?: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number };
 }
 
-const WORDING_SUBJECT = "test: update the expected JSON parse error wording";
+const WORDING_SUBJECT = "test: fix the tests that already failed before any upgrade";
 const SONAR_SUBJECT = "fix: address SonarQube issues";
 
 export function stateFile(stateDir: string, id: string): string {
@@ -86,7 +88,7 @@ export function pullRequestText(item: QueueItem, state: ItemState): { title: str
     "Opened by the night shift. A person merges it; the crew never does.",
     "",
     item.kind === "wording"
-      ? "Updates what four `express.json()` tests expect, to match this Node version's parse errors."
+      ? "Fixes tests that already failed on this Node version, before any upgrade."
       : `Upgrades \`${item.name}\` from ${item.from} to ${item.to}.`,
     "",
     "**Advisories**",
@@ -165,7 +167,7 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
         ...(state.tests ? { tests: state.tests } : {}),
         brief: (tests, diff, note) =>
           wording
-            ? `${renderTask(join(tasksDir, "fix-json-wording.md"), {})}\n${note}`
+            ? `${renderTask(deps.wordingTask ?? join(tasksDir, "fix-json-wording.md"), {})}\n${note}`
             : renderTask(join(tasksDir, "fix-tests.md"), {
                 name: item.name,
                 from: item.from,

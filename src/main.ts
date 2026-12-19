@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { writeReport } from "./agents/reporter.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
-import { loadConfig } from "./config.js";
+import { loadConfig, stateDirFor } from "./config.js";
 import { describeQueue, planQueue, runOne } from "./crew.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
 import { acquireLock, type Night } from "./state/night.js";
@@ -22,15 +22,17 @@ import { savedState } from "./workflows/night.js";
 const env = process.env;
 const [command, id] = process.argv.slice(2);
 const runsDir = "runs";
-const stateDir = join(runsDir, "state");
+const configFile = env["NIGHTSHIFT_CONFIG"] || "nightshift.config.json";
+const stateDir = stateDirFor(configFile, loadConfig(configFile, env).target.repo);
 const disposers: (() => void)[] = [];
 
 /** Scout and the baseline, which every command needs. */
 function setup() {
-  const config = loadConfig("nightshift.config.json", env);
-  const baseline = JSON.parse(readFileSync("nightshift.baseline.json", "utf8")) as Baseline;
+  const config = loadConfig(configFile, env);
+  const baseline = JSON.parse(readFileSync(config.baselineFile as string, "utf8")) as Baseline;
   const exec = trackedRun(join(stateDir, "children"), run);
-  return { config, baseline, exec, planDeps: { targetDir: config.target.path, baseline, exec, stateDir } };
+  const { path: targetDir, baselineFix } = config.target;
+  return { config, baseline, exec, planDeps: { targetDir, baseline, exec, stateDir, baselineFix } };
 }
 
 function endOnCrash(log: RunLog) {
@@ -98,7 +100,9 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
         exec
       }),
       sonar: createSonar({ projectKey: target.sonarProjectKey, token: env["SONAR_TOKEN"] }),
-      test: (worktree: string) => runTests({ dir: worktree, baseline: baseline.tests, exec }),
+      test: (worktree: string) =>
+        runTests({ dir: worktree, baseline: baseline.tests, exec, ...(target.tests ? { runner: target.tests } : {}) }),
+      ...(target.baselineFix ? { wordingTask: target.baselineFix.task } : {}),
       tasksDir,
       stateDir,
       limits
@@ -147,7 +151,7 @@ async function main(): Promise<number> {
     return 2;
   }
   const maxItems = Number(env["NIGHTSHIFT_MAX_ITEMS"]) || undefined;
-  await runSession({ runsDir, env, open: openTools, ...(maxItems === undefined ? {} : { maxItems }) });
+  await runSession({ runsDir, stateDir, env, open: openTools, ...(maxItems === undefined ? {} : { maxItems }) });
   return 0;
 }
 

@@ -48,6 +48,8 @@ export interface QueueOptions {
   engineOf: (name: string, version: string) => Promise<string | undefined>;
   /** Titles of the tests that already fail; they become the wording item. */
   baselineFailures?: readonly string[];
+  /** Names the item that fixes them. */
+  baselineFix?: { id: string; name: string };
 }
 
 function floorOf(range: string | undefined): semver.SemVer {
@@ -110,17 +112,18 @@ function plan(pkg: ScoutedPackage): { copies: CopyUpgrade[] } | { reason: string
 
 export async function buildQueue(report: ScoutReport, options: QueueOptions): Promise<Queue> {
   const { node, engineOf, baselineFailures = [] } = options;
+  const fix = options.baselineFix ?? { id: WORDING_ID, name: "express.json() error wording" };
   const items: QueueItem[] = [];
   const parked: ParkedItem[] = [];
 
   if (baselineFailures.length > 0) {
     items.push({
-      id: WORDING_ID,
+      id: fix.id,
       kind: "wording",
-      name: "express.json() error wording",
+      name: fix.name,
       from: `${baselineFailures.length} failing tests`,
       to: "passing",
-      branch: `nightshift/${WORDING_ID}`,
+      branch: `nightshift/${fix.id}`,
       shipped: false,
       direct: false,
       advisories: [],

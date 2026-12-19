@@ -37,13 +37,15 @@ export async function chargeInterrupted(tirion: SessionTools["tirion"], budget: 
 /** One night: starts a new one, or resumes the unfinished one. */
 export async function runSession(options: {
   runsDir: string;
+  /** Unset means runs/state. */
+  stateDir?: string;
   env: Env;
   open: (night: Night, log: RunLog) => Promise<SessionTools>;
   maxItems?: number;
   orphans?: (stateDir: string) => number;
 }): Promise<ItemState[]> {
   const { runsDir, env, open, maxItems, orphans = stopOrphans } = options;
-  const stateDir = join(runsDir, "state");
+  const stateDir = options.stateDir ?? join(runsDir, "state");
   const release = acquireLock(join(stateDir, "crew.lock"));
   try {
     const at = timestamp(new Date());

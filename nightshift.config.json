@@ -3,7 +3,16 @@
     "repo": "TirthNandha/express-nightshift",
     "path": "../express-nightshift",
     "baseBranch": "baseline",
-    "sonarProjectKey": "TirthNandha_express-nightshift"
+    "sonarProjectKey": "TirthNandha_express-nightshift",
+    "tests": {
+      "runner": "mocha",
+      "args": ["--require", "test/support/env", "--check-leaks", "test/", "test/acceptance/"]
+    },
+    "baselineFix": {
+      "id": "express-json-wording",
+      "name": "express.json() error wording",
+      "task": "tasks/fix-json-wording.md"
+    }
   },
   "budgets": {
     "maxNightUsd": 10,
