@@ -199,6 +199,14 @@ describe("runItem", () => {
     expect(calls).not.toContain("ready");
   });
 
+  it("keeps a draft when an existing test expectation changed, and shows the lines", async () => {
+    const diff = "diff --git a/test/a.js b/test/a.js\n@@ -1 +1 @@\n-equal(depth, 500)\n+equal(depth, 32)\n";
+    const state = await runItem(item, triage, deps({ diff }));
+    expect(state).toMatchObject({ status: "needs_human", reason: expect.stringContaining("existing tests expect") });
+    expect(calls).toContainEqual(expect.stringContaining("-equal(depth, 500)\n+equal(depth, 32)"));
+    expect(calls).not.toContain("ready");
+  });
+
   it("keeps the wording item open while a known failure remains", async () => {
     const d = deps({ subjects: [] });
     d.test = async () => ({ ...outcome(true), results: { tests: 4, passes: 3, pending: 0, failures: 1, failing: [] } });

@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { checkIntegrity } from "../../src/tools/integrity.js";
+import { changedTestLines, checkIntegrity } from "../../src/tools/integrity.js";
 
 const change = (path: string, ...lines: string[]) =>
   [`diff --git a/${path} b/${path}`, "index 1..2 100644", `--- a/${path}`, `+++ b/${path}`, "@@ -1 +1 @@", ...lines].join(
     "\n"
   ) + "\n";
+
+describe("changedTestLines", () => {
+  it("lists a rewritten expectation with its replacement", () => {
+    const diff = change("test/a.js", "-  equal(depth, 500)", "+  equal(depth, 32)", " })", "+it('new', fn)");
+    expect(changedTestLines(diff)).toEqual(["# test/a.js", "-  equal(depth, 500)", "+  equal(depth, 32)"]);
+  });
+
+  it("ignores added tests, removed blank lines and library code", () => {
+    const diff =
+      change("test/a.js", "+it('new', fn)", " x", "-") +
+      change("lib/a.js", "-old", "+new") +
+      "diff --git a/test/b.js b/test/b.js\nold mode 100644\nnew mode 100755\n";
+    expect(changedTestLines(diff)).toEqual([]);
+  });
+});
 
 describe("checkIntegrity", () => {
   it("accepts library and package.json changes, and an edited expectation", () => {

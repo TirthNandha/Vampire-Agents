@@ -21,6 +21,35 @@ function removedTitles(removed: readonly string[], added: readonly string[]): st
   });
 }
 
+/**
+ * The lines existing test files lost or had rewritten, with what replaced them. Adding tests does
+ * not count. A change that does this may be right, but only a person can say so.
+ */
+export function changedTestLines(diff: string): string[] {
+  return diff
+    .split(/^diff --git /m)
+    .slice(1)
+    .flatMap((section) => {
+      const lines = section.split("\n");
+      const header = lines[0] as string;
+      const path = header.slice(header.lastIndexOf(" b/") + 3);
+      const start = lines.findIndex((line) => line.startsWith("@@"));
+      if (!TEST_FILE.test(path) || start === -1) return [];
+      const found: string[] = [];
+      let block: string[] = [];
+      const flush = () => {
+        if (block.some((line) => line.startsWith("-") && line.slice(1).trim() !== "")) found.push(...block);
+        block = [];
+      };
+      for (const line of lines.slice(start)) {
+        if (line.startsWith("+") || line.startsWith("-")) block.push(line);
+        else flush();
+      }
+      flush();
+      return found.length > 0 ? [`# ${path}`, ...found] : [];
+    });
+}
+
 export function checkIntegrity(diff: string): string[] {
   const problems: string[] = [];
   for (const section of diff.split(/^diff --git /m).slice(1)) {

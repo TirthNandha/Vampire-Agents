@@ -24,6 +24,7 @@ Dec 18, 2026. This plan turns [PLAN.md](PLAN.md) into ordered tasks. Where the t
 | P4-2 | A shipped package whose vulnerable code is not reachable is still upgraded, ranked after reachable ones. |
 | P4-3 | A runtime jump is an upgrade that cannot run on Node 22, or drops a Node version Express supports. It is parked. |
 | P4-4 | The crew's Tirion gets read-only SonarQube tools. |
+| P4-5 | A pull request that removes or rewrites lines in existing tests stays a draft labelled needs-human, with those lines in a comment. |
 
 ## §2 Tasks by phase
 
