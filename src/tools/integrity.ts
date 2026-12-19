@@ -4,7 +4,7 @@
  * It cannot see a loosened assertion, so a person still reviews every pull request.
  */
 
-const TEST_FILE = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/;
+const TEST_FILE = /((^|\/)(tests?|__tests__)\/)|(\.(test|spec)\.[cm]?[jt]sx?$)/;
 /** Files that decide what CI and mocha run. An upgrade has no reason to change them. */
 const PROTECTED = /^\.github\/|^sonar-project\.properties$|^test\/mocha\.opts$|^\.mocharc|^jest\.config|^vitest\.config/;
 const TITLE = /\b(?:it|describe|context|test|specify)(?:\.\w+)?\s*\(\s*(["'`])(.*?)\1/;
