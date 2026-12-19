@@ -56,7 +56,8 @@ export function stopRecorded(dir: string, kill: Kill = killGroup, now = Date.now
 export type ListProcesses = () => string;
 
 export const listProcesses: ListProcesses = () => {
-  const result = spawnSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  // A fixed path, so that nothing earlier on PATH can stand in for ps
+  const result = spawnSync("/bin/ps", ["-axo", "pid=,command="], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   if (result.status !== 0) {
     throw new Error(`cannot list processes: ${result.error?.message ?? result.stderr}`);
   }

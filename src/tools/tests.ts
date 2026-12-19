@@ -62,6 +62,18 @@ export async function runTests(options: {
   timeoutMs?: number;
 }): Promise<TestOutcome> {
   const { dir, baseline, exec, timeoutMs = 600_000 } = options;
+  const once = () => runOnce(dir, baseline, exec, timeoutMs);
+  const first = await once();
+  if (first.newFailures.length === 0) return first;
+  // A test can fail by chance, for example when another program answers on its port. Only a failure
+  // that comes back is worth paying Tirion to fix.
+  const second = await once();
+  if (!second.ok) return second;
+  const flaky = first.newFailures.map((failure) => failure.title).join(", ");
+  return { ...second, summary: `${second.summary}; failed once and passed on a rerun: ${flaky}` };
+}
+
+async function runOnce(dir: string, baseline: TestResults, exec: Run, timeoutMs: number): Promise<TestOutcome> {
   const result = await exec("npx", MOCHA_ARGS, { cwd: dir, timeoutMs });
   try {
     if (result.timedOut) throw new BaselineError("the tests did not finish in time");

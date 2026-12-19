@@ -53,6 +53,18 @@ describe("runTests", () => {
       return { stdout, stderr: "SyntaxError in lib", status: 1, timedOut: false, ...over };
     };
 
+  it.each([
+    [report([]), true, "failed once and passed on a rerun: new one"],
+    [report(["new one"]), false, "1 new failures"]
+  ])("runs again after a new failure", async (secondRun, ok, summary) => {
+    const outputs = [report(["new one"]), secondRun];
+    const twice: Run = async () => ({ stdout: outputs.shift() as string, stderr: "", status: 1, timedOut: false });
+    const outcome = await runTests({ dir: ".", baseline, exec: twice });
+    expect(outcome.ok).toBe(ok);
+    expect(outcome.summary).toContain(summary);
+    expect(outputs).toEqual([]);
+  });
+
   it("compares the run with the baseline", async () => {
     await expect(runTests({ dir: ".", baseline, exec: exec(report([])) })).resolves.toMatchObject({ ok: true });
   });

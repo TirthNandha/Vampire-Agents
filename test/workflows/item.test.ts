@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openBudget } from "../../src/budget.js";
+import { writeJsonAtomic } from "../../src/state/atomic.js";
 import type { QueueItem } from "../../src/queue.js";
 import type { Repo } from "../../src/tools/git.js";
 import type { GitHub } from "../../src/tools/github.js";
@@ -197,6 +198,27 @@ describe("runItem", () => {
     expect(state).toMatchObject({ status: "needs_human", reason: expect.stringContaining("person must approve") });
     expect(calls[0]).toContain("tirion Four `express.json()` tests");
     expect(calls).not.toContain("ready");
+  });
+
+  it("does not repeat finished steps after a restart", async () => {
+    const saved = { id: item.id, name: "qs", from: "6.7.0", to: "6.15.0", status: "running" };
+    const pr = { number: 7, url: "u", isDraft: true };
+    writeJsonAtomic(stateFile(dir, item.id), { ...saved, done: ["upgrade", "test", "fix", "draft-pr"], pr, tests: outcome(true) });
+    const d = deps();
+    d.test = async () => {
+      throw new Error("tests must not run again");
+    };
+    await expect(runItem(item, triage, d)).resolves.toMatchObject({ status: "ready" });
+    expect(calls).toEqual(["ready", "night-shift:ready"]);
+    expect(logs).toContain("test already done");
+  });
+
+  it("labels an open pull request when the item would be parked", async () => {
+    const saved = { id: item.id, name: "qs", from: "6.7.0", to: "6.15.0", status: "running" };
+    writeJsonAtomic(stateFile(dir, item.id), { ...saved, pr: { number: 7, url: "u", isDraft: true } });
+    const state = await runItem(item, triage, deps({ tests: [false] }));
+    expect(state.status).toBe("needs_human");
+    expect(calls).toContain("night-shift:needs-human");
   });
 
   it("keeps a draft when an existing test expectation changed, and shows the lines", async () => {

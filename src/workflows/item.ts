@@ -40,6 +40,8 @@ export interface ItemState {
   tests?: TestOutcome;
   fixAttempts?: number;
   pr?: PullRequest;
+  /** Steps that finished, so that a restart does not repeat them. */
+  done?: Step[];
   ci?: CiStatus;
   gate?: Gate;
   /** SonarQube issues Tirion fixed after the gate failed. */
@@ -275,8 +277,20 @@ export async function runItem(item: QueueItem, triage: TriageResult, deps: ItemD
         execute: async () => {
           // A step after the item ended has nothing to do
           if (state.status === "running") {
-            await steps[step](state);
-            save();
+            // The upgrade always runs: it cleans up what a crash left in the worktree
+            if (step !== "upgrade" && state.done?.includes(step)) {
+              deps.log(step, "already done");
+            } else {
+              await steps[step](state);
+              state.done = [...new Set([...(state.done ?? []), step])];
+              // An open pull request is never parked in silence
+              if ((state.status as ItemState["status"]) === "parked" && state.pr) {
+                state.status = "needs_human";
+                await deps.github.comment(state.pr, `Needs you: ${state.reason}.`);
+                await deps.github.setLabel(state.pr, LABELS.needsHuman);
+              }
+              save();
+            }
           }
           return { status: state.status };
         }
