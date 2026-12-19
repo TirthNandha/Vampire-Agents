@@ -92,11 +92,25 @@ describe("repo and upgrade", () => {
   it("adds an override when a dependency pins the old copy", async () => {
     const npm = exec((pkg) => ({
       "node_modules/qs": "6.15.0",
-      "node_modules/body-parser/node_modules/qs": pkg.overrides?.["qs@6.7.0"] ?? "6.7.0"
+      "node_modules/body-parser/node_modules/qs": pkg.overrides?.["qs"] === "$qs" ? "6.15.0" : "6.7.0"
     }));
     const { problem, worktree } = await upgradeOnce(npm);
     expect(problem).toBeUndefined();
-    expect(manifest(worktree).overrides).toEqual({ "qs@6.7.0": "6.15.0" });
+    expect(manifest(worktree).overrides).toEqual({ qs: "$qs" });
+  });
+
+  it("overrides only the pinned version of a package the project does not depend on", async () => {
+    const npm = exec((pkg) => ({ "node_modules/a/node_modules/m": pkg.overrides?.["m@1.0.0"] ?? "1.0.0" }));
+    const transitive = {
+      ...item,
+      name: "m",
+      to: "1.2.0",
+      advisories: [{ title: "t", url: "u", severity: "high", range: "<1.1.0" }],
+      copies: [{ path: "node_modules/a/node_modules/m", from: "1.0.0", to: "1.2.0" }]
+    };
+    const { problem, worktree } = await upgradeOnce(npm, transitive);
+    expect(problem).toBeUndefined();
+    expect(manifest(worktree).overrides).toEqual({ "m@1.0.0": "1.2.0" });
   });
 
   it.each([

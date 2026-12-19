@@ -149,11 +149,18 @@ export async function upgrade(options: {
 
   await reinstall();
   const pinned = [...new Set(stale())];
+  // npm ignores a versioned override for a package the project also depends on directly; "$name"
+  // works. It applies to every copy, so only when all of them may move to the new version.
+  const direct = manifest.dependencies?.[item.name] ?? manifest.devDependencies?.[item.name];
+  const allMayMove = installedCopies(worktree, item.name).every(
+    (version) => version === item.to || semver.satisfies(item.to, `^${version}`)
+  );
   if (pinned.length > 0) {
     for (const version of pinned) {
       const target = item.copies.find((copy) => semver.satisfies(copy.to, `^${version}`))?.to;
       if (!target) return `a copy at ${version} stays vulnerable and has no fix in its major version`;
-      manifest.overrides = { ...manifest.overrides, [`${item.name}@${version}`]: target };
+      const override = direct !== undefined && allMayMove ? { [item.name]: `$${item.name}` } : { [`${item.name}@${version}`]: target };
+      manifest.overrides = { ...manifest.overrides, ...override };
     }
     save();
     await reinstall();
