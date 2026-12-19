@@ -107,7 +107,13 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
   };
   const done = async (state: ItemState, subject: string) =>
     (await repo.subjects(state.worktree as string)).includes(subject);
-  const fixDeps: FixDeps = { tirion: deps.tirion, budget: deps.budget, repo, test: deps.test };
+  // The wording item is only done when the baseline failures pass too
+  const test = async (worktree: string) => {
+    const outcome = await deps.test(worktree);
+    const left = item.kind === "wording" ? (outcome.results?.failures ?? 0) : 0;
+    return left > 0 ? { ...outcome, ok: false, summary: `${left} tests still fail` } : outcome;
+  };
+  const fixDeps: FixDeps = { tirion: deps.tirion, budget: deps.budget, repo, test };
   const packageDiff = (diff: string) => diff.slice(0, 8000);
 
   const waitForGate = async (state: ItemState) => {

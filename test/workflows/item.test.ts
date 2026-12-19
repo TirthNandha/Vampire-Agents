@@ -199,6 +199,13 @@ describe("runItem", () => {
     expect(calls).not.toContain("ready");
   });
 
+  it("keeps the wording item open while a known failure remains", async () => {
+    const d = deps({ subjects: [] });
+    d.test = async () => ({ ...outcome(true), results: { tests: 4, passes: 3, pending: 0, failures: 1, failing: [] } });
+    const state = await runItem({ ...item, kind: "wording" }, { reason: "r" }, d);
+    expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("1 tests still fail") });
+  });
+
   it("parks the item, not the night, when a step throws", async () => {
     const state = await runItem(item, triage, deps({ pushFails: true }));
     expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("push refused") });

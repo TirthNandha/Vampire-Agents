@@ -1,0 +1,106 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { writeReport } from "../src/agents/reporter.js";
+import { openBudget } from "../src/budget.js";
+import { describeQueue, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
+import type { Baseline } from "../src/tools/baseline.js";
+import type { Run } from "../src/tools/exec.js";
+import { createRunLog } from "../src/tools/log.js";
+import type { ItemState } from "../src/workflows/item.js";
+
+const answers: Record<string, string> = {
+  "audit --json": '{"vulnerabilities":{}}',
+  "audit --omit=dev --json": '{"vulnerabilities":{}}',
+  "outdated --json": "{}",
+  "ls --all --json": '{"dependencies":{}}'
+};
+
+const npm: Run = async (_command, args) => ({
+  stdout: answers[args.join(" ")] ?? "",
+  stderr: "",
+  status: 0,
+  timedOut: false
+});
+
+const baseline = { node: "v22.24.0", tests: { failing: ["one"] } } as Baseline;
+
+describe("crew", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "nightshift-crew-"));
+    vi.stubEnv("OMEGA_HOME", join(dir, "omega-home"));
+    for (const [file, text] of [
+      ["package.json", "{}"],
+      ["package-lock.json", '{"packages":{}}']
+    ] as const) {
+      writeFileSync(join(dir, file), text);
+    }
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const plan = () => ({ targetDir: dir, baseline, exec: npm, stateDir: join(dir, "state") });
+
+  const deps = (maxNightUsd = 10): OneItemDeps => {
+    const budget = openBudget({ file: join(dir, "budget.json"), caps: { maxNightUsd, maxItemUsd: 1 } });
+    return {
+      ...plan(),
+      // Triage asks nothing for the wording item, and the workflow fails at its first step
+      triage: {} as OneItemDeps["triage"],
+      item: {
+        budget,
+        stateDir: join(dir, "state"),
+        limits: { fixAttempts: 3, gateTimeoutMinutes: 1 },
+        repo: {
+          prepare: async () => {
+            throw new Error("no worktree");
+          }
+        }
+      } as unknown as OneItemDeps["item"],
+      log: createRunLog({ runsDir: join(dir, "runs"), night: "2026-12-19" }),
+      reportFile: join(dir, "report.md")
+    };
+  };
+
+  it("plans the queue and saves it", async () => {
+    const queue = await planQueue(plan());
+    expect(queue.items.map((item) => item.id)).toEqual(["express-json-wording"]);
+    expect(JSON.parse(readFileSync(join(dir, "state", "queue.json"), "utf8"))).toEqual(queue);
+    const parked = { name: "a", from: "1.0.0", shipped: true, reason: "major" };
+    const text = describeQueue({ items: queue.items, parked: [parked] });
+    expect(text).toContain("1 items to attempt, 1 parked");
+    expect(text).toContain("parked a 1.0.0: major");
+  });
+
+  it("runs one item and writes the log and the report", async () => {
+    const d = deps();
+    const state = await runOne("express-json-wording", d);
+    expect(state.status).toBe("parked");
+    const log = readFileSync(d.log.textFile, "utf8");
+    expect(log).toContain("START");
+    expect(log).toContain("item 01/01");
+    expect(log).toContain("PARK");
+    expect(log).toContain("END");
+    expect(readFileSync(d.reportFile, "utf8")).toContain("## Parked");
+    // The saved queue is reused
+    await expect(runOne("absent", { ...d, exec: async () => Promise.reject(new Error("no npm")) })).rejects.toThrow(
+      "no queue item absent"
+    );
+  });
+
+  it("starts nothing without budget", async () => {
+    const d = deps(1);
+    d.item.budget.recordTirion("other", 1);
+    await expect(runOne("express-json-wording", d)).rejects.toThrow("budget is used up");
+  });
+
+  it("links the pull request in the report", () => {
+    const state: ItemState = { id: "a", name: "a", from: "1", to: "2", status: "ready", pr: { number: 3, url: "u", isDraft: false } };
+    writeReport(join(dir, "r", "report.md"), [state]);
+    expect(readFileSync(join(dir, "r", "report.md"), "utf8")).toContain("- a 1 -> 2 ([PR #3](u)): in progress");
+  });
+});
