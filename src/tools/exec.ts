@@ -14,6 +14,8 @@ export interface RunOptions {
   timeoutMs?: number;
   /** Added to the cleaned environment. This is the only way a secret reaches a command. */
   env?: Record<string, string>;
+  /** Told the process group of the command once it has started. */
+  onStart?: (pid: number) => void;
 }
 
 export type Run = (command: string, args: readonly string[], options: RunOptions) => Promise<RunResult>;
@@ -32,7 +34,7 @@ export function cleanEnv(env: Env): Record<string, string> {
 }
 
 /** Runs one command with a time limit. A timeout kills the whole process group. */
-export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {} }) =>
+export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {}, onStart }) =>
   new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd,
@@ -40,6 +42,7 @@ export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {} }) 
       stdio: ["ignore", "pipe", "pipe"],
       detached: true
     });
+    if (child.pid !== undefined) onStart?.(child.pid);
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     let timedOut = false;

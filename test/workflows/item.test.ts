@@ -79,7 +79,7 @@ describe("runItem", () => {
       diff: async () => options.diff ?? "",
       head: async () => `sha${head}`,
       subjects: async () => subjects,
-      discard: async () => void calls.push("discard")
+      discard: async () => undefined
     };
     const github: GitHub = {
       push: async () => {

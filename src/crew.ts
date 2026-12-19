@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeReport } from "./agents/reporter.js";
-import { triageItem, type TriageDeps } from "./agents/triage.js";
-import { buildQueue, rankQueue, type Queue } from "./queue.js";
+import { triageItem, type TriageDeps, type TriageResult } from "./agents/triage.js";
+import { buildQueue, rankQueue, type Queue, type QueueItem } from "./queue.js";
 import { writeJsonAtomic } from "./state/atomic.js";
 import { nodeEngineOf, scout } from "./tools/audit.js";
 import type { Baseline } from "./tools/baseline.js";
 import type { Run } from "./tools/exec.js";
-import type { RunLog } from "./tools/log.js";
+import type { LogItem, RunLog } from "./tools/log.js";
 import { runItem, type ItemDeps, type ItemState } from "./workflows/item.js";
 
 export interface PlanDeps {
@@ -58,9 +58,26 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
   if (!deps.item.budget.canStartItem()) throw new Error("the night's budget is used up");
 
   const about = { index: index + 1, total: queue.items.length, pkg: item.name, from: item.from, to: item.to };
-  deps.log.write({ kind: "START", item: about, message: "triage" });
-  const triage = await triageItem(item, deps.triage);
-  deps.log.write({
+  const state = await runQueueItem(item, about, deps);
+  writeReport(deps.reportFile, [state]);
+  return state;
+}
+
+export type ItemRunDeps = Pick<OneItemDeps, "item" | "triage" | "log" | "stateDir">;
+
+/** Triage, then the item workflow. The verdict is saved, so a restart does not pay for it twice. */
+export async function runQueueItem(item: QueueItem, about: LogItem, deps: ItemRunDeps): Promise<ItemState> {
+  const { log } = deps;
+  const file = join(deps.stateDir, "triage", `${item.id}.json`);
+  log.write({ kind: "START", item: about, message: "triage" });
+  let triage: TriageResult;
+  if (existsSync(file)) {
+    triage = JSON.parse(readFileSync(file, "utf8")) as TriageResult;
+  } else {
+    triage = await triageItem(item, deps.triage);
+    writeJsonAtomic(file, triage);
+  }
+  log.write({
     kind: "STEP",
     item: about,
     step: "triage",
@@ -70,10 +87,9 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
   const state = await runItem(item, triage, {
     ...deps.item,
     log: (step, message) =>
-      deps.log.write({ kind: message.startsWith("parked") ? "PARK" : "STEP", item: about, step, message })
+      log.write({ kind: message.startsWith("parked") ? "PARK" : "STEP", item: about, step, message })
   });
-  writeReport(deps.reportFile, [state]);
-  deps.log.write({
+  log.write({
     kind: "END",
     item: about,
     message: `${state.status}, spent $${deps.item.budget.itemUsd(item.id).toFixed(2)} on this item`

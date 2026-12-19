@@ -14,7 +14,7 @@ describe("formatLine", () => {
     );
   });
 
-  it.each(["START", "RESUME", "RETRY", "PARK", "BUDGET", "END"] as const)("names a %s event", (kind) => {
+  it.each(["START", "RESUME", "RETRY", "PARK", "BUDGET-STOP", "END"] as const)("names a %s event", (kind) => {
     expect(formatLine({ at, kind, message: "why" })).toBe(`${at}  ${kind.padEnd(8)}  why`);
   });
 

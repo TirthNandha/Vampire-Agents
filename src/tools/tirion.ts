@@ -54,8 +54,8 @@ export interface TirionRunnerOptions {
 
 export interface TirionRunner {
   run(task: TirionTask, worktree: string): Promise<TirionRun>;
-  /** Items whose latest run was cut off because the process supervising it died. */
-  interruptedItems(): Promise<string[]>;
+  /** Marks the runs a dead crew left open as failed, and returns their items. */
+  sweep(): Promise<string[]>;
   /** Cancels every run in flight, so closing the crew does not leave Tirion working. */
   stop(reason: string): Promise<void>;
   dispose(): void;
@@ -70,7 +70,8 @@ interface ResultJson {
   error?: string;
 }
 
-const FINISHED: ReadonlySet<SubagentSessionStatus> = new Set(["succeeded", "failed", "timed_out", "cancelled"]);
+/** Fixed, so that a restarted crew recognises the sessions of the one before it. */
+export const SUPERVISOR_ID = "night-shift";
 
 function readResult(file: string): ResultJson | undefined {
   try {
@@ -98,16 +99,6 @@ function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): 
   };
 }
 
-function isAlive(pid: number | undefined): boolean {
-  if (pid === undefined) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
 /** Runs Tirion headless and records every run as an Omega subagent session. */
 export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   const { env, timeoutSeconds, graceSeconds = 30, command = ["tirion"], model = FIXER_MODEL } = options;
@@ -124,7 +115,11 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   copyFileSync(options.settingsFile, join(home, "config", "user-settings.toml"));
 
   const store = new FileSubagentSessionStore(join(stateDir, "subagent-sessions.json"));
-  const supervisor = new SubagentSupervisor({ store, runner: new CommandSubagentRunner() });
+  const supervisor = new SubagentSupervisor({
+    store,
+    runner: new CommandSubagentRunner(),
+    supervisorId: SUPERVISOR_ID
+  });
   const active = new Set<string>();
 
   return {
@@ -168,17 +163,10 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
       }
     },
 
-    async interruptedItems() {
-      const latest = new Map<string, SubagentSessionRecord>();
-      for (const record of await store.list()) {
-        const itemId = record.metadata?.["itemId"];
-        if (typeof itemId !== "string") continue;
-        const seen = latest.get(itemId);
-        if (!seen || record.createdAt >= seen.createdAt) latest.set(itemId, record);
-      }
-      return [...latest]
-        .filter(([, record]) => !FINISHED.has(record.status) && !isAlive(record.supervisorProcessId))
-        .map(([itemId]) => itemId);
+    async sweep() {
+      const swept = await supervisor.sweepStaleSessions("the crew was restarted while this run was open");
+      const items = swept.map((record) => record.metadata?.["itemId"]);
+      return [...new Set(items.filter((itemId): itemId is string => typeof itemId === "string"))];
     },
 
     async stop(reason) {

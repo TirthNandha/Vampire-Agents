@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import semver from "semver";
 import type { QueueItem } from "../queue.js";
 import { mustRun, retry, type RetryOptions, type Run } from "./exec.js";
@@ -43,6 +43,9 @@ export function createRepo(options: { repoDir: string; worktreesDir: string; bas
       if (existsSync(join(worktree, ".git"))) {
         const current = (await git(worktree, "rev-parse", "--abbrev-ref", "HEAD")).trim();
         if (current !== branch) throw new UpgradeError(`${worktree} is on ${current}, not ${branch}`);
+        // A killed git leaves its lock behind. No other crew is running, so it is stale.
+        const lock = (await git(worktree, "rev-parse", "--git-path", "index.lock")).trim();
+        rmSync(resolve(worktree, lock), { force: true });
         return worktree;
       }
       await git(repoDir, "worktree", "prune");
@@ -111,12 +114,13 @@ export async function upgrade(options: {
 }): Promise<string | undefined> {
   const { item, worktree, repo, exec, retries } = options;
   const subject = upgradeSubject(item);
+  // A crash can leave half an edit behind, whether or not the upgrade was committed
+  await repo.discard(worktree);
   const done = (await repo.subjects(worktree)).includes(subject);
   if (done || item.kind === "wording") {
     await install(worktree, exec, retries);
     return undefined;
   }
-  await repo.discard(worktree);
 
   const manifestFile = join(worktree, "package.json");
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as Manifest;

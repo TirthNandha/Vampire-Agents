@@ -13,7 +13,6 @@ export function run(configFile: string, env: Env, out: Output): number {
       `config ok: target ${target.repo} (${target.baseBranch}), ` +
         `budget $${budgets.maxNightUsd} per night, $${budgets.maxItemUsd} per item`
     );
-    out.log("crew steps are not built yet");
     return 0;
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;

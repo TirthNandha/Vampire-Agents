@@ -107,7 +107,7 @@ describe("createTirionRunner", () => {
     expect(await pending).toMatchObject({ ok: false, status: "cancelled" });
   });
 
-  it("finds only items whose latest run was cut off by a dead process", async () => {
+  it("sweeps only the runs a dead crew left open", async () => {
     const deadPid = spawnSync(process.execPath, ["-e", ""]).pid;
     const record = (id: string, itemId: string | undefined, over: Partial<SubagentSessionRecord>) => ({
       id,
@@ -119,6 +119,7 @@ describe("createTirionRunner", () => {
       createdAt: "2026-12-19T01:00:00.000Z",
       updatedAt: "2026-12-19T01:00:00.000Z",
       budget: { maxDurationMs: 1000 },
+      supervisorId: "night-shift",
       supervisorProcessId: deadPid,
       ...(itemId === undefined ? {} : { metadata: { itemId } }),
       ...over
@@ -126,12 +127,22 @@ describe("createTirionRunner", () => {
     const runner = create();
     const store = sessions();
     await store.save(record("1", "orphaned", {}));
-    await store.save(record("2", "still-running", { supervisorProcessId: process.pid }));
-    await store.save(record("3", "retried", {}));
-    await store.save(record("4", "retried", { status: "succeeded", createdAt: "2026-12-19T02:00:00.000Z" }));
+    await store.save(record("2", "still-running", {
+      // A live owner keeps its run only until the run's own time limit has passed
+      supervisorProcessId: process.ppid,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      budget: { maxDurationMs: 3_600_000 }
+    }));
+    await store.save(record("3", "done", { status: "succeeded" }));
+    await store.save(record("4", "other-crew", { supervisorId: "someone-else" }));
     await store.save(record("5", undefined, {}));
 
-    expect(await runner.interruptedItems()).toEqual(["orphaned"]);
+    expect(await runner.sweep()).toEqual(["orphaned"]);
+    expect((await store.get("1"))?.status).toBe("failed");
+    expect((await store.get("2"))?.status).toBe("running");
+    // Swept once, then nothing is left
+    expect(await runner.sweep()).toEqual([]);
   });
 
   it("refuses to start without a key", () => {

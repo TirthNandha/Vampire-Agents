@@ -1,0 +1,38 @@
+# The pull-the-plug drill
+
+It kills the crew with `kill -9` partway through real work, starts it again, and checks that it carries on.
+
+## Before you run it
+
+- `.env` holds `GEMINI_API_KEY`, `GITHUB_TOKEN` and `SONAR_TOKEN`, and the target is cloned beside this repo.
+- Run it from a normal terminal, on Node 22 (`nvm use`).
+- It costs money and opens draft pull requests on the target. It never merges or closes any.
+
+```sh
+scripts/pull-the-plug.sh        # one run
+scripts/pull-the-plug.sh 10     # ten runs
+```
+
+## Expected output
+
+```text
+run 1/1: killed after 214s; PASS: 1 item(s) finished before the kill
+1/1 passed; logs in /tmp/pull-the-plug.abc123
+```
+
+The wait and the number of finished items differ from run to run. A run passes when:
+
+1. the log has a `RESUME` line after the restart;
+2. every item finished before the kill has a `skip` line and no new `START`;
+3. no night-shift branch has two pull requests;
+4. no Tirion process is left running.
+
+With `0 item(s) finished before the kill`, check 2 had nothing to test.
+
+## How a restart works
+
+- `runs/state/night-<date>.json` holds the workflow's last checkpoint, and each item is a durable run in `runs/state/durable/`.
+- On start, the crew stops the processes the dead one left, and marks its open Tirion sessions as failed.
+- The cut-off item runs again. Each step first checks for its branch, commit or pull request.
+- An item cut off twice is parked for a person.
+- A cut-off Tirion run reports no cost, so up to $0.45 is charged to its item.

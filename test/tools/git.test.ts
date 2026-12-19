@@ -139,6 +139,15 @@ describe("repo and upgrade", () => {
     expect(await again.r.subjects(again.worktree)).toHaveLength(1);
   });
 
+  it("clears the lock a killed git left", async () => {
+    const r = repo(exec());
+    const worktree = await r.prepare(item);
+    const lock = git(worktree, "rev-parse", "--git-path", "index.lock").trim();
+    writeFileSync(lock, "");
+    await r.prepare(item);
+    expect(existsSync(lock)).toBe(false);
+  });
+
   it("refuses other branches and other folders", async () => {
     const r = repo(exec());
     await expect(r.prepare({ id: "x", branch: "baseline" })).rejects.toThrow("not a night-shift branch");

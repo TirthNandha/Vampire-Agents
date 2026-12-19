@@ -2,7 +2,7 @@ import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, 
 import { join } from "node:path";
 import type { Env } from "../config.js";
 
-export type LogKind = "START" | "STEP" | "RETRY" | "PARK" | "RESUME" | "BUDGET" | "END";
+export type LogKind = "START" | "STEP" | "RETRY" | "PARK" | "RESUME" | "BUDGET-STOP" | "END";
 
 export interface LogItem {
   index: number;
