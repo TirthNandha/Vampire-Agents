@@ -31,6 +31,8 @@ jobs:
         run: npm run build
       - name: Test with coverage
         run: npm run test:coverage
+      - name: Pull-the-plug demo (kill -9 and resume, no keys)
+        run: MIN_WAIT=10 MAX_WAIT=25 npm run demo:pull-the-plug
       - name: Scan for secrets
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:

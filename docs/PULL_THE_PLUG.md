@@ -2,7 +2,21 @@
 
 It kills the crew with `kill -9` partway through real work, starts it again, and checks that it carries on.
 
-## Before you run it
+## Try it without any keys
+
+```sh
+nvm use
+npm ci
+MIN_WAIT=20 MAX_WAIT=60 npm run demo:pull-the-plug   # about two minutes
+npm run demo:pull-the-plug                           # kill after 2 to 8 minutes, about ten minutes
+```
+
+The demo runs the crew's own night, resume, git, GitHub, SonarQube and Tirion-runner code against a
+local target of 12 made-up packages, four of which break when upgraded. npm, mocha, `gh`, SonarQube's
+answers, the models and Tirion are stand-ins. Nothing leaves the machine. It opens no real pull
+requests, so it proves recovery, not the upgrades themselves.
+
+## Before a real run
 
 - `.env` holds `GEMINI_API_KEY`, `GITHUB_TOKEN` and `SONAR_TOKEN`, and the target is cloned beside this repo.
 - Run it from a normal terminal, on Node 22 (`nvm use`).

@@ -1,28 +1,57 @@
 #!/usr/bin/env bash
 # Pull-the-plug drill (docs/PLAN.md Step 4): start the crew, kill -9 it, restart it, check.
-# It does real work: model calls, branches and draft pull requests on the target.
+# Without --demo it does real work: model calls, branches and draft pull requests on the target.
+# With --demo it needs no keys and no network: see docs/PULL_THE_PLUG.md.
 #
-# usage: scripts/pull-the-plug.sh [runs]
-#   DRILL_ITEMS  unfinished queue items per run (default 2)
+# usage: scripts/pull-the-plug.sh [--demo] [runs]
+#   DRILL_ITEMS  unfinished queue items per real run (default 2)
 #   MIN_WAIT, MAX_WAIT  seconds before the kill (default 120 and 480)
+#   SKIP_BUILD=1  do not rebuild first
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
+DEMO=
+if [ "${1:-}" = "--demo" ]; then
+  DEMO=1
+  shift
+fi
 RUNS=${1:-1}
 ITEMS=${DRILL_ITEMS:-2}
 MIN=${MIN_WAIT:-120}
 MAX=${MAX_WAIT:-480}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/pull-the-plug.XXXXXX") || exit 2
-npm run build >"$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; exit 2; }
+if [ -z "${SKIP_BUILD:-}" ]; then
+  npm run build >"$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; exit 2; }
+fi
 REPO=$(node -p 'require("./nightshift.config.json").target.repo') || exit 2
+# The demo has 60 slow steps; paced so that the night outlasts the latest kill by about a third
+STEP_MS=$((MAX * 1300 / 60))
 
 crew() {
+  if [ -n "$DEMO" ]; then
+    exec node dist/demo-cli.js "$WORK" "$STEP_MS"
+  fi
   NIGHTSHIFT_MAX_ITEMS=$ITEMS exec node --env-file=.env dist/main.js
+}
+
+pulls() {
+  if [ -n "$DEMO" ]; then
+    node dist/demo-cli.js "$WORK" --pulls
+  else
+    gh pr list -R "$REPO" --state all --limit 200 --json headRefName,state
+  fi
 }
 
 drill() {
   local wait_s=$((MIN + RANDOM % (MAX - MIN + 1))) log="$OUT/run-$1.log" pid waited=0
-  if grep -q '"finished": false' runs/state/current-night.json 2>/dev/null; then
+  if [ -n "$DEMO" ]; then
+    WORK="$OUT/demo-$1"
+    RUNS_DIR="$WORK/runs"
+  else
+    WORK=$PWD
+    RUNS_DIR=runs
+  fi
+  if grep -q '"finished": false' "$RUNS_DIR/state/current-night.json" 2>/dev/null; then
     echo "FAIL: a night is already unfinished; run npm run nightshift first"
     return 1
   fi
@@ -38,13 +67,13 @@ drill() {
   fi
   wait "$pid" 2>/dev/null
   printf 'killed after %ss; ' "$wait_s"
-  node dist/drill-cli.js snapshot >"$OUT/snapshot-$1.json" || return 1
+  node dist/drill-cli.js snapshot "$RUNS_DIR" >"$OUT/snapshot-$1.json" || return 1
   (crew) >>"$log" 2>&1 || { echo "FAIL: the restart exited $? (see $log)"; return 1; }
-  if ps -axo command= | grep -F "$PWD/runs/state/tirion-results" | grep -vq grep; then
+  if ps -axo command= | grep -F "$WORK/runs/state/tirion-results" | grep -vq grep; then
     echo "FAIL: a Tirion process is still running"
     return 1
   fi
-  gh pr list -R "$REPO" --state all --limit 200 --json headRefName,state >"$OUT/pulls-$1.json" || return 1
+  pulls >"$OUT/pulls-$1.json" || return 1
   node dist/drill-cli.js check "$OUT/snapshot-$1.json" "$OUT/pulls-$1.json"
 }
 

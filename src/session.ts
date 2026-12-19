@@ -1,0 +1,79 @@
+import { join, resolve } from "node:path";
+import { writeReport } from "./agents/reporter.js";
+import type { Budget } from "./budget.js";
+import type { Env } from "./config.js";
+import { planQueue, runQueueItem, type ItemRunDeps, type PlanDeps } from "./crew.js";
+import { acquireLock, finishNight, openNight, type Night } from "./state/night.js";
+import { createRunLog, timestamp, type RunLog } from "./tools/log.js";
+import { stopMatching, stopRecorded } from "./tools/processes.js";
+import type { TirionRunner } from "./tools/tirion.js";
+import type { ItemState } from "./workflows/item.js";
+import { runNight } from "./workflows/night.js";
+
+/** The most a cut-off Tirion run is assumed to have cost: the dearest run seen so far. */
+const ASSUMED_LOST_USD = 0.45;
+
+export interface SessionTools {
+  planDeps: PlanDeps;
+  tirion: Pick<TirionRunner, "sweep">;
+  budget: Budget;
+  items: ItemRunDeps;
+}
+
+/** A killed crew leaves Tirion and other commands running; stop them before touching anything. */
+export function stopOrphans(stateDir: string): number {
+  return stopMatching(resolve(stateDir, "tirion-results")) + stopRecorded(join(stateDir, "children"));
+}
+
+/** Closes the Tirion sessions a dead crew left open, and charges their unreported cost. */
+export async function chargeInterrupted(tirion: SessionTools["tirion"], budget: Budget): Promise<number> {
+  const interrupted = await tirion.sweep();
+  for (const item of interrupted) {
+    budget.recordTirion(item, Math.min(ASSUMED_LOST_USD, budget.remainingUsd(item)));
+  }
+  return interrupted.length;
+}
+
+/** One night: starts a new one, or resumes the unfinished one. */
+export async function runSession(options: {
+  runsDir: string;
+  env: Env;
+  open: (night: Night, log: RunLog) => Promise<SessionTools>;
+  maxItems?: number;
+  orphans?: (stateDir: string) => number;
+}): Promise<ItemState[]> {
+  const { runsDir, env, open, maxItems, orphans = stopOrphans } = options;
+  const stateDir = join(runsDir, "state");
+  const release = acquireLock(join(stateDir, "crew.lock"));
+  try {
+    const at = timestamp(new Date());
+    const night = openNight(stateDir, { date: at.slice(0, 10), key: at.replaceAll(/\D/g, "").slice(0, 14) });
+    const log = createRunLog({ runsDir, night: night.date, env });
+    const stopped = orphans(stateDir);
+    const { planDeps, tirion, budget, items } = await open(night, log);
+    const interrupted = await chargeInterrupted(tirion, budget);
+    log.write(
+      night.resumed
+        ? {
+            kind: "RESUME",
+            message: `unfinished night found; stopped ${stopped} left-over process(es), ${interrupted} Tirion run(s) cut off`
+          }
+        : { kind: "START", message: "new night" }
+    );
+    const states = await runNight({
+      night,
+      stateDir,
+      plan: () => planQueue(planDeps),
+      runItem: (item, about) => runQueueItem(item, about, items),
+      canStartItem: () => budget.canStartItem(),
+      report: (done) => writeReport(join(runsDir, night.date, "morning-report.md"), done),
+      log,
+      ...(maxItems === undefined ? {} : { maxItems })
+    });
+    finishNight(stateDir, night);
+    log.write({ kind: "END", message: `night finished: ${states.length} items, $${budget.nightUsd().toFixed(2)} spent` });
+    return states;
+  } finally {
+    release();
+  }
+}
