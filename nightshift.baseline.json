@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-12-18T18:22:32.307Z",
+  "recordedAt": "2026-12-19T12:55:06.615Z",
   "repo": "TirthNandha/express-nightshift",
-  "revision": "9254807f1333d3214fdadb86d4d06f446498a058",
+  "revision": "2c93a6674356d28d08e10370f5a894ac68631755",
   "node": "v22.24.0",
   "tests": {
     "tests": 1150,
@@ -21,9 +21,9 @@
         "info": 0,
         "low": 7,
         "moderate": 8,
-        "high": 9,
+        "high": 8,
         "critical": 7,
-        "total": 31
+        "total": 30
       },
       "packages": {
         "ajv": "moderate",
@@ -49,7 +49,6 @@
         "multiparty": "high",
         "on-headers": "low",
         "optimist": "critical",
-        "path-to-regexp": "high",
         "qs": "high",
         "redis": "high",
         "rimraf": "moderate",
@@ -64,14 +63,13 @@
         "info": 0,
         "low": 3,
         "moderate": 0,
-        "high": 3,
+        "high": 2,
         "critical": 0,
-        "total": 6
+        "total": 5
       },
       "packages": {
         "body-parser": "high",
         "cookie": "low",
-        "path-to-regexp": "high",
         "qs": "high",
         "send": "low",
         "serve-static": "low"
