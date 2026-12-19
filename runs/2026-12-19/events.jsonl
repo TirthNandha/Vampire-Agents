@@ -35,3 +35,29 @@
 {"at":"2026-12-19T16:46:44+05:30","kind":"PARK","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"item","message":"parked: tests still fail after 3 attempts: Tirion changed nothing"}
 {"at":"2026-12-19T16:46:44+05:30","kind":"END","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"parked, spent $0.51 on this item"}
 {"at":"2026-12-19T16:46:45+05:30","kind":"END","message":"night finished: 3 items, $1.58 spent"}
+{"at":"2026-12-19T16:52:33+05:30","kind":"START","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"triage"}
+{"at":"2026-12-19T16:52:33+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"triage","message":"reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable."}
+{"at":"2026-12-19T16:52:34+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"upgrade","message":"nightshift/path-to-regexp-0.1.13 installed"}
+{"at":"2026-12-19T16:52:35+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-19T16:52:39+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"draft-pr","message":"PR #4 https://github.com/TirthNandha/express-nightshift/pull/4"}
+{"at":"2026-12-19T16:52:42+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-19T16:52:49+05:30","kind":"STEP","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"item","message":"ready: PR #4 passed CI and the quality gate"}
+{"at":"2026-12-19T16:52:49+05:30","kind":"END","item":{"index":3,"total":24,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"ready, spent $0.51 on this item"}
+{"at":"2026-12-19T16:53:36+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-19T16:54:01+05:30","kind":"STEP","item":{"index":1,"total":5,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T16:54:01+05:30","kind":"STEP","item":{"index":2,"total":5,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T16:54:01+05:30","kind":"STEP","item":{"index":3,"total":5,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"skip","message":"already ready"}
+{"at":"2026-12-19T16:54:01+05:30","kind":"START","item":{"index":4,"total":5,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"triage"}
+{"at":"2026-12-19T16:54:51+05:30","kind":"STEP","item":{"index":4,"total":5,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"triage","message":"reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable."}
+{"at":"2026-12-19T16:55:01+05:30","kind":"PARK","item":{"index":4,"total":5,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"item","message":"parked: still vulnerable after an override: 6.7.0"}
+{"at":"2026-12-19T16:55:01+05:30","kind":"END","item":{"index":4,"total":5,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"parked, spent $0.17 on this item"}
+{"at":"2026-12-19T16:55:01+05:30","kind":"START","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"message":"triage"}
+{"at":"2026-12-19T16:55:51+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"triage","message":"reachable: Express directly re-exports serve-static as express.static without filtering inputs or disabling directory redirects, leaving the vulnerable redirect HTML path reachable."}
+{"at":"2026-12-19T16:55:53+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"upgrade","message":"nightshift/serve-static-1.16.3 installed"}
+{"at":"2026-12-19T16:55:56+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"test","message":"FAIL 1144/1150 passing, 6 failing (2 new failures)"}
+{"at":"2026-12-19T16:57:31+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"fix","message":"PASS after 1 attempt(s): 1146/1150 passing, 4 failing"}
+{"at":"2026-12-19T16:57:39+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"draft-pr","message":"PR #5 https://github.com/TirthNandha/express-nightshift/pull/5"}
+{"at":"2026-12-19T16:58:45+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-19T16:58:53+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
+{"at":"2026-12-19T16:58:53+05:30","kind":"END","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"message":"needs_human, spent $0.37 on this item"}
+{"at":"2026-12-19T16:58:53+05:30","kind":"END","message":"night finished: 5 items, $2.12 spent"}

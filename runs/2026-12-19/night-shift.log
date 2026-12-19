@@ -35,3 +35,29 @@
 2026-12-19T16:46:44+05:30  PARK      item 03/03  path-to-regexp 0.1.7 -> 0.1.13  item      parked: tests still fail after 3 attempts: Tirion changed nothing
 2026-12-19T16:46:44+05:30  END       item 03/03  path-to-regexp 0.1.7 -> 0.1.13  parked, spent $0.51 on this item
 2026-12-19T16:46:45+05:30  END       night finished: 3 items, $1.58 spent
+2026-12-19T16:52:33+05:30  START     item 03/24  path-to-regexp 0.1.7 -> 0.1.13  triage
+2026-12-19T16:52:33+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  triage    reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable.
+2026-12-19T16:52:34+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  upgrade   nightshift/path-to-regexp-0.1.13 installed
+2026-12-19T16:52:35+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  test      PASS 1146/1150 passing, 4 failing
+2026-12-19T16:52:39+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  draft-pr  PR #4 https://github.com/TirthNandha/express-nightshift/pull/4
+2026-12-19T16:52:42+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  gate      CI success, SonarQube OK
+2026-12-19T16:52:49+05:30  item 03/24  path-to-regexp 0.1.7 -> 0.1.13  item      ready: PR #4 passed CI and the quality gate
+2026-12-19T16:52:49+05:30  END       item 03/24  path-to-regexp 0.1.7 -> 0.1.13  ready, spent $0.51 on this item
+2026-12-19T16:53:36+05:30  START     new night
+2026-12-19T16:54:01+05:30  item 01/05  express.json() error wording 4 failing tests -> passing  skip      already needs_human
+2026-12-19T16:54:01+05:30  item 02/05  body-parser 1.19.0 -> 1.20.9  skip      already needs_human
+2026-12-19T16:54:01+05:30  item 03/05  path-to-regexp 0.1.7 -> 0.1.13  skip      already ready
+2026-12-19T16:54:01+05:30  START     item 04/05  qs 6.7.0 -> 6.17.2  triage
+2026-12-19T16:54:51+05:30  item 04/05  qs 6.7.0 -> 6.17.2  triage    reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable.
+2026-12-19T16:55:01+05:30  PARK      item 04/05  qs 6.7.0 -> 6.17.2  item      parked: still vulnerable after an override: 6.7.0
+2026-12-19T16:55:01+05:30  END       item 04/05  qs 6.7.0 -> 6.17.2  parked, spent $0.17 on this item
+2026-12-19T16:55:01+05:30  START     item 05/05  serve-static 1.14.1 -> 1.16.3  triage
+2026-12-19T16:55:51+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  triage    reachable: Express directly re-exports serve-static as express.static without filtering inputs or disabling directory redirects, leaving the vulnerable redirect HTML path reachable.
+2026-12-19T16:55:53+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  upgrade   nightshift/serve-static-1.16.3 installed
+2026-12-19T16:55:56+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  test      FAIL 1144/1150 passing, 6 failing (2 new failures)
+2026-12-19T16:57:31+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  fix       PASS after 1 attempt(s): 1146/1150 passing, 4 failing
+2026-12-19T16:57:39+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  draft-pr  PR #5 https://github.com/TirthNandha/express-nightshift/pull/5
+2026-12-19T16:58:45+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  gate      CI success, SonarQube OK
+2026-12-19T16:58:53+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  item      needs_human: it changes what existing tests expect, so a person must approve it
+2026-12-19T16:58:53+05:30  END       item 05/05  serve-static 1.14.1 -> 1.16.3  needs_human, spent $0.37 on this item
+2026-12-19T16:58:53+05:30  END       night finished: 5 items, $2.12 spent
