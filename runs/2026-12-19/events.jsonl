@@ -61,3 +61,22 @@
 {"at":"2026-12-19T16:58:53+05:30","kind":"STEP","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
 {"at":"2026-12-19T16:58:53+05:30","kind":"END","item":{"index":5,"total":5,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"message":"needs_human, spent $0.37 on this item"}
 {"at":"2026-12-19T16:58:53+05:30","kind":"END","message":"night finished: 5 items, $2.12 spent"}
+{"at":"2026-12-19T18:25:43+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-19T18:26:06+05:30","kind":"STEP","item":{"index":1,"total":4,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T18:26:06+05:30","kind":"STEP","item":{"index":2,"total":4,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T18:26:06+05:30","kind":"STEP","item":{"index":4,"total":4,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T18:26:07+05:30","kind":"RETRY","item":{"index":3,"total":4,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-19T18:26:07+05:30","kind":"START","item":{"index":3,"total":4,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"triage"}
+{"at":"2026-12-19T18:26:07+05:30","kind":"STEP","item":{"index":3,"total":4,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"triage","message":"reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable."}
+{"at":"2026-12-19T18:26:07+05:30","kind":"PARK","item":{"index":3,"total":4,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"item","message":"parked: still vulnerable after an override: 6.7.0"}
+{"at":"2026-12-19T18:26:07+05:30","kind":"END","item":{"index":3,"total":4,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"parked, spent $0.17 on this item"}
+{"at":"2026-12-19T18:26:17+05:30","kind":"END","message":"night finished: 4 items, $2.13 spent"}
+{"at":"2026-12-19T18:27:03+05:30","kind":"START","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"triage"}
+{"at":"2026-12-19T18:27:03+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"triage","message":"reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable."}
+{"at":"2026-12-19T18:27:14+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"upgrade","message":"nightshift/qs-6.17.2 installed"}
+{"at":"2026-12-19T18:27:17+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"test","message":"FAIL 1145/1150 passing, 5 failing (1 new failures)"}
+{"at":"2026-12-19T18:32:56+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"fix","message":"PASS after 1 attempt(s): 1146/1150 passing, 4 failing"}
+{"at":"2026-12-19T18:33:04+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"draft-pr","message":"PR #6 https://github.com/TirthNandha/express-nightshift/pull/6"}
+{"at":"2026-12-19T18:34:10+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-19T18:34:17+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"item","message":"ready: PR #6 passed CI and the quality gate"}
+{"at":"2026-12-19T18:34:17+05:30","kind":"END","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"ready, spent $1.07 on this item"}

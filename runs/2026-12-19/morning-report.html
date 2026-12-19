@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Shift handover 2026-12-19</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.25rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.25rem 1rem;color:#d8d3bf}</style></head><body>
+<h1>Shift handover 2026-12-19</h1><p><strong>1 PR ready, 3 need your decision, 0 parked. Nothing was merged without you.</strong></p>
+
+<h2>Ready to merge</h2>
+<ul>
+<li>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>; reachability: reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable.; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></li>
+</ul>
+<h2>Needs you</h2>
+<ul>
+<li>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></li>
+<li>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></li>
+<li>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
+<li>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version. Suggested: plan this upgrade by hand</li>
+<li>send 0.17.1 (low): no fix for 0.17.1 without a new major version. Suggested: plan this upgrade by hand</li>
+</ul>
+<h2>Tried and failed</h2>
+<p>Nothing.</p>
+<h2>Not urgent</h2>
+<ul>
+<li>ajv 4.11.8 (moderate): no fix for 4.11.8 without a new major version (never ships)</li>
+<li>ejs 2.6.1 (critical): no fix for 2.6.1 without a new major version (never ships)</li>
+<li>eslint 2.13.1 (moderate): only fixed through glob, shelljs (never ships)</li>
+<li>flat-cache 1.3.4 (moderate): only fixed through rimraf (never ships)</li>
+<li>glob 5.0.15 (moderate): no fix for 7.2.3, 5.0.15, 7.1.2 without a new major version (never ships)</li>
+<li>hbs 4.0.4 (critical): no fix for 4.0.4 without a new major version (never ships)</li>
+<li>istanbul 0.4.5 (moderate): only fixed through glob (never ships)</li>
+<li>marked 0.6.2 (high): no fix for 0.6.2 without a new major version (never ships)</li>
+<li>minimist 0.0.8 (critical): no fix for 0.0.8, 0.0.10 without a new major version (never ships)</li>
+<li>mocha 5.2.0 (critical): only fixed through diff, glob, minimatch, mkdirp (never ships)</li>
+<li>optimist 0.6.1 (critical): only fixed through minimist (never ships)</li>
+<li>redis 2.8.0 (high): no fix for 2.8.0 without a new major version (never ships)</li>
+<li>shelljs 0.6.1 (high): no fix for 0.6.1 without a new major version (never ships)</li>
+<li>table 3.8.3 (moderate): only fixed through ajv (never ships)</li>
+<li>array-flatten 1.1.1: only a new major version is newer</li>
+<li>content-type 1.0.5: only a new major version is newer</li>
+<li>cookie-signature 1.0.6: needs Node &gt;=6.6.0, but the project supports &gt;= 0.10.0</li>
+<li>debug 2.6.9: only a new major version is newer</li>
+<li>depd 1.1.2: only a new major version is newer</li>
+<li>encodeurl 1.0.4: only a new major version is newer</li>
+<li>etag 1.8.1: only a new major version is newer</li>
+<li>fresh 0.5.2: only a new major version is newer</li>
+<li>methods 1.1.2: only a new major version is newer</li>
+<li>path-to-regexp 0.1.13: only a new major version is newer</li>
+<li>statuses 1.5.0: only a new major version is newer</li>
+<li>type-is 1.6.18: only a new major version is newer</li>
+<li>vary 1.1.2: only a new major version is newer</li>
+</ul>
+<h2>Night stats</h2>
+<ul>
+<li>From 2026-12-19T18:25:43+05:30 to 2026-12-19T18:34:17+05:30</li>
+<li>4 items handled of 4 queued</li>
+<li>12 Tirion runs, $3.04 of $10.00 spent</li>
+<li>0 restarts survived, 1 item run again after one</li>
+</ul>
+</body></html>

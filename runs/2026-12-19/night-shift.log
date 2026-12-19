@@ -61,3 +61,22 @@
 2026-12-19T16:58:53+05:30  item 05/05  serve-static 1.14.1 -> 1.16.3  item      needs_human: it changes what existing tests expect, so a person must approve it
 2026-12-19T16:58:53+05:30  END       item 05/05  serve-static 1.14.1 -> 1.16.3  needs_human, spent $0.37 on this item
 2026-12-19T16:58:53+05:30  END       night finished: 5 items, $2.12 spent
+2026-12-19T18:25:43+05:30  START     new night
+2026-12-19T18:26:06+05:30  item 01/04  express.json() error wording 4 failing tests -> passing  skip      already needs_human
+2026-12-19T18:26:06+05:30  item 02/04  body-parser 1.19.0 -> 1.20.9  skip      already needs_human
+2026-12-19T18:26:06+05:30  item 04/04  serve-static 1.14.1 -> 1.16.3  skip      already needs_human
+2026-12-19T18:26:07+05:30  RETRY     item 03/04  qs 6.7.0 -> 6.17.2  running again after being cut off 1 time(s)
+2026-12-19T18:26:07+05:30  START     item 03/04  qs 6.7.0 -> 6.17.2  triage
+2026-12-19T18:26:07+05:30  item 03/04  qs 6.7.0 -> 6.17.2  triage    reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable.
+2026-12-19T18:26:07+05:30  PARK      item 03/04  qs 6.7.0 -> 6.17.2  item      parked: still vulnerable after an override: 6.7.0
+2026-12-19T18:26:07+05:30  END       item 03/04  qs 6.7.0 -> 6.17.2  parked, spent $0.17 on this item
+2026-12-19T18:26:17+05:30  END       night finished: 4 items, $2.13 spent
+2026-12-19T18:27:03+05:30  START     item 03/23  qs 6.7.0 -> 6.17.2  triage
+2026-12-19T18:27:03+05:30  item 03/23  qs 6.7.0 -> 6.17.2  triage    reachable: Untrusted HTTP query strings and URL-encoded request bodies are passed directly to qs.parse with allowPrototypes: true and parseArrays: true, making the qs.parse advisories reachable.
+2026-12-19T18:27:14+05:30  item 03/23  qs 6.7.0 -> 6.17.2  upgrade   nightshift/qs-6.17.2 installed
+2026-12-19T18:27:17+05:30  item 03/23  qs 6.7.0 -> 6.17.2  test      FAIL 1145/1150 passing, 5 failing (1 new failures)
+2026-12-19T18:32:56+05:30  item 03/23  qs 6.7.0 -> 6.17.2  fix       PASS after 1 attempt(s): 1146/1150 passing, 4 failing
+2026-12-19T18:33:04+05:30  item 03/23  qs 6.7.0 -> 6.17.2  draft-pr  PR #6 https://github.com/TirthNandha/express-nightshift/pull/6
+2026-12-19T18:34:10+05:30  item 03/23  qs 6.7.0 -> 6.17.2  gate      CI success, SonarQube OK
+2026-12-19T18:34:17+05:30  item 03/23  qs 6.7.0 -> 6.17.2  item      ready: PR #6 passed CI and the quality gate
+2026-12-19T18:34:17+05:30  END       item 03/23  qs 6.7.0 -> 6.17.2  ready, spent $1.07 on this item
