@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -97,6 +97,25 @@ describe("repo and upgrade", () => {
     const { problem, worktree } = await upgradeOnce(npm);
     expect(problem).toBeUndefined();
     expect(manifest(worktree).overrides).toEqual({ qs: "$qs" });
+  });
+
+  it("clears node_modules before installing with an override", async () => {
+    const seen: boolean[] = [];
+    const npm = exec((pkg) => ({
+      "node_modules/qs": "6.15.0",
+      "node_modules/body-parser/node_modules/qs": pkg.overrides?.["qs"] === "$qs" ? "6.15.0" : "6.7.0"
+    }));
+    const spy: Run = async (command, args, options) => {
+      if (command === "npm") {
+        const modules = join(options.cwd, "node_modules");
+        seen.push(existsSync(modules));
+        mkdirSync(modules, { recursive: true });
+      }
+      return npm(command, args, options);
+    };
+    const { problem } = await upgradeOnce(spy);
+    expect(problem).toBeUndefined();
+    expect(seen).toEqual([false, false]);
   });
 
   it("overrides only the pinned version of a package the project does not depend on", async () => {

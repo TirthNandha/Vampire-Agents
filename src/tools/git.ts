@@ -170,6 +170,8 @@ export async function upgrade(options: {
       manifest.overrides = { ...manifest.overrides, ...override };
     }
     save();
+    // npm keeps an old nested copy it finds installed, override or not
+    rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
     await reinstall();
     const left = stale();
     if (left.length > 0) return `still vulnerable after an override: ${left.join(", ")}`;
