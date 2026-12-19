@@ -7,3 +7,4 @@
 {"at":"2026-12-19T13:17:58+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"gate","message":"CI success, SonarQube OK"}
 {"at":"2026-12-19T13:18:05+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"item","message":"ready: PR #2 passed CI and the quality gate"}
 {"at":"2026-12-19T13:18:05+05:30","kind":"END","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"ready, spent $0.89 on this item"}
+{"at":"2026-12-19T13:23:05+05:30","kind":"PARK","step":"review","message":"corrected by a person's decision after the run: PR #2 moved back to draft, needs_human: it changes an existing test expectation"}
