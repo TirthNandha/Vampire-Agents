@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedTestLines, checkIntegrity } from "../../src/tools/integrity.js";
+import { changedTestLines, checkIntegrity, largeCodeChange } from "../../src/tools/integrity.js";
 
 const change = (path: string, ...lines: string[]) =>
   [`diff --git a/${path} b/${path}`, "index 1..2 100644", `--- a/${path}`, `+++ b/${path}`, "@@ -1 +1 @@", ...lines].join(
@@ -18,6 +18,24 @@ describe("changedTestLines", () => {
       change("lib/a.js", "-old", "+new") +
       "diff --git a/test/b.js b/test/b.js\nold mode 100644\nnew mode 100755\n";
     expect(changedTestLines(diff)).toEqual([]);
+  });
+});
+
+describe("largeCodeChange", () => {
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `+line ${i}`);
+
+  it("allows a small code fix, tests and manifests of any size", () => {
+    const diff =
+      change("lib/a.js", ...lines(40)) + change("test/a.js", ...lines(90)) + change("package.json", ...lines(90));
+    expect(largeCodeChange(diff)).toBeUndefined();
+    expect(largeCodeChange("diff --git a/lib/a.js b/lib/a.js\nold mode 100644\n")).toBeUndefined();
+  });
+
+  it("names a new source file or a long rewrite", () => {
+    expect(largeCodeChange("diff --git a/lib/m.js b/lib/m.js\nnew file mode 100644\n")).toBe(
+      "it adds a new source file, lib/m.js"
+    );
+    expect(largeCodeChange(change("lib/a.js", ...lines(41)))).toBe("it adds 41 lines of library code");
   });
 });
 

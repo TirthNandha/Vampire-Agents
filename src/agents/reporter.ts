@@ -49,6 +49,7 @@ function advice(reason: string): string {
   if (reason.includes("quality gate")) return "open the SonarQube issues on the PR";
   if (reason.includes("CI failed")) return "open the CI run on the PR";
   if (reason.includes("no result")) return "rerun CI on the PR";
+  if (reason.includes("review the code")) return "review the new code, or close the PR and upgrade by hand";
   return "look at the PR before merging";
 }
 

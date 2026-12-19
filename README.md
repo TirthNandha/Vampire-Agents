@@ -94,7 +94,8 @@ Run these from a normal terminal, not from inside a Tirion session, whose sandbo
 - Never pushes to the target's default branch, and has no way to merge.
 - Every PR starts as a draft. One that changes existing tests stays a draft.
 - Tirion never sees the GitHub token. The target's tests see no secrets.
-- $10 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start.
+- $10 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start. The caps are checked between Tirion runs, so one long run can go a little over (the most seen: $1.07).
+- A fix that adds a source file or more than 40 lines of library code also stays a draft.
 - Secrets are redacted from logs.
 
 ## Results so far
@@ -111,7 +112,7 @@ Run these from a normal terminal, not from inside a Tirion session, whose sandbo
 - The test guard catches deleted, skipped and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
 - A real Tirion run has not been killed midway on purpose; the drills use a stand-in for Tirion.
 - With the `command` test runner the whole suite is one result, so any failure counts as new.
-- Real items took about 1 to 7 minutes and $0.17 to $0.89 each. A small queue will not fill six hours.
+- Real items took about 1 to 7 minutes and $0.17 to $1.07 each. A small queue will not fill six hours.
 
 ## AI tools used
 

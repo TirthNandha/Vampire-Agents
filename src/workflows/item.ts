@@ -18,7 +18,7 @@ import type { Run } from "../tools/exec.js";
 import { fix, type FixDeps } from "../tools/fixer.js";
 import { upgrade, upgradeSubject, type Repo } from "../tools/git.js";
 import { LABELS, type CiStatus, type GitHub, type PullRequest } from "../tools/github.js";
-import { changedTestLines, checkIntegrity } from "../tools/integrity.js";
+import { changedTestLines, checkIntegrity, largeCodeChange } from "../tools/integrity.js";
 import { poll } from "../tools/poll.js";
 import type { Gate, Sonar, SonarIssue } from "../tools/sonar.js";
 import { renderTask } from "../tools/template.js";
@@ -231,13 +231,17 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
 
     async publish(state) {
       const pr = state.pr as PullRequest;
-      const changed = changedTestLines(await repo.diff(state.worktree as string));
+      const diff = await repo.diff(state.worktree as string);
+      const changed = changedTestLines(diff);
+      const rewrite = largeCodeChange(diff);
       let reason: string | undefined;
       if (state.ci === "failure") reason = "CI failed";
       else if (state.gate?.status === "ERROR") reason = `quality gate failed: ${state.gate.failed.join(", ")}`;
       else if (!state.ci || !state.gate) reason = `CI or SonarQube gave no result in ${limits.gateTimeoutMinutes} minutes`;
       else if (item.kind === "wording" || changed.length > 0) {
         reason = "it changes what existing tests expect, so a person must approve it";
+      } else if (rewrite) {
+        reason = `${rewrite}, so a person must review the code`;
       }
 
       if (reason) {

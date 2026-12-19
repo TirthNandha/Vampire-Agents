@@ -50,6 +50,29 @@ export function changedTestLines(diff: string): string[] {
     });
 }
 
+/** The most lines of library code a fix may add before a person has to look. */
+export const MAX_CODE_LINES = 40;
+
+const NOT_CODE = /(^|\/)package(-lock)?\.json$|\.md$/;
+
+/**
+ * Why the code a fix wrote is too much to go unreviewed, or undefined. Tests and the quality gate
+ * cannot tell whether a new module or a long rewrite is the right answer to a broken test.
+ */
+export function largeCodeChange(diff: string): string | undefined {
+  let added = 0;
+  for (const section of diff.split(/^diff --git /m).slice(1)) {
+    const lines = section.split("\n");
+    const header = lines[0] as string;
+    const path = header.slice(header.lastIndexOf(" b/") + 3);
+    if (NOT_CODE.test(path) || TEST_FILE.test(path)) continue;
+    if (lines.some((line) => line.startsWith("new file mode"))) return `it adds a new source file, ${path}`;
+    const start = lines.findIndex((line) => line.startsWith("@@"));
+    if (start !== -1) added += lines.slice(start).filter((line) => line.startsWith("+")).length;
+  }
+  return added > MAX_CODE_LINES ? `it adds ${added} lines of library code` : undefined;
+}
+
 export function checkIntegrity(diff: string): string[] {
   const problems: string[] = [];
   for (const section of diff.split(/^diff --git /m).slice(1)) {

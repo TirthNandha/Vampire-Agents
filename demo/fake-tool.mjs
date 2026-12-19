@@ -44,11 +44,12 @@ async function npm() {
   }
 }
 
-// Every third upgrade breaks a test until lib/compat-<package>.js exists
+// Every third upgrade breaks a test until lib/compat.js mentions the package
 async function mocha() {
   await sleep(Number(stepMs));
+  const compat = existsSync("lib/compat.js") ? readFileSync("lib/compat.js", "utf8") : "";
   const broken = Object.entries(dependencies()).filter(
-    ([name, version]) => version !== "1.0.0" && Number(name.slice(-2)) % 3 === 0 && !existsSync(`lib/compat-${name}.js`)
+    ([name, version]) => version !== "1.0.0" && Number(name.slice(-2)) % 3 === 0 && !compat.includes(name)
   );
   print({
     stats: { tests: 10, passes: 10 - broken.length, pending: 0, failures: broken.length },

@@ -229,6 +229,13 @@ describe("runItem", () => {
     expect(calls).not.toContain("ready");
   });
 
+  it("keeps a draft when the fix adds a new source file", async () => {
+    const diff = "diff --git a/lib/m.js b/lib/m.js\nnew file mode 100644\n";
+    const state = await runItem(item, triage, deps({ diff }));
+    expect(state).toMatchObject({ status: "needs_human", reason: expect.stringContaining("new source file, lib/m.js") });
+    expect(calls).not.toContain("ready");
+  });
+
   it("keeps the wording item open while a known failure remains", async () => {
     const d = deps({ subjects: [] });
     d.test = async () => ({ ...outcome(true), results: { tests: 4, passes: 3, pending: 0, failures: 1, failing: [] } });

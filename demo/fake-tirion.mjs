@@ -1,6 +1,6 @@
 // Stands in for headless Tirion in the keyless demo.
 // usage: node fake-tirion.mjs <step ms> <tirion options...>, with the task on stdin
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -13,8 +13,8 @@ let answer = "lib/app.js calls it.\nVERDICT: reachable";
 if (option("--mode") === "build") {
   const [, name] = /Upgrade: (\S+)/.exec(task);
   mkdirSync("lib", { recursive: true });
-  writeFileSync(`lib/compat-${name}.js`, "// adapts to the new API\n");
-  answer = `Added lib/compat-${name}.js.`;
+  appendFileSync("lib/compat.js", `// adapts to ${name}\n`);
+  answer = `Updated lib/compat.js for ${name}.`;
 }
 writeFileSync(
   option("--result-file"),

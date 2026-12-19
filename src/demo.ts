@@ -43,6 +43,7 @@ async function createTarget(dir: string): Promise<void> {
   if (existsSync(join(dir, "world.json"))) return;
   const origin = join(dir, "origin.git");
   mkdirSync(join(target, "test"), { recursive: true });
+  mkdirSync(join(target, "lib"), { recursive: true });
   const git = (cwd: string, ...args: string[]) => mustRun(run, "git", args, { cwd });
   await git(dir, "init", "-q", "--bare", "-b", "baseline", origin);
   await git(dir, "init", "-q", "-b", "baseline", target);
@@ -52,6 +53,7 @@ async function createTarget(dir: string): Promise<void> {
   const installed = DEMO_PACKAGES.map((name) => [`node_modules/${name}`, { version: "1.0.0" }]);
   writeFileSync(join(target, "package-lock.json"), JSON.stringify({ packages: Object.fromEntries(installed) }));
   writeFileSync(join(target, "test", "app.js"), "// the demo's tests are simulated\n");
+  writeFileSync(join(target, "lib", "compat.js"), "// compatibility shims\n");
   await git(target, "add", "-A");
   await git(target, "commit", "-q", "-m", "demo target");
   await git(target, "remote", "add", "origin", origin);
