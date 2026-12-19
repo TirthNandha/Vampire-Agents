@@ -8,3 +8,30 @@
 {"at":"2026-12-19T13:18:05+05:30","kind":"STEP","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"item","message":"ready: PR #2 passed CI and the quality gate"}
 {"at":"2026-12-19T13:18:05+05:30","kind":"END","item":{"index":2,"total":24,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"ready, spent $0.89 on this item"}
 {"at":"2026-12-19T13:23:05+05:30","kind":"PARK","step":"review","message":"corrected by a person's decision after the run: PR #2 moved back to draft, needs_human: it changes an existing test expectation"}
+{"at":"2026-12-19T16:39:18+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-19T16:39:46+05:30","kind":"STEP","item":{"index":2,"total":3,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T16:39:46+05:30","kind":"START","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"message":"triage"}
+{"at":"2026-12-19T16:39:46+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-19T16:39:54+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"upgrade","message":"nightshift/express-json-wording installed"}
+{"at":"2026-12-19T16:39:55+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-19T16:41:03+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"fix","message":"PASS after 1 attempt(s): 1150/1150 passing, 0 failing"}
+{"at":"2026-12-19T16:41:11+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"draft-pr","message":"PR #3 https://github.com/TirthNandha/express-nightshift/pull/3"}
+{"at":"2026-12-19T16:42:19+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-19T16:42:27+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
+{"at":"2026-12-19T16:42:27+05:30","kind":"END","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"message":"needs_human, spent $0.18 on this item"}
+{"at":"2026-12-19T16:42:27+05:30","kind":"START","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"triage"}
+{"at":"2026-12-19T16:43:10+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"triage","message":"reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable."}
+{"at":"2026-12-19T16:43:11+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"upgrade","message":"nightshift/path-to-regexp-0.1.13 installed"}
+{"at":"2026-12-19T16:43:13+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-19T16:43:21+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"draft-pr","message":"PR #4 https://github.com/TirthNandha/express-nightshift/pull/4"}
+{"at":"2026-12-19T16:44:32+05:30","kind":"RESUME","message":"unfinished night found; stopped 0 left-over process(es), 0 Tirion run(s) cut off"}
+{"at":"2026-12-19T16:44:32+05:30","kind":"STEP","item":{"index":1,"total":3,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T16:44:32+05:30","kind":"STEP","item":{"index":2,"total":3,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-19T16:44:35+05:30","kind":"RETRY","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-19T16:44:35+05:30","kind":"START","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"triage"}
+{"at":"2026-12-19T16:44:35+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"triage","message":"reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable."}
+{"at":"2026-12-19T16:44:35+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"upgrade","message":"nightshift/path-to-regexp-0.1.13 installed"}
+{"at":"2026-12-19T16:44:36+05:30","kind":"STEP","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"test","message":"FAIL 1145/1150 passing, 5 failing (1 new failures)"}
+{"at":"2026-12-19T16:46:44+05:30","kind":"PARK","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"step":"item","message":"parked: tests still fail after 3 attempts: Tirion changed nothing"}
+{"at":"2026-12-19T16:46:44+05:30","kind":"END","item":{"index":3,"total":3,"pkg":"path-to-regexp","from":"0.1.7","to":"0.1.13"},"message":"parked, spent $0.51 on this item"}
+{"at":"2026-12-19T16:46:45+05:30","kind":"END","message":"night finished: 3 items, $1.58 spent"}

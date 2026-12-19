@@ -8,3 +8,30 @@
 2026-12-19T13:18:05+05:30  item 02/24  body-parser 1.19.0 -> 1.20.9  item      ready: PR #2 passed CI and the quality gate
 2026-12-19T13:18:05+05:30  END       item 02/24  body-parser 1.19.0 -> 1.20.9  ready, spent $0.89 on this item
 2026-12-19T13:23:05+05:30  PARK      review    corrected by a person's decision after the run: PR #2 moved back to draft, needs_human: it changes an existing test expectation
+2026-12-19T16:39:18+05:30  START     new night
+2026-12-19T16:39:46+05:30  item 02/03  body-parser 1.19.0 -> 1.20.9  skip      already needs_human
+2026-12-19T16:39:46+05:30  START     item 01/03  express.json() error wording 4 failing tests -> passing  triage
+2026-12-19T16:39:46+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  triage    not needed: no advisory to triage
+2026-12-19T16:39:54+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  upgrade   nightshift/express-json-wording installed
+2026-12-19T16:39:55+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  test      PASS 1146/1150 passing, 4 failing
+2026-12-19T16:41:03+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  fix       PASS after 1 attempt(s): 1150/1150 passing, 0 failing
+2026-12-19T16:41:11+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  draft-pr  PR #3 https://github.com/TirthNandha/express-nightshift/pull/3
+2026-12-19T16:42:19+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  gate      CI success, SonarQube OK
+2026-12-19T16:42:27+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  item      needs_human: it changes what existing tests expect, so a person must approve it
+2026-12-19T16:42:27+05:30  END       item 01/03  express.json() error wording 4 failing tests -> passing  needs_human, spent $0.18 on this item
+2026-12-19T16:42:27+05:30  START     item 03/03  path-to-regexp 0.1.7 -> 0.1.13  triage
+2026-12-19T16:43:10+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  triage    reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable.
+2026-12-19T16:43:11+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  upgrade   nightshift/path-to-regexp-0.1.13 installed
+2026-12-19T16:43:13+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  test      PASS 1146/1150 passing, 4 failing
+2026-12-19T16:43:21+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  draft-pr  PR #4 https://github.com/TirthNandha/express-nightshift/pull/4
+2026-12-19T16:44:32+05:30  RESUME    unfinished night found; stopped 0 left-over process(es), 0 Tirion run(s) cut off
+2026-12-19T16:44:32+05:30  item 01/03  express.json() error wording 4 failing tests -> passing  skip      already needs_human
+2026-12-19T16:44:32+05:30  item 02/03  body-parser 1.19.0 -> 1.20.9  skip      already needs_human
+2026-12-19T16:44:35+05:30  RETRY     item 03/03  path-to-regexp 0.1.7 -> 0.1.13  running again after being cut off 1 time(s)
+2026-12-19T16:44:35+05:30  START     item 03/03  path-to-regexp 0.1.7 -> 0.1.13  triage
+2026-12-19T16:44:35+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  triage    reachable: Express compiles route patterns with path-to-regexp in Layer and executes the resulting regular expressions against incoming request pathnames in Layer.prototype.match via Router.prototype.handle, making the ReDoS advisories reachable.
+2026-12-19T16:44:35+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  upgrade   nightshift/path-to-regexp-0.1.13 installed
+2026-12-19T16:44:36+05:30  item 03/03  path-to-regexp 0.1.7 -> 0.1.13  test      FAIL 1145/1150 passing, 5 failing (1 new failures)
+2026-12-19T16:46:44+05:30  PARK      item 03/03  path-to-regexp 0.1.7 -> 0.1.13  item      parked: tests still fail after 3 attempts: Tirion changed nothing
+2026-12-19T16:46:44+05:30  END       item 03/03  path-to-regexp 0.1.7 -> 0.1.13  parked, spent $0.51 on this item
+2026-12-19T16:46:45+05:30  END       night finished: 3 items, $1.58 spent
