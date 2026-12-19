@@ -1,0 +1,166 @@
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import semver from "semver";
+import type { QueueItem } from "../queue.js";
+import { mustRun, retry, type RetryOptions, type Run } from "./exec.js";
+
+export class UpgradeError extends Error {
+  override name = "UpgradeError";
+}
+
+export interface Repo {
+  /** A worktree on the item's branch, made from the base branch the first time. */
+  prepare(item: Pick<QueueItem, "id" | "branch">): Promise<string>;
+  /** Commits everything. False when there was nothing to commit. */
+  commitAll(worktree: string, message: string): Promise<boolean>;
+  /** Everything the branch and the working tree change, compared with the base branch. */
+  diff(worktree: string): Promise<string>;
+  head(worktree: string): Promise<string>;
+  /** Commit subjects on the branch, newest first. */
+  subjects(worktree: string): Promise<string[]>;
+  /** Throws away uncommitted changes in a night-shift worktree, left by a crash or a rejected fix. */
+  discard(worktree: string): Promise<void>;
+}
+
+export function createRepo(options: { repoDir: string; worktreesDir: string; baseRef: string; exec: Run }): Repo {
+  const { repoDir, worktreesDir, baseRef, exec } = options;
+  // Hooks stay off: nothing in the target may run while the crew works
+  const git = (cwd: string, ...args: string[]) =>
+    mustRun(exec, "git", ["-c", "core.hooksPath=/dev/null", ...args], { cwd });
+
+  const discard = async (worktree: string) => {
+    if (!worktree.startsWith(worktreesDir)) {
+      throw new UpgradeError(`refusing to discard changes outside ${worktreesDir}`);
+    }
+    await git(worktree, "reset", "--hard", "HEAD");
+    await git(worktree, "clean", "-fd");
+  };
+
+  return {
+    async prepare({ id, branch }) {
+      if (!branch.startsWith("nightshift/")) throw new UpgradeError(`not a night-shift branch: ${branch}`);
+      const worktree = join(worktreesDir, id);
+      if (existsSync(join(worktree, ".git"))) {
+        const current = (await git(worktree, "rev-parse", "--abbrev-ref", "HEAD")).trim();
+        if (current !== branch) throw new UpgradeError(`${worktree} is on ${current}, not ${branch}`);
+        return worktree;
+      }
+      await git(repoDir, "worktree", "prune");
+      const known = (await git(repoDir, "branch", "--list", branch)).trim() !== "";
+      const args = known ? [worktree, branch] : ["-b", branch, worktree, baseRef];
+      await git(repoDir, "worktree", "add", ...args);
+      return worktree;
+    },
+
+    async commitAll(worktree, message) {
+      await git(worktree, "add", "-A");
+      if ((await git(worktree, "status", "--porcelain")).trim() === "") return false;
+      await git(worktree, "commit", "-q", "-m", message);
+      return true;
+    },
+
+    async diff(worktree) {
+      await git(worktree, "add", "-A");
+      return git(worktree, "diff", "--cached", "--no-renames", baseRef);
+    },
+
+    head: async (worktree) => (await git(worktree, "rev-parse", "HEAD")).trim(),
+
+    subjects: async (worktree) =>
+      (await git(worktree, "log", "--format=%s", `${baseRef}..HEAD`)).split("\n").filter(Boolean),
+
+    discard
+  };
+}
+
+interface Manifest {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  overrides?: Record<string, string>;
+}
+
+export function upgradeSubject({ name, from, to }: Pick<QueueItem, "name" | "from" | "to">): string {
+  return `fix(deps): upgrade ${name} from ${from} to ${to}`;
+}
+
+/** npm install without lifecycle scripts, in the cleaned environment. */
+export async function install(dir: string, exec: Run, retries?: RetryOptions): Promise<void> {
+  const args = ["install", "--ignore-scripts", "--no-audit", "--no-fund"];
+  await retry(() => mustRun(exec, "npm", args, { cwd: dir, timeoutMs: 300_000 }), retries);
+}
+
+function installedCopies(dir: string, name: string): string[] {
+  const lock = JSON.parse(readFileSync(join(dir, "package-lock.json"), "utf8")) as {
+    packages: Record<string, { version?: string }>;
+  };
+  return Object.entries(lock.packages)
+    .filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`))
+    .flatMap(([, entry]) => entry.version ?? []);
+}
+
+/**
+ * Changes package.json, installs and commits. A dependency that pins an old copy gets an override.
+ * Returns why nothing could be committed, or undefined. Running it again does no harm.
+ */
+export async function upgrade(options: {
+  item: QueueItem;
+  worktree: string;
+  repo: Repo;
+  exec: Run;
+  retries?: RetryOptions;
+}): Promise<string | undefined> {
+  const { item, worktree, repo, exec, retries } = options;
+  const subject = upgradeSubject(item);
+  const done = (await repo.subjects(worktree)).includes(subject);
+  if (done || item.kind === "wording") {
+    await install(worktree, exec, retries);
+    return undefined;
+  }
+  await repo.discard(worktree);
+
+  const manifestFile = join(worktree, "package.json");
+  const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as Manifest;
+  let saved = JSON.stringify(manifest);
+  const save = () => {
+    // Only a real change is written, so reformatting alone never becomes a commit
+    if (JSON.stringify(manifest) === saved) return;
+    saved = JSON.stringify(manifest);
+    writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  };
+  for (const group of [manifest.dependencies, manifest.devDependencies]) {
+    const spec = group?.[item.name];
+    // Keep the project's style: an exact version stays exact, ~ stays ~
+    if (group && spec !== undefined) group[item.name] = `${/^[\^~]/.exec(spec)?.[0] ?? ""}${item.to}`;
+  }
+  save();
+
+  const reinstall = async () => {
+    rmSync(join(worktree, "package-lock.json"), { force: true });
+    await install(worktree, exec, retries);
+  };
+  const stale = () =>
+    installedCopies(worktree, item.name).filter((version) =>
+      item.advisories.some((advisory) => semver.satisfies(version, advisory.range))
+    );
+
+  await reinstall();
+  const pinned = [...new Set(stale())];
+  if (pinned.length > 0) {
+    for (const version of pinned) {
+      const target = item.copies.find((copy) => semver.satisfies(copy.to, `^${version}`))?.to;
+      if (!target) return `a copy at ${version} stays vulnerable and has no fix in its major version`;
+      manifest.overrides = { ...manifest.overrides, [`${item.name}@${version}`]: target };
+    }
+    save();
+    await reinstall();
+    const left = stale();
+    if (left.length > 0) return `still vulnerable after an override: ${left.join(", ")}`;
+  }
+  if (item.advisories.length === 0 && !installedCopies(worktree, item.name).includes(item.to)) {
+    return `npm did not install ${item.name} ${item.to}`;
+  }
+  if (!(await repo.commitAll(worktree, subject))) {
+    return "a fresh install already gets the fixed version, so there is nothing to change";
+  }
+  return undefined;
+}

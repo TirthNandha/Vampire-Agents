@@ -1,0 +1,149 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { QueueItem } from "../../src/queue.js";
+import { run, type Run } from "../../src/tools/exec.js";
+import { createRepo, upgrade } from "../../src/tools/git.js";
+
+const item: QueueItem = {
+  id: "qs-6.15.0",
+  kind: "upgrade",
+  name: "qs",
+  from: "6.7.0",
+  to: "6.15.0",
+  branch: "nightshift/qs-6.15.0",
+  severity: "high",
+  shipped: true,
+  direct: true,
+  advisories: [{ title: "t", url: "u", severity: "high", range: "<6.14.0" }],
+  through: [],
+  chains: [],
+  copies: [{ path: "node_modules/qs", from: "6.7.0", to: "6.15.0" }]
+};
+
+describe("repo and upgrade", () => {
+  let root: string;
+  let repoDir: string;
+  let worktreesDir: string;
+  let installs: number;
+
+  const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
+  const manifest = (dir: string) => JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+
+  beforeEach(() => {
+    root = realpathSync(mkdtempSync(join(tmpdir(), "nightshift-git-")));
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_AUTHOR_NAME", "t");
+    vi.stubEnv("GIT_AUTHOR_EMAIL", "t@example.com");
+    vi.stubEnv("GIT_COMMITTER_NAME", "t");
+    vi.stubEnv("GIT_COMMITTER_EMAIL", "t@example.com");
+    repoDir = join(root, "repo");
+    worktreesDir = join(root, "worktrees");
+    installs = 0;
+    git(root, "init", "-q", "-b", "baseline", repoDir);
+    writeFileSync(join(repoDir, ".gitignore"), "package-lock.json\n");
+    writeFileSync(join(repoDir, "package.json"), JSON.stringify({ dependencies: { qs: "~6.7.0" } }));
+    git(repoDir, "add", "-A");
+    git(repoDir, "commit", "-q", "-m", "base");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Real git; npm only writes the lock file it is told to produce. */
+  const exec =
+    (lock: (pkg: { overrides?: Record<string, string> }) => Record<string, string> = () => ({ "node_modules/qs": "6.15.0" })): Run =>
+    async (command, args, options) => {
+      if (command !== "npm") return run(command, args, options);
+      installs += 1;
+      const packages = Object.fromEntries(
+        Object.entries(lock(manifest(options.cwd))).map(([path, version]) => [path, { version }])
+      );
+      writeFileSync(join(options.cwd, "package-lock.json"), JSON.stringify({ packages: { "": {}, ...packages } }));
+      return { stdout: "", stderr: "", status: 0, timedOut: false };
+    };
+  const repo = (run: Run) => createRepo({ repoDir, worktreesDir, baseRef: "baseline", exec: run });
+
+  const upgradeOnce = async (npm: Run, target: QueueItem = item) => {
+    const r = repo(npm);
+    const worktree = await r.prepare(target);
+    const problem = await upgrade({ item: target, worktree, repo: r, exec: npm });
+    return { r, worktree, problem };
+  };
+
+  it("commits the new version on the item's branch, once", async () => {
+    const npm = exec();
+    const first = await upgradeOnce(npm);
+    expect(first.problem).toBeUndefined();
+    expect(manifest(first.worktree).dependencies).toEqual({ qs: "~6.15.0" });
+    expect(manifest(first.worktree).overrides).toBeUndefined();
+    const second = await upgradeOnce(npm);
+    expect(second.worktree).toBe(first.worktree);
+    expect(await second.r.subjects(second.worktree)).toEqual(["fix(deps): upgrade qs from 6.7.0 to 6.15.0"]);
+    expect(installs).toBe(2);
+    expect(await second.r.diff(second.worktree)).toContain("~6.15.0");
+    expect(git(repoDir, "log", "--format=%s", "baseline")).toBe("base\n");
+    expect(await second.r.head(second.worktree)).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it("adds an override when a dependency pins the old copy", async () => {
+    const npm = exec((pkg) => ({
+      "node_modules/qs": "6.15.0",
+      "node_modules/body-parser/node_modules/qs": pkg.overrides?.["qs@6.7.0"] ?? "6.7.0"
+    }));
+    const { problem, worktree } = await upgradeOnce(npm);
+    expect(problem).toBeUndefined();
+    expect(manifest(worktree).overrides).toEqual({ "qs@6.7.0": "6.15.0" });
+  });
+
+  it.each([
+    ["5.0.0", "has no fix in its major version"],
+    ["6.7.0", "still vulnerable after an override"]
+  ])("reports a copy stuck at %s", async (version, message) => {
+    const { problem } = await upgradeOnce(exec(() => ({ "node_modules/a/node_modules/qs": version })));
+    expect(problem).toContain(message);
+  });
+
+  it("says when there is nothing to change", async () => {
+    const transitive = { ...item, name: "minimist", direct: false };
+    const { problem } = await upgradeOnce(exec(() => ({ "node_modules/minimist": "6.15.0" })), transitive);
+    expect(problem).toContain("nothing to change");
+  });
+
+  it("checks an outdated package really got the version", async () => {
+    const { problem } = await upgradeOnce(exec(() => ({ "node_modules/qs": "6.9.0" })), { ...item, advisories: [] });
+    expect(problem).toBe("npm did not install qs 6.15.0");
+  });
+
+  it("only installs for the wording item", async () => {
+    const { problem, r, worktree } = await upgradeOnce(exec(), { ...item, kind: "wording" });
+    expect(problem).toBeUndefined();
+    expect(installs).toBe(1);
+    expect(await r.subjects(worktree)).toEqual([]);
+    expect(await r.commitAll(worktree, "nothing")).toBe(false);
+  });
+
+  it("reuses a branch whose worktree is gone, and drops uncommitted changes", async () => {
+    const npm = exec();
+    const { worktree, r } = await upgradeOnce(npm);
+    writeFileSync(join(worktree, "package.json"), "{}");
+    writeFileSync(join(worktree, "junk.js"), "");
+    await r.discard(worktree);
+    expect(existsSync(join(worktree, "junk.js"))).toBe(false);
+    expect(manifest(worktree).dependencies).toEqual({ qs: "~6.15.0" });
+    rmSync(worktree, { recursive: true, force: true });
+    const again = await upgradeOnce(npm);
+    expect(await again.r.subjects(again.worktree)).toHaveLength(1);
+  });
+
+  it("refuses other branches and other folders", async () => {
+    const r = repo(exec());
+    await expect(r.prepare({ id: "x", branch: "baseline" })).rejects.toThrow("not a night-shift branch");
+    await expect(r.discard(repoDir)).rejects.toThrow("refusing to discard");
+    await r.prepare(item);
+    await expect(r.prepare({ id: item.id, branch: "nightshift/other" })).rejects.toThrow("is on nightshift/qs-6.15.0");
+  });
+});
