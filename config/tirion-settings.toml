@@ -12,3 +12,14 @@ base_model = "gemini-4-neon"
 
 [roles]
 build = "fixer"
+
+# Read-only SonarQube tools for fixes. No tool that changes an issue is offered.
+[mcp.servers.sonarqube]
+transport = "http"
+url = "https://api.sonarcloud.io/mcp"
+bearer_token_env_var = "SONAR_TOKEN"
+env_http_headers = { SONARQUBE_ORG = "SONAR_ORG" }
+enabled_tools = ["get_project_quality_gate_status", "search_sonar_issues_in_projects", "show_rule", "get_component_measures", "get_file_coverage_details"]
+
+[permissions]
+allow = ["MCP(mcp__sonarqube__get_project_quality_gate_status)", "MCP(mcp__sonarqube__search_sonar_issues_in_projects)", "MCP(mcp__sonarqube__show_rule)", "MCP(mcp__sonarqube__get_component_measures)", "MCP(mcp__sonarqube__get_file_coverage_details)"]
