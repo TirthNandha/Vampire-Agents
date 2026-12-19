@@ -61,7 +61,15 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
 
   const about = { index: index + 1, total: queue.items.length, pkg: item.name, from: item.from, to: item.to };
   const state = await runQueueItem(item, about, deps);
-  writeReport(deps.reportFile, [state]);
+  const { budget } = deps.item;
+  writeReport(deps.reportFile, {
+    states: [state],
+    queue: { items: [item], parked: [] },
+    events: [],
+    spentUsd: budget.nightUsd(),
+    capUsd: budget.capUsd,
+    tirionRuns: budget.tirionRuns()
+  });
   return state;
 }
 

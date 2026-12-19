@@ -91,7 +91,7 @@ describe("crew", () => {
     expect(log).toContain("item 01/01");
     expect(log).toContain("PARK");
     expect(log).toContain("END");
-    expect(readFileSync(d.reportFile, "utf8")).toContain("## Parked");
+    expect(readFileSync(d.reportFile, "utf8")).toContain("## Tried and failed");
     // The saved queue is reused
     await expect(runOne("absent", { ...d, exec: async () => Promise.reject(new Error("no npm")) })).rejects.toThrow(
       "no queue item absent"
@@ -106,7 +106,8 @@ describe("crew", () => {
 
   it("links the pull request in the report", () => {
     const state: ItemState = { id: "a", name: "a", from: "1", to: "2", status: "ready", pr: { number: 3, url: "u", isDraft: false } };
-    writeReport(join(dir, "r", "report.md"), [state]);
-    expect(readFileSync(join(dir, "r", "report.md"), "utf8")).toContain("- a 1 -> 2 ([PR #3](u)): in progress");
+    const input = { states: [state], queue: { items: [], parked: [] }, events: [], spentUsd: 0, capUsd: 10, tirionRuns: 0 };
+    writeReport(join(dir, "r", "report.md"), input);
+    expect(readFileSync(join(dir, "r", "report.md"), "utf8")).toContain("- a 1 -> 2 [PR #3](u)");
   });
 });

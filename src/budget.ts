@@ -22,6 +22,9 @@ export class BudgetExhaustedError extends Error {
 }
 
 export interface Budget {
+  /** The night's cap. */
+  readonly capUsd: number;
+  tirionRuns(): number;
   nightUsd(): number;
   itemUsd(itemId: string): number;
   /** What this item may still spend: the smaller of what the item and the night have left. */
@@ -68,6 +71,8 @@ export function openBudget(options: {
   };
 
   return {
+    capUsd: caps.maxNightUsd,
+    tirionRuns: () => entries.filter((entry) => entry.source === "tirion").length,
     nightUsd,
     itemUsd,
     remainingUsd,

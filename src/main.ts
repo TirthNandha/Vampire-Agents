@@ -1,11 +1,12 @@
 // Thin wiring of the real tools; everything it calls is tested in its own module.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { writeReport } from "./agents/reporter.js";
+import { createNightReport } from "./report/night-report.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
 import { loadConfig, stateDirFor } from "./config.js";
 import { describeQueue, planQueue, runOne } from "./crew.js";
+import type { Queue } from "./queue.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
 import { acquireLock, type Night } from "./state/night.js";
 import type { Baseline } from "./tools/baseline.js";
@@ -108,7 +109,15 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
       limits
     }
   };
-  return { planDeps, tirion, budget, items };
+  const report = createNightReport({
+    runsDir,
+    date: night.date,
+    budget,
+    log,
+    agent: items.triage.agent,
+    webhookUrl: env["DISCORD_WEBHOOK_URL"]
+  });
+  return { planDeps, tirion, budget, items, report };
 }
 
 /** One named item, outside the nightly workflow. */
@@ -138,11 +147,14 @@ async function main(): Promise<number> {
     return 0;
   }
   if (command === "report") {
-    const { date } = JSON.parse(readFileSync(join(stateDir, "current-night.json"), "utf8")) as Night;
-    const queue = await planQueue(setup().planDeps);
-    const file = join(runsDir, date, "morning-report.md");
-    writeReport(file, queue.items.flatMap((item) => savedState(stateDir, item.id) ?? []));
-    console.log(file);
+    // Rebuilds the last night's report from what was saved; nothing is scanned or asked
+    const { date, key } = JSON.parse(readFileSync(join(stateDir, "current-night.json"), "utf8")) as Night;
+    const queue = JSON.parse(readFileSync(join(stateDir, `queue-${key}.json`), "utf8")) as Queue;
+    const { budgets } = loadConfig(configFile, env);
+    const budget = openBudget({ file: join(stateDir, `budget-${date}.json`), caps: budgets });
+    const log = createRunLog({ runsDir, night: date, env });
+    const report = createNightReport({ runsDir, date, budget, log });
+    console.log(await report(queue.items.flatMap((item) => savedState(stateDir, item.id) ?? []), queue));
     return 0;
   }
   if (command === "item" && id) return runNamedItem(id);

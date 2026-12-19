@@ -32,7 +32,7 @@ export interface NightDeps {
   /** Runs one item from triage to pull request. */
   runItem: (item: QueueItem, about: LogItem) => Promise<ItemState>;
   canStartItem: () => boolean;
-  report: (states: ItemState[]) => void;
+  report: (states: ItemState[], queue: Queue) => unknown;
   log: RunLog;
   maxItems?: number;
   /** A running item with no heartbeat for this long was cut off. */
@@ -195,7 +195,7 @@ export async function runNight(deps: NightDeps): Promise<ItemState[]> {
     })
   );
   tools.register(step("drain", () => drain(queue(), deps)));
-  tools.register(step("report", async () => deps.report(states())));
+  tools.register(step("report", async () => void (await deps.report(states(), queue()))));
 
   const workflow = defineWorkflow({
     id: "night-shift",

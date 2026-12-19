@@ -1,0 +1,64 @@
+import { join } from "node:path";
+import { shiftNote, writeReport, type ReportInput } from "../agents/reporter.js";
+import type { Budget } from "../budget.js";
+import type { Queue } from "../queue.js";
+import { readEvents, type LogEvent, type RunLog } from "../tools/log.js";
+import type { ItemState } from "../workflows/item.js";
+
+export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number }>;
+
+/** Sends the report to a Discord or Slack webhook. */
+export async function postReport(url: string, markdown: string, request: Fetch = fetch): Promise<void> {
+  const text = markdown.length > 1900 ? `${markdown.slice(0, 1900)}\n…` : markdown;
+  const slack = new URL(url).hostname.endsWith("slack.com");
+  const response = await request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(slack ? { text } : { content: text, allowed_mentions: { parse: [] } }),
+    signal: AbortSignal.timeout(15_000)
+  });
+  if (!response.ok) throw new Error(`the webhook answered ${response.status}`);
+}
+
+/** The events since the last new night began, so two nights of one date stay apart. */
+export function tonight(events: readonly LogEvent[]): LogEvent[] {
+  const start = events.findLastIndex((event) => event.kind === "START" && event.message === "new night");
+  return events.slice(Math.max(0, start));
+}
+
+export interface NightReportOptions {
+  runsDir: string;
+  date: string;
+  budget: Budget;
+  log: RunLog;
+  agent?: Parameters<Budget["spendOnAgent"]>[1];
+  webhookUrl?: string | undefined;
+  post?: typeof postReport;
+}
+
+/** The night's last step: write the report, then post it if there is somewhere to post it. */
+export function createNightReport(options: NightReportOptions) {
+  const { runsDir, date, budget, log, agent, webhookUrl, post = postReport } = options;
+  return async (states: readonly ItemState[], queue: Queue): Promise<string> => {
+    const input: ReportInput = {
+      states,
+      queue,
+      events: tonight(readEvents(log.jsonlFile)),
+      spentUsd: budget.nightUsd(),
+      capUsd: budget.capUsd,
+      tirionRuns: budget.tirionRuns()
+    };
+    const note = agent ? await shiftNote(input, agent, budget) : undefined;
+    const file = join(runsDir, date, "morning-report.md");
+    const markdown = writeReport(file, { ...input, note, spentUsd: budget.nightUsd() });
+    if (webhookUrl) {
+      try {
+        await post(webhookUrl, markdown);
+      } catch (error) {
+        // The report is on disk; a failed post must not fail the night
+        log.write({ kind: "STEP", step: "report", message: `webhook failed: ${(error as Error).message}` });
+      }
+    }
+    return file;
+  };
+}

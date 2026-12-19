@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { writeReport } from "./agents/reporter.js";
+import { createNightReport } from "./report/night-report.js";
 import type { Budget } from "./budget.js";
 import type { Env } from "./config.js";
 import { planQueue, runQueueItem, type ItemRunDeps, type PlanDeps } from "./crew.js";
@@ -18,6 +18,8 @@ export interface SessionTools {
   tirion: Pick<TirionRunner, "sweep">;
   budget: Budget;
   items: ItemRunDeps;
+  /** Unset writes a report with no agent note and no webhook. */
+  report?: ReturnType<typeof createNightReport>;
 }
 
 /** A killed crew leaves Tirion and other commands running; stop them before touching anything. */
@@ -52,7 +54,9 @@ export async function runSession(options: {
     const night = openNight(stateDir, { date: at.slice(0, 10), key: at.replaceAll(/\D/g, "").slice(0, 14) });
     const log = createRunLog({ runsDir, night: night.date, env });
     const stopped = orphans(stateDir);
-    const { planDeps, tirion, budget, items } = await open(night, log);
+    const opened = await open(night, log);
+    const { planDeps, tirion, budget, items } = opened;
+    const report = opened.report ?? createNightReport({ runsDir, date: night.date, budget, log });
     const interrupted = await chargeInterrupted(tirion, budget);
     log.write(
       night.resumed
@@ -68,7 +72,7 @@ export async function runSession(options: {
       plan: () => planQueue(planDeps),
       runItem: (item, about) => runQueueItem(item, about, items),
       canStartItem: () => budget.canStartItem(),
-      report: (done) => writeReport(join(runsDir, night.date, "morning-report.md"), done),
+      report,
       log,
       ...(maxItems === undefined ? {} : { maxItems })
     });
