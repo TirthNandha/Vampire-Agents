@@ -1,0 +1,207 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { openBudget } from "../../src/budget.js";
+import type { QueueItem } from "../../src/queue.js";
+import type { Repo } from "../../src/tools/git.js";
+import type { GitHub } from "../../src/tools/github.js";
+import type { Gate } from "../../src/tools/sonar.js";
+import type { TestOutcome } from "../../src/tools/tests.js";
+import type { TirionRun } from "../../src/tools/tirion.js";
+import { runItem, stateFile, type ItemDeps } from "../../src/workflows/item.js";
+
+const item: QueueItem = {
+  id: "qs-6.15.0",
+  kind: "upgrade",
+  name: "qs",
+  from: "6.7.0",
+  to: "6.15.0",
+  branch: "nightshift/qs-6.15.0",
+  severity: "high",
+  shipped: true,
+  direct: true,
+  advisories: [{ title: "Pollution", url: "u", severity: "high", range: "<6.14" }],
+  through: [],
+  chains: [],
+  copies: []
+};
+
+const outcome = (ok: boolean): TestOutcome => ({
+  ok,
+  newFailures: [],
+  fixed: [],
+  results: undefined,
+  summary: ok ? "all passing" : "1 new failure",
+  detail: ok ? "" : "boom"
+});
+
+const OK: Gate = { status: "OK", failed: [] };
+const ERROR: Gate = { status: "ERROR", failed: ["new_coverage 40 (limit 80)"] };
+const triage = { verdict: "reachable" as const, reason: "qs.parse is called" };
+
+describe("runItem", () => {
+  let dir: string;
+  let calls: string[];
+  let logs: string[];
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "nightshift-item-"));
+    vi.stubEnv("OMEGA_HOME", join(dir, "omega-home"));
+    calls = [];
+    logs = [];
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  interface Options {
+    tests?: boolean[];
+    gates?: (Gate | undefined)[];
+    ci?: "success" | "failure";
+    issues?: number;
+    diff?: string;
+    subjects?: string[];
+    pushFails?: boolean;
+    costUsd?: number;
+  }
+
+  const deps = (options: Options = {}): ItemDeps => {
+    const tests = [...(options.tests ?? [true])];
+    const gates = [...(options.gates ?? [OK])];
+    let time = 0;
+    let head = 0;
+    const subjects = [...(options.subjects ?? ["fix(deps): upgrade qs from 6.7.0 to 6.15.0"])];
+    const repo: Repo = {
+      prepare: async () => dir,
+      commitAll: async (_worktree, message) => (subjects.unshift(message), head++, true),
+      diff: async () => options.diff ?? "",
+      head: async () => `sha${head}`,
+      subjects: async () => subjects,
+      discard: async () => void calls.push("discard")
+    };
+    const github: GitHub = {
+      push: async () => {
+        if (options.pushFails) throw new Error("push refused");
+        calls.push("push");
+      },
+      findPullRequest: async () => undefined,
+      ensureDraftPullRequest: async ({ body }) => (calls.push(`pr ${body}`), { number: 7, url: "u", isDraft: true }),
+      markReady: async () => void calls.push("ready"),
+      setLabel: async (_pr, label) => void calls.push(label),
+      comment: async (_pr, body) => void calls.push(body),
+      ciStatus: async () => options.ci ?? "success"
+    };
+    return {
+      repo,
+      github,
+      // The upgrade step only installs here, because its commit already exists
+      exec: async () => ({ stdout: "", stderr: "", status: 0, timedOut: false }),
+      sonar: {
+        gate: async () => (gates.length > 1 ? gates.shift() : gates[0]),
+        issues: async () =>
+          Array.from({ length: options.issues ?? 1 }, () => ({
+            rule: "js:S1",
+            message: "fix it",
+            file: "lib/a.js",
+            line: undefined,
+            severity: "MAJOR"
+          }))
+      },
+      tirion: {
+        run: async (task) => {
+          calls.push(`tirion ${task.prompt.slice(0, 40)}`);
+          return { ok: true, status: "succeeded", costUsd: options.costUsd ?? 0.1 } as TirionRun;
+        }
+      },
+      budget: openBudget({ file: join(dir, "budget.json"), caps: { maxNightUsd: 10, maxItemUsd: 1 } }),
+      test: async () => outcome(tests.length > 1 ? (tests.shift() as boolean) : (tests[0] as boolean)),
+      tasksDir: fileURLToPath(new URL("../../tasks", import.meta.url)),
+      stateDir: dir,
+      limits: { fixAttempts: 3, gateTimeoutMinutes: 1 },
+      log: (step, message) => void logs.push(`${step} ${message}`),
+      poll: { intervalMs: 30_000, now: () => time, sleep: async (ms) => void (time += ms) }
+    };
+  };
+
+  it("opens a draft, waits for CI and the gate, then marks it ready, once", async () => {
+    const d = deps({ gates: [undefined, OK] });
+    const state = await runItem(item, triage, d);
+    expect(state).toMatchObject({ status: "ready", ci: "success", gate: OK });
+    expect(calls).toEqual(["push", expect.stringContaining("reachable: qs.parse is called"), "ready", "night-shift:ready"]);
+    expect(JSON.parse(readFileSync(stateFile(dir, item.id), "utf8")).status).toBe("ready");
+    calls = [];
+    await expect(runItem(item, triage, d)).resolves.toMatchObject({ status: "ready" });
+    expect(calls).toEqual([]);
+  });
+
+  it("parks what Triage hands to a person, without touching anything", async () => {
+    const state = await runItem(item, { ...triage, park: "needs a person" }, deps());
+    expect(state).toMatchObject({ status: "parked", reason: "needs a person" });
+    expect(calls).toEqual([]);
+  });
+
+  it("has Tirion fix a break, then carries on", async () => {
+    const state = await runItem(item, triage, deps({ tests: [false, true] }));
+    expect(state).toMatchObject({ status: "ready", fixAttempts: 1 });
+    expect(calls[0]).toContain("tirion A dependency upgrade broke");
+    expect(calls[1]).toBe("push");
+  });
+
+  it("parks and pushes nothing when the tests cannot be fixed", async () => {
+    const state = await runItem(item, triage, deps({ tests: [false] }));
+    expect(state.status).toBe("parked");
+    expect(state.reason).toContain("tests still fail after 3 attempts");
+    expect(calls).not.toContain("push");
+  });
+
+  it("parks when nothing can be upgraded", async () => {
+    const d = deps({ subjects: [] });
+    d.exec = async () => ({ stdout: "", stderr: "", status: 0, timedOut: false });
+    const state = await runItem({ ...item, advisories: [], name: "absent" }, triage, d);
+    expect(state.status).toBe("parked");
+    expect(state.reason).toContain("upgrade failed");
+  });
+
+  it("parks on the test guard", async () => {
+    const diff = "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\n@@ -1 +1 @@\n+x\n";
+    const state = await runItem(item, triage, deps({ diff }));
+    expect(state.reason).toContain("test guard");
+    expect(calls).toEqual([]);
+  });
+
+  it("gives Sonar issues to Tirion once and rechecks", async () => {
+    const state = await runItem(item, triage, deps({ gates: [ERROR, OK] }));
+    expect(state).toMatchObject({ status: "ready", sonarFixed: ["js:S1 lib/a.js:? fix it"] });
+    expect(calls.filter((call) => call === "push")).toHaveLength(2);
+  });
+
+  it.each([
+    [{ gates: [ERROR] }, "quality gate failed: new_coverage"],
+    [{ gates: [ERROR], issues: 0 }, "quality gate failed"],
+    [{ gates: [ERROR], costUsd: 1, tests: [false, true] }, "quality gate failed"],
+    [{ ci: "failure" as const, gates: [undefined] }, "CI failed"],
+    [{ gates: [undefined] }, "gave no result in 1 minutes"]
+  ])("leaves a draft for a person: %j", async (options, reason) => {
+    const state = await runItem(item, triage, deps(options));
+    expect(state.status).toBe("needs_human");
+    expect(state.reason).toContain(reason);
+    expect(calls).toContain("night-shift:needs-human");
+    expect(calls).not.toContain("ready");
+  });
+
+  it("never marks the wording item ready", async () => {
+    const wording = { ...item, id: "express-json-wording", kind: "wording" as const };
+    const state = await runItem(wording, { reason: "no advisory to triage" }, deps({ subjects: [] }));
+    expect(state).toMatchObject({ status: "needs_human", reason: expect.stringContaining("person must approve") });
+    expect(calls[0]).toContain("tirion Four `express.json()` tests");
+    expect(calls).not.toContain("ready");
+  });
+
+  it("parks the item, not the night, when a step throws", async () => {
+    const state = await runItem(item, triage, deps({ pushFails: true }));
+    expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("push refused") });
+    expect(logs.at(-1)).toContain("push refused");
+  });
+});
