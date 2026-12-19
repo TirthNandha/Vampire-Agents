@@ -22,23 +22,23 @@ Missing any of the first eleven rows stops the project from being judged or cost
 | --- | --- | --- | --- |
 | Every team member registered | Each member registers with a WeMakeDevs account | Fri 18 Dec | To do |
 | Public repo started during the hackathon | `TirthNandha/Vampires-Agents`, public, created on 18 Dec | Fri 18 Dec | Done |
-| Tirion is the main build tool | Plan in Tirion first, build in Tirion, commit as you go; list Claude Code and any other AI tool in the README | All week | In progress: AI tools list goes in the README |
-| Agents run on Omega | Install only `@future-agi/omega-core`, `@future-agi/omega-sdk` and `@future-agi/omega-memory`; never anything from the `@omega` scope | Fri 18 Dec | In progress: packages installed, no agents yet |
+| Tirion is the main build tool | Plan in Tirion first, build in Tirion, commit as you go; list Claude Code and any other AI tool in the README | All week | Done: listed in the README |
+| Agents run on Omega | Install only `@future-agi/omega-core`, `@future-agi/omega-sdk` and `@future-agi/omega-memory`; never anything from the `@omega` scope | Fri 18 Dec | Done |
 | Repo on SonarQube Cloud, gate passing on main, on real code | CI-based analysis with test coverage on every push to `Vampires-Agents` | Sat 19 Dec | Done: gate passing on 18 Dec; keep it green |
-| Clear agent roles | Named agents with one job each (see Step 3) | Sat 19 Dec | To do |
-| Readable, timestamped run log in `runs/` | One line per step: time, step, result | Sat 19 Dec | To do |
-| Agents rely on Tirion and SonarQube to check work | Tirion fixes with SonarQube checks connected; the verifier waits for the gate on each PR | Sun 20 Dec | To do |
-| Pull-the-plug test: restart resumes, no repeated work | Checkpoint after every step, idempotent steps, one resume command | Sun 20 Dec | To do |
+| Clear agent roles | Named agents with one job each (see Step 3) | Sat 19 Dec | Done |
+| Readable, timestamped run log in `runs/` | One line per step: time, step, result | Sat 19 Dec | Done |
+| Agents rely on Tirion and SonarQube to check work | Tirion fixes with SonarQube checks connected; the verifier waits for the gate on each PR | Sun 20 Dec | Done |
+| Pull-the-plug test: restart resumes, no repeated work | Checkpoint after every step, idempotent steps, one resume command | Sun 20 Dec | Done: 10 of 10 on the keyless demo |
 | 6+ hours unattended, nobody answers the agents | Overnight run, logs committed to `runs/` | Mon 21 Dec night | To do |
-| Demo video, 3 minutes or less | Shows Tirion building, the agents working and the pull-the-plug test | Tue 22 Dec | To do |
-| README | What the agents do, how to run them, setup steps, `.env.example`, AI tools used, how to run the pull-the-plug test | Mon 21 Dec | To do |
+| Demo video, 3 minutes or less | Shows Tirion building, the agents working and the pull-the-plug test | Tue 22 Dec | To do: script in docs/DEMO_SCRIPT.md |
+| README | What the agents do, how to run them, setup steps, `.env.example`, AI tools used, how to run the pull-the-plug test | Mon 21 Dec | Done |
 | Submit the SonarQube Cloud project link | From the `Vampires-Agents` project page | Wed 23 Dec | To do |
 | Submit the 6-hour run log | Link to the file in `runs/` | Wed 23 Dec | To do |
-| Feedback form on Tirion and Omega | Keep a friction log all week, then fill it in | Wed 23 Dec | In progress: `notes/friction.md` |
+| Feedback form on Tirion and Omega | Keep a friction log all week, then fill it in | Wed 23 Dec | In progress: draft in docs/SUBMISSION.md |
 | Project page on WeMakeDevs | Submit by 6 PM, not midnight | Wed 23 Dec | To do |
 | Own time and computer, no employer code or secrets | Personal machine and accounts only | All week | To do |
-| Bonus: best morning report | Honest, useful, fun report (Step 5) | Sun 20 Dec | To do |
-| Bonus: social posts on X and LinkedIn | Say it is for the Night Shift hackathon; tag Sonar, Future AGI and WeMakeDevs; live before close | Tue 22 Dec | To do |
+| Bonus: best morning report | Honest, useful, fun report (Step 5) | Sun 20 Dec | Done |
+| Bonus: social posts on X and LinkedIn | Say it is for the Night Shift hackathon; tag Sonar, Future AGI and WeMakeDevs; live before close | Tue 22 Dec | To do: drafts in docs/SUBMISSION.md |
 | Draw: star Omega on GitHub | Star `future-agi/omega` | Fri 18 Dec | Done |
 
 Judges run the pull-the-plug test themselves on finalists, so the README must let a stranger reproduce it in a few commands.
