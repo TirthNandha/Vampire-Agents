@@ -46,6 +46,11 @@ export function createRepo(options: { repoDir: string; worktreesDir: string; bas
         // A killed git leaves its lock behind. No other crew is running, so it is stale.
         const lock = (await git(worktree, "rev-parse", "--git-path", "index.lock")).trim();
         rmSync(resolve(worktree, lock), { force: true });
+        // The base branch may have moved since. A branch with no commits of its own follows it.
+        if ((await git(worktree, "rev-list", "--count", `${baseRef}..HEAD`)).trim() === "0") {
+          await discard(worktree);
+          await git(worktree, "merge", "-q", "--ff-only", baseRef);
+        }
         return worktree;
       }
       await git(repoDir, "worktree", "prune");
@@ -64,7 +69,9 @@ export function createRepo(options: { repoDir: string; worktreesDir: string; bas
 
     async diff(worktree) {
       await git(worktree, "add", "-A");
-      return git(worktree, "diff", "--cached", "--no-renames", baseRef);
+      // Since the branch left the base, so that later merges there do not count as this branch's change
+      const from = (await git(worktree, "merge-base", baseRef, "HEAD")).trim();
+      return git(worktree, "diff", "--cached", "--no-renames", from);
     },
 
     head: async (worktree) => (await git(worktree, "rev-parse", "HEAD")).trim(),

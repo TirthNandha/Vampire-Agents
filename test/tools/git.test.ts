@@ -153,6 +153,27 @@ describe("repo and upgrade", () => {
     expect(await again.r.subjects(again.worktree)).toHaveLength(1);
   });
 
+  it("follows a moved base until the branch has commits, and never blames it for the move", async () => {
+    const r = repo(exec());
+    const move = (file: string) => {
+      writeFileSync(join(repoDir, file), "merged elsewhere");
+      git(repoDir, "add", "-A");
+      git(repoDir, "commit", "-q", "-m", file);
+    };
+    const worktree = await r.prepare(item);
+    move("first.js");
+    await r.prepare(item);
+    expect(existsSync(join(worktree, "first.js"))).toBe(true);
+
+    await upgradeOnce(exec());
+    move("second.js");
+    await r.prepare(item);
+    expect(existsSync(join(worktree, "second.js"))).toBe(false);
+    const diff = await r.diff(worktree);
+    expect(diff).toContain("6.15.0");
+    expect(diff).not.toContain("second.js");
+  });
+
   it("clears the lock a killed git left", async () => {
     const r = repo(exec());
     const worktree = await r.prepare(item);
