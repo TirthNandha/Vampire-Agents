@@ -65,6 +65,10 @@ function subject(state: ItemState, item: QueueItem | undefined): Part[] {
 function evidence(state: ItemState): Part[] {
   const parts: Part[] = [];
   if (state.tests) parts.push(`; tests: ${oneLine(state.tests.summary)}`);
+  // Only a fix that made the tests pass lets an item reach a pull request
+  if (state.fixAttempts && state.status !== "parked") {
+    parts.push(`; Tirion fixed the break in ${plural(state.fixAttempts, "attempt")}`);
+  }
   if (state.pr && state.ci === "success" && state.gate?.status === "OK") {
     parts.push("; ", { text: "CI passed and gate OK", url: `${state.pr.url}/checks` });
   }

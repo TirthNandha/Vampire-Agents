@@ -37,7 +37,7 @@ const input: ReportInput = {
       tests: { ok: true, summary: "9/9 passing" } as NonNullable<ItemState["tests"]>,
       sonarFixed: ["x"]
     }),
-    state("b", "needs_human", { pr: pr(2), reason: "it changes what existing tests expect" }),
+    state("b", "needs_human", { pr: pr(2), reason: "it changes what existing tests expect", fixAttempts: 2 }),
     state("c", "parked", { reason: "tests <still> fail; lint passed", fixAttempts: 3 }),
     state("d", "running")
   ],
@@ -65,6 +65,9 @@ describe("morning report", () => {
     expect(text).toContain("read the changed test lines");
     expect(text).toContain("risky 1 (high): major. Suggested: plan this upgrade by hand");
     expect(text).toContain("dev 1 (low): major (never ships)");
+    expect(text).toContain("; Tirion fixed the break in 2 attempts");
+    expect(text).not.toContain("Tirion fixed the break in 3");
+    expect(text).toContain("(3 Tirion attempts)");
     expect(text).toContain("1 restart survived");
     expect(text).toContain("4 Tirion runs, $1.50 of $10.00 spent");
     // A claim with no link is reworded
