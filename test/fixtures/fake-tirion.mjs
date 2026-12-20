@@ -16,6 +16,9 @@ if (prompt === "hang") {
   setInterval(() => {}, 1000);
 } else if (prompt === "drop") {
   process.exit(75);
+} else if (prompt === "ask") {
+  const error = "non-interactive prompt requested permission; use --prompt-permission-mode allow-and-record";
+  finish({ outcome: { status: "failed" }, exit_classification: "permission_fail", permissions: { denied: 2 }, error }, 1);
 } else if (prompt === "deny") {
   finish({ outcome: { status: "incomplete" }, permissions: { denied: 1 }, error: "approval refused" }, 1);
 } else {

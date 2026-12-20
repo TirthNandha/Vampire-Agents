@@ -63,6 +63,7 @@ export interface TirionRunner {
 
 interface ResultJson {
   outcome?: { status?: string };
+  exit_classification?: string;
   final_text?: string;
   effective_model?: string;
   usage?: { session?: { estimated_usd_micros?: number } };
@@ -101,7 +102,10 @@ function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): 
     model: result?.effective_model,
     costUsd: micros === undefined ? undefined : micros / 1_000_000,
     denials: result?.permissions?.denied ?? 0,
-    error: result?.error ?? session.error
+    error:
+      result?.exit_classification === "permission_fail"
+        ? `Tirion needed a permission that nobody grants at night (${(result.error ?? "no detail").split(";")[0]})`
+        : (result?.error ?? session.error)
   };
 }
 

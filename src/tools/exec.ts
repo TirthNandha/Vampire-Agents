@@ -72,7 +72,13 @@ export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {}, on
 /** Describes a failed command in one line. */
 export function failure(command: string, args: readonly string[], result: RunResult): CommandError {
   const why = result.timedOut ? "timed out" : `exited ${result.status}`;
-  const detail = result.stderr.trim().split("\n").slice(-3).join(" ");
+  // npm ends every error with where its debug log is, which says nothing about the error
+  const detail = result.stderr
+    .trim()
+    .split("\n")
+    .filter((line) => !/complete log of this run|\/_logs\/\S+\.log/.test(line))
+    .slice(-3)
+    .join(" ");
   return new CommandError(`${command} ${args.join(" ")} ${why}: ${detail}`);
 }
 

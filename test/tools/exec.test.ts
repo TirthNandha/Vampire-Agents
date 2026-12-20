@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanEnv, CommandError, mustRun, retry, run } from "../../src/tools/exec.js";
+import { cleanEnv, CommandError, failure, mustRun, retry, run } from "../../src/tools/exec.js";
 
 const node = (script: string, timeoutMs?: number) =>
   run(process.execPath, ["-e", script], { cwd: ".", ...(timeoutMs === undefined ? {} : { timeoutMs }) });
@@ -48,6 +48,13 @@ describe("mustRun", () => {
   it("throws with the exit status and the end of stderr", async () => {
     const script = "console.error('boom'); process.exit(2)";
     await expect(mustRun(run, process.execPath, ["-e", script], { cwd: "." })).rejects.toThrow("exited 2: boom");
+  });
+
+  it("leaves out npm's pointer to its debug log", () => {
+    const stderr = "npm ERR! Unable to resolve reference $qs\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/u/.npm/_logs/2026-debug-0.log\n";
+    expect(failure("npm", ["install"], { stdout: "", stderr, status: 1, timedOut: false }).message).toBe(
+      "npm install exited 1: npm ERR! Unable to resolve reference $qs"
+    );
   });
 
   it("says when a command timed out", async () => {

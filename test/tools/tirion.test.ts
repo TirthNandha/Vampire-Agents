@@ -95,6 +95,15 @@ describe("createTirionRunner", () => {
     expect(run.costUsd).toBeUndefined();
   });
 
+  it("says in a few words when Tirion needed a permission", async () => {
+    const run = await create().run({ itemId: "qs", prompt: "ask", mode: "build" }, dir);
+    expect(run).toMatchObject({
+      ok: false,
+      denials: 2,
+      error: "Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission)"
+    });
+  });
+
   it("marks a dropped provider connection as retryable", async () => {
     const run = await create().run({ itemId: "qs", prompt: "drop", mode: "build" }, dir);
     expect(run).toMatchObject({ ok: false, exitCode: 75, retryable: true, finalText: "" });

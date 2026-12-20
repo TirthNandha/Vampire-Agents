@@ -148,13 +148,15 @@ async function main(): Promise<number> {
     return 0;
   }
   if (command === "report") {
-    // Rebuilds the last night's report from what was saved; nothing is scanned or asked
+    // Rebuilds the last night's report from what was saved. Nothing is scanned; only the Reporter's
+    // note is asked for again, when there is a key
     const { date, key } = JSON.parse(readFileSync(join(stateDir, "current-night.json"), "utf8")) as Night;
     const queue = JSON.parse(readFileSync(join(stateDir, `queue-${key}.json`), "utf8")) as Queue;
     const { budgets } = loadConfig(configFile, env);
     const budget = openBudget({ file: join(stateDir, `budget-${date}.json`), caps: budgets });
     const log = createRunLog({ runsDir, night: date, env });
-    const report = createNightReport({ runsDir, date, budget, log });
+    const agent = env["GEMINI_API_KEY"] ? createAgentModel({ apiKey: env["GEMINI_API_KEY"] }) : undefined;
+    const report = createNightReport({ runsDir, date, budget, log, ...(agent ? { agent } : {}) });
     console.log(await report(queue.items.flatMap((item) => savedState(stateDir, item.id) ?? []), queue));
     return 0;
   }
