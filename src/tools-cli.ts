@@ -4,6 +4,7 @@ import { loadConfig, stateDirFor } from "./config.js";
 import { initTarget } from "./init-target.js";
 import { preflight } from "./preflight.js";
 import { reset } from "./reset.js";
+import { nightStatus } from "./status.js";
 import { run } from "./tools/exec.js";
 import { timestamp } from "./tools/log.js";
 
@@ -17,6 +18,9 @@ if (command === "preflight") {
   const checks = await preflight({ config, env, exec: run, stateDir });
   for (const { name, ok, detail } of checks) console.log(`${ok ? "ok  " : "FAIL"}  ${name}: ${detail}`);
   process.exitCode = checks.every((check) => check.ok) ? 0 : 1;
+} else if (command === "status") {
+  const { target } = loadConfig(configFile, env);
+  console.log(nightStatus({ runsDir: "runs", stateDir: stateDirFor(configFile, target.repo) }));
 } else if (command === "reset") {
   const { target } = loadConfig(configFile, env);
   const token = env["GITHUB_TOKEN"];
@@ -42,6 +46,6 @@ if (command === "preflight") {
   console.log(`wrote ${result.configFile}; in the target: ${result.written.join(", ") || "nothing"}`);
   console.log("next: see docs/OTHER_REPO.md");
 } else {
-  console.error("usage: tools-cli preflight | reset [--close-prs] | init-target <clone folder>");
+  console.error("usage: tools-cli preflight | status | reset [--close-prs] | init-target <clone folder>");
   process.exitCode = 2;
 }

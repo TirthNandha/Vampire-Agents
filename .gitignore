@@ -9,6 +9,7 @@ coverage/
 # Session records and raw Tirion results: may hold unredacted output
 runs/state*/
 runs/archive/
+runs/night.out
 .omega/
 .scannerwork/
 .DS_Store

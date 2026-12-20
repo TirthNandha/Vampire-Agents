@@ -80,7 +80,8 @@ A kill at any moment is safe: on restart the crew stops left-over processes, ski
 | `npm run baseline` | Records how the target's tests and audit look now |
 | `npm run nightshift -- plan` | Shows the queue; costs nothing |
 | `npm run preflight` | Checks everything a night needs |
-| `npm run night` | The unattended night: preflight, run, restart after a crash, keep the Mac awake |
+| `npm run night` | The unattended night: preflight, run, restart after a crash, keep the machine awake (macOS and Linux) |
+| `npm run status` | What a night is doing right now: items finished, the item in flight, spend, the last log line; safe while it runs |
 | `npm run night -- a.config.json b.config.json` | Several targets, one after another |
 | `npm run nightshift` | One night with no supervisor; resumes an unfinished one |
 | `npm run nightshift -- report` | Rebuilds the last report |
@@ -90,6 +91,19 @@ A kill at any moment is safe: on restart the crew stops left-over processes, ski
 Logs and reports are in `runs/<date>/`: `night-shift.log`, `events.jsonl`, `morning-report.md` and `.html`.
 
 Run these from a normal terminal, not from inside a Tirion session, whose sandbox cannot start another Tirion.
+
+### Leave it running
+
+```sh
+npm ci && npm run preflight          # every line must say ok
+nohup npm run night > runs/night.out 2>&1 &   # keeps going when the terminal closes
+npm run status                       # any time, from any terminal
+tail -f runs/$(date +%F)/night-shift.log
+```
+
+Keep the machine on mains power with the lid open. `npm run night` holds off idle sleep itself (`caffeinate` or `systemd-inhibit`); a closed lid can still suspend a laptop. A crash restarts the crew, which carries on where it stopped. In the morning, open `runs/<date>/morning-report.html`.
+
+To work on another repository, add its config with `npm run init-target` ([docs/OTHER_REPO.md](docs/OTHER_REPO.md)) and list it: `npm run night -- nightshift.config.json nightshift.other.config.json`. Each target keeps its own state and budget.
 
 ## Safety
 
