@@ -1,0 +1,23 @@
+{
+  "target": {
+    "repo": "himanshu-systems/nats-studio",
+    "path": "../nats-studio",
+    "baseBranch": "main",
+    "sonarProjectKey": "himanshu-systems_nats-studio",
+    "tests": {
+      "runner": "vitest",
+      "args": [],
+      "cwd": "apps/desktop"
+    }
+  },
+  "baselineFile": "nightshift.nats-studio.baseline.json",
+  "budgets": {
+    "maxNightUsd": 10,
+    "maxItemUsd": 1
+  },
+  "limits": {
+    "fixAttempts": 3,
+    "gateTimeoutMinutes": 20,
+    "tirionTimeoutSeconds": 1200
+  }
+}

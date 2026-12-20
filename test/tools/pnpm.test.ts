@@ -1,0 +1,215 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadConfig } from "../../src/config.js";
+import { initTarget } from "../../src/init-target.js";
+import type { QueueItem } from "../../src/queue.js";
+import { scout } from "../../src/tools/audit.js";
+import { parseAudit, recordBaseline } from "../../src/tools/baseline.js";
+import { run, type Run } from "../../src/tools/exec.js";
+import { createRepo, upgrade } from "../../src/tools/git.js";
+import { groupPnpmAdvisories, installedPnpmCopies, isPnpm, workspaceManifests } from "../../src/tools/pnpm.js";
+
+const PNPM_AUDIT = JSON.stringify({
+  metadata: { vulnerabilities: { info: 0, low: 1, moderate: 0, high: 2, critical: 0 } },
+  advisories: {
+    "1": {
+      module_name: "nanoid",
+      severity: "moderate",
+      title: "Predictable ID",
+      url: "https://github.com/advisories/GHSA-1",
+      vulnerable_versions: "<3.3.20",
+      findings: [{ version: "3.3.16", paths: ["apps/desktop > postcss@8.5.23 > nanoid@3.3.16"] }]
+    },
+    "2": {
+      module_name: "nanoid",
+      severity: "high",
+      title: "Collision",
+      url: "https://github.com/advisories/GHSA-2",
+      vulnerable_versions: "<3.3.20",
+      findings: [{ version: "3.3.16", paths: ["apps/desktop > postcss@8.5.23 > nanoid@3.3.16"] }]
+    }
+  }
+});
+
+describe("pnpm workspace support", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "nightshift-pnpm-")));
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_AUTHOR_NAME", "t");
+    vi.stubEnv("GIT_AUTHOR_EMAIL", "t@t");
+    vi.stubEnv("GIT_COMMITTER_NAME", "t");
+    vi.stubEnv("GIT_COMMITTER_EMAIL", "t@t");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const makeWorkspace = () => {
+    const repo = join(dir, "nats-studio");
+    mkdirSync(join(repo, "apps", "desktop"), { recursive: true });
+    mkdirSync(join(repo, "packages", "bindings"), { recursive: true });
+    mkdirSync(join(repo, ".github", "workflows"), { recursive: true });
+    writeFileSync(join(repo, ".github", "workflows", "ci.yml"), "name: CI\n");
+    writeFileSync(join(repo, "pnpm-workspace.yaml"), 'packages:\n  - "apps/*"\n  - "packages/*"\n');
+    writeFileSync(
+      join(repo, "pnpm-lock.yaml"),
+      "lockfileVersion: '9.0'\npackages:\n  '@tanstack/react-query@5.101.2(react@18.3.1)':\n  nanoid@3.3.16:\n  zustand@5.0.14:\n"
+    );
+    writeFileSync(
+      join(repo, "apps", "desktop", "package.json"),
+      JSON.stringify({
+        name: "desktop",
+        dependencies: { "@tanstack/react-query": "^5.62.7", zustand: "^5.0.2" },
+        devDependencies: { vitest: "^4.1.10" }
+      })
+    );
+    writeFileSync(join(repo, "packages", "bindings", "package.json"), JSON.stringify({ name: "bindings" }));
+    execFileSync("git", ["init", "-q", "-b", "main", repo]);
+    execFileSync("git", ["remote", "add", "origin", "https://github.com/himanshu-systems/nats-studio.git"], { cwd: repo });
+    execFileSync("git", ["add", "-A"], { cwd: repo });
+    execFileSync("git", ["commit", "-qm", "init"], { cwd: repo });
+    return repo;
+  };
+
+  it("detects pnpm workspaces, manifests, lockfile copies, and grouped advisories", () => {
+    const repo = makeWorkspace();
+    expect(isPnpm(repo)).toBe(true);
+    expect(isPnpm(dir)).toBe(false);
+    expect(workspaceManifests(repo)).toEqual(["apps/desktop/package.json", "packages/bindings/package.json"]);
+    expect(installedPnpmCopies(repo, "@tanstack/react-query")).toEqual(["5.101.2"]);
+    expect(installedPnpmCopies(repo, "nanoid")).toEqual(["3.3.16"]);
+    expect(installedPnpmCopies(dir, "nanoid")).toEqual([]);
+
+    const grouped = groupPnpmAdvisories(JSON.parse(PNPM_AUDIT).advisories);
+    expect(grouped.get("nanoid")).toMatchObject({
+      name: "nanoid",
+      severity: "high",
+      copies: [{ path: "nanoid@3.3.16", version: "3.3.16" }],
+      chains: ["apps/desktop > postcss > nanoid"]
+    });
+    expect(parseAudit(PNPM_AUDIT)).toEqual({
+      counts: { info: 0, low: 1, moderate: 0, high: 2, critical: 0, total: 3 },
+      packages: { nanoid: "high" }
+    });
+  });
+
+  it("initializes a pnpm workspace target with subfolder vitest cwd and records its baseline", async () => {
+    const repo = makeWorkspace();
+    const res = await initTarget({ targetDir: repo, crewDir: dir, sonarOrg: "org", exec: run });
+    const cfg = loadConfig(res.configFile);
+    expect(cfg.target.tests).toEqual({ runner: "vitest", args: [], cwd: "apps/desktop" });
+    await expect(
+      initTarget({ targetDir: repo, crewDir: dir, sonarOrg: "org", exec: run })
+    ).rejects.toThrow("already exists");
+
+    const baseline = recordBaseline({
+      dir: repo,
+      repo: cfg.target.repo,
+      ...(cfg.target.tests ? { runner: cfg.target.tests } : {}),
+      exec: (cmd, args, cwd) => {
+        if (cmd === "git") return { stdout: "abc123\n", stderr: "", status: 0 };
+        if (cmd === "node") return { stdout: "v22.22.1\n", stderr: "", status: 0 };
+        if (cmd === "npx") {
+          expect(cwd).toBe(join(repo, "apps/desktop"));
+          return { stdout: '{"numTotalTests":178,"numPassedTests":178,"numFailedTests":0,"testResults":[]}', stderr: "", status: 0 };
+        }
+        return { stdout: args.includes("--prod") ? '{"metadata":{"vulnerabilities":{}},"advisories":{}}' : PNPM_AUDIT, stderr: "", status: 0 };
+      }
+    });
+    expect(baseline.tests.passes).toBe(178);
+    expect(baseline.audit.all.counts.total).toBe(3);
+    expect(baseline.audit.production.counts.total).toBe(0);
+  });
+
+  it("scouts advisories and outdated packages in a pnpm workspace", async () => {
+    const repo = makeWorkspace();
+    mkdirSync(join(repo, "node_modules"), { recursive: true });
+    const exec: Run = async (cmd, args) => {
+      const line = `${cmd} ${args.join(" ")}`;
+      if (line === "pnpm audit --json") return { stdout: PNPM_AUDIT, stderr: "", status: 1, timedOut: false };
+      if (line === "pnpm audit --prod --json") return { stdout: '{"advisories":{},"metadata":{"vulnerabilities":{}}}', stderr: "", status: 0, timedOut: false };
+      if (line === "pnpm outdated -r --format json") {
+        return {
+          stdout: JSON.stringify({
+            zustand: { current: "5.0.14", dependencyType: "dependencies", dependentPackages: [{ name: "desktop" }] }
+          }),
+          stderr: "",
+          status: 1,
+          timedOut: false
+        };
+      }
+      if (cmd === "npm" && args[0] === "view") {
+        const out = args[1] === "nanoid" ? '["3.3.16","3.3.20"]' : '["5.0.14","5.1.0"]';
+        return { stdout: out, stderr: "", status: 0, timedOut: false };
+      }
+      return { stdout: "", stderr: "", status: 0, timedOut: false };
+    };
+    const report = await scout({ dir: repo, exec });
+    expect(report.packages.map((p) => ({ name: p.name, shipped: p.shipped, direct: p.direct }))).toEqual([
+      { name: "nanoid", shipped: false, direct: false },
+      { name: "zustand", shipped: true, direct: true }
+    ]);
+  });
+
+  it("upgrades both direct workspace dependencies and transitive pnpm.overrides", async () => {
+    const repoDir = makeWorkspace();
+    const worktreesDir = join(dir, "worktrees");
+    const fakeExec = (lockVersion: string): Run => async (cmd, args, opts) => {
+      if (cmd === "git") return run(cmd, args, opts);
+      writeFileSync(join(opts.cwd, "pnpm-lock.yaml"), `lockfileVersion: '9.0'\npackages:\n  zustand@${lockVersion}:\n  nanoid@${lockVersion}:\n`);
+      return { stdout: "", stderr: "", status: 0, timedOut: false };
+    };
+    const r = createRepo({ repoDir, worktreesDir, baseRef: "main", exec: fakeExec("5.1.0") });
+    const directItem: QueueItem = {
+      id: "zustand-5.1.0",
+      kind: "upgrade",
+      name: "zustand",
+      from: "5.0.14",
+      to: "5.1.0",
+      branch: "nightshift/zustand-5.1.0",
+      shipped: true,
+      direct: true,
+      advisories: [],
+      through: [],
+      chains: [],
+      copies: [{ path: "zustand@5.0.14", from: "5.0.14", to: "5.1.0" }]
+    };
+    const wt1 = await r.prepare(directItem);
+    expect(await upgrade({ item: directItem, worktree: wt1, repo: r, exec: fakeExec("5.1.0") })).toBeUndefined();
+    expect(JSON.parse(readFileSync(join(wt1, "apps/desktop/package.json"), "utf8")).dependencies.zustand).toBe("^5.1.0");
+
+    // Transitive vulnerable package: creates root package.json with pnpm.overrides
+    let installs = 0;
+    const ovExec: Run = async (cmd, args, opts) => {
+      if (cmd === "git") return run(cmd, args, opts);
+      installs += 1;
+      const ver = installs === 1 ? "3.3.16" : "3.3.20";
+      writeFileSync(join(opts.cwd, "pnpm-lock.yaml"), `lockfileVersion: '9.0'\npackages:\n  nanoid@${ver}:\n`);
+      return { stdout: "", stderr: "", status: 0, timedOut: false };
+    };
+    const r2 = createRepo({ repoDir, worktreesDir, baseRef: "main", exec: ovExec });
+    const transItem: QueueItem = {
+      id: "nanoid-3.3.20",
+      kind: "upgrade",
+      name: "nanoid",
+      from: "3.3.16",
+      to: "3.3.20",
+      branch: "nightshift/nanoid-3.3.20",
+      severity: "high",
+      shipped: false,
+      direct: false,
+      advisories: [{ title: "t", url: "u", severity: "high", range: "<3.3.20" }],
+      through: [],
+      chains: [],
+      copies: [{ path: "nanoid@3.3.16", from: "3.3.16", to: "3.3.20" }]
+    };
+    const wt2 = await r2.prepare(transItem);
+    expect(await upgrade({ item: transItem, worktree: wt2, repo: r2, exec: ovExec })).toBeUndefined();
+    expect(JSON.parse(readFileSync(join(wt2, "package.json"), "utf8")).pnpm.overrides).toEqual({ "nanoid@^3.0.0": "3.3.20" });
+  });
+});

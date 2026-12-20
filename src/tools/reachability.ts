@@ -128,12 +128,13 @@ export async function collectRuntimeCoverage(options: {
   const covDir = mkdtempSync(join(tmpdir(), "nightshift-v8cov-"));
   try {
     const test = testCommand(runner);
-    const hasC8 = existsSync(join(dir, "node_modules", ".bin", "c8"));
+    const testDir = runner.cwd ? join(dir, runner.cwd) : dir;
+    const hasC8 = existsSync(join(testDir, "node_modules", ".bin", "c8"));
     const command = hasC8 ? "npx" : test.command;
     const args = hasC8
       ? ["--no-install", "c8", "--exclude-node-modules=false", "--reporter=none", `--temp-directory=${covDir}`, test.command, ...test.args]
       : test.args;
-    await exec(command, args, { cwd: dir, timeoutMs, env: { NODE_V8_COVERAGE: covDir } });
+    await exec(command, args, { cwd: testDir, timeoutMs, env: { NODE_V8_COVERAGE: covDir } });
     const packages = readV8CoverageDir(covDir);
     if (cacheFile && revision) writeJsonAtomic(cacheFile, { revision, packages });
     return packages;

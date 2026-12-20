@@ -17,6 +17,7 @@ import { createGitHub } from "./tools/github.js";
 import { createRunLog, redact, secretsFrom, timestamp, type RunLog } from "./tools/log.js";
 import { stopRecorded, trackedRun } from "./tools/processes.js";
 import { collectRuntimeCoverage, describeRuntimeCoverage, type RuntimePackageCoverage } from "./tools/reachability.js";
+import { testCommand as runnerCommand } from "./tools/runner.js";
 import { createSonar } from "./tools/sonar.js";
 import { runTests } from "./tools/tests.js";
 import { createTirionRunner } from "./tools/tirion.js";
@@ -129,6 +130,15 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
       sonar: createSonar({ projectKey: target.sonarProjectKey, token: env["SONAR_TOKEN"] }),
       test: (worktree: string) =>
         runTests({ dir: worktree, baseline: baseline.tests, exec, ...(target.tests ? { runner: target.tests } : {}) }),
+      ...(target.tests
+        ? {
+            testCommand: (() => {
+              const cmd = runnerCommand(target.tests);
+              const line = `${cmd.command} ${cmd.args.filter((a) => !a.startsWith("--reporter") && a !== "--json" && a !== "json").join(" ")}`.trim();
+              return target.tests.cwd ? `cd ${target.tests.cwd} && ${line}` : line;
+            })()
+          }
+        : {}),
       ...(target.baselineFix ? { wordingTask: target.baselineFix.task } : {}),
       tasksDir,
       stateDir,

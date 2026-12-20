@@ -22,7 +22,7 @@ export interface FixResult {
 }
 
 /** The files that decide which dependencies are installed. The upgrade is the crew's change, never Tirion's. */
-const DEPENDENCY_FILE = /(^|\/)(package\.json|package-lock\.json|npm-shrinkwrap\.json)$/;
+const DEPENDENCY_FILE = /(^|\/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
 
 /** Each file's section of a `git diff`, by path. */
 function byFile(diff: string): Map<string, string> {

@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { BaselineError, type TestResults } from "./baseline-types.js";
 import { cleanEnv } from "./exec.js";
+import { groupPnpmAdvisories, isPnpm, type PnpmAuditAdvisory } from "./pnpm.js";
 import { DEFAULT_RUNNER, parseRun, testCommand, type TestRunner } from "./runner.js";
 
 export { BaselineError, MOCHA_ARGS, parseMochaReport, type TestResults } from "./baseline-types.js";
@@ -39,24 +41,29 @@ function parseJson(text: string, what: string): unknown {
   }
 }
 
-/** Reads `npm audit --json` output. */
+/** Reads `npm audit --json` or `pnpm audit --json` output. */
 export function parseAudit(output: string): AuditSummary {
   const audit = parseJson(output, "npm audit") as {
-    metadata?: { vulnerabilities?: AuditSummary["counts"] };
+    metadata?: { vulnerabilities?: Partial<AuditSummary["counts"]> };
     vulnerabilities?: Record<string, { severity: string }>;
+    advisories?: Record<string, PnpmAuditAdvisory>;
     message?: string;
   };
   const found = audit.metadata?.vulnerabilities;
   if (!found) {
     throw new BaselineError(`npm audit failed: ${audit.message ?? "no vulnerability counts"}`);
   }
+  const counts = Object.fromEntries(
+    SEVERITIES.filter((key) => key !== "total").map((key) => [key, found[key] ?? 0])
+  ) as Omit<AuditSummary["counts"], "total">;
+  const total =
+    found.total ?? counts.info + counts.low + counts.moderate + counts.high + counts.critical;
+  const entries = audit.vulnerabilities
+    ? Object.entries(audit.vulnerabilities).map(([name, entry]) => [name, entry.severity] as const)
+    : [...groupPnpmAdvisories(audit.advisories).values()].map((pkg) => [pkg.name, pkg.severity] as const);
   return {
-    counts: Object.fromEntries(SEVERITIES.map((key) => [key, found[key]])) as AuditSummary["counts"],
-    packages: Object.fromEntries(
-      Object.entries(audit.vulnerabilities ?? {})
-        .map(([name, entry]) => [name, entry.severity] as const)
-        .sort(([a], [b]) => a.localeCompare(b))
-    )
+    counts: { ...counts, total },
+    packages: Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)))
   };
 }
 
@@ -85,15 +92,17 @@ export function recordBaseline(options: {
     throw new BaselineError(`cannot read the revision or Node version in ${dir}`);
   }
   const test = testCommand(runner);
+  const testDir = runner.cwd ? join(dir, runner.cwd) : dir;
+  const pnpm = isPnpm(dir);
   return {
     recordedAt: now().toISOString(),
     repo,
     revision,
     node,
-    tests: parseRun(runner, exec(test.command, test.args, dir)).results,
+    tests: parseRun(runner, exec(test.command, test.args, testDir)).results,
     audit: {
-      all: parseAudit(output("npm", ["audit", "--json"])),
-      production: parseAudit(output("npm", ["audit", "--omit=dev", "--json"]))
+      all: parseAudit(output(pnpm ? "pnpm" : "npm", ["audit", "--json"])),
+      production: parseAudit(output(pnpm ? "pnpm" : "npm", pnpm ? ["audit", "--prod", "--json"] : ["audit", "--omit=dev", "--json"]))
     }
   };
 }

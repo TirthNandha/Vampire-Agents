@@ -59,13 +59,15 @@ export interface ItemDeps {
   tasksDir: string;
   /** The task file for the failing-tests item. */
   wordingTask?: string;
+  /** How Tirion should run the target's tests inside the worktree. */
+  testCommand?: string;
   stateDir: string;
   limits: { fixAttempts: number; gateTimeoutMinutes: number };
   log: (step: Step | "item", message: string) => void;
   poll?: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number };
 }
 
-const LOCKFILE_SECTION = /(^|\/)(?:package-lock|npm-shrinkwrap)\.json$/;
+const LOCKFILE_SECTION = /(^|\/)(?:package-lock|npm-shrinkwrap)\.json$|(^|\/)pnpm-lock\.yaml$/;
 
 /** Strips bulky lockfile hunks before slicing a diff for Tirion, so library and test changes stay visible. */
 export function relevantDiff(diff: string, maxChars = 8000): string {
@@ -193,6 +195,9 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
                 from: item.from,
                 to: item.to,
                 advisories: advisoryLines(item),
+                testCommand:
+                  deps.testCommand ??
+                  "node_modules/.bin/mocha --require test/support/env --reporter dot --check-leaks test/ test/acceptance/",
                 note,
                 diff: packageDiff(diff),
                 failures: (tests?.detail ?? "").slice(0, 8000)

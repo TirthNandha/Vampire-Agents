@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import semver from "semver";
 import type { QueueItem } from "../queue.js";
 import { mustRun, retry, type RetryOptions, type Run } from "./exec.js";
+import { installedPnpmCopies, isPnpm, workspaceManifests } from "./pnpm.js";
 
 export class UpgradeError extends Error {
   override name = "UpgradeError";
@@ -101,22 +102,32 @@ export function createRepo(options: {
         throw new UpgradeError(`refusing to clean outside ${worktreesDir}`);
       }
       rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
+      for (const rel of workspaceManifests(worktree)) {
+        rmSync(join(worktree, dirname(rel), "node_modules"), { recursive: true, force: true });
+      }
     }
   };
 }
 
 interface Manifest {
+  private?: boolean;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   overrides?: Record<string, string>;
+  pnpm?: { overrides?: Record<string, string> };
 }
 
 export function upgradeSubject({ name, from, to }: Pick<QueueItem, "name" | "from" | "to">): string {
   return `fix(deps): upgrade ${name} from ${from} to ${to}`;
 }
 
-/** npm install without lifecycle scripts, in the cleaned environment. */
+/** Package install without lifecycle scripts, in the cleaned environment. */
 export async function install(dir: string, exec: Run, retries?: RetryOptions): Promise<void> {
+  if (isPnpm(dir)) {
+    const args = ["install", "--ignore-scripts", "--no-frozen-lockfile"];
+    await retry(() => mustRun(exec, "pnpm", args, { cwd: dir, timeoutMs: 300_000 }), retries);
+    return;
+  }
   const args = ["install", "--ignore-scripts", "--no-audit", "--no-fund"];
   await retry(() => mustRun(exec, "npm", args, { cwd: dir, timeoutMs: 300_000 }), retries);
 }
@@ -157,6 +168,65 @@ export async function upgrade(options: {
   const done = (await repo.subjects(worktree)).includes(subject);
   if (done || item.kind === "wording") {
     await install(worktree, exec, retries);
+    return undefined;
+  }
+
+  if (isPnpm(worktree)) {
+    let direct = false;
+    for (const rel of workspaceManifests(worktree)) {
+      const file = join(worktree, rel);
+      const manifest = JSON.parse(readFileSync(file, "utf8")) as Manifest;
+      const before = JSON.stringify(manifest);
+      for (const group of [manifest.dependencies, manifest.devDependencies]) {
+        const spec = group?.[item.name];
+        if (group && spec !== undefined) {
+          direct = true;
+          group[item.name] = `${/^[\^~]/.exec(spec)?.[0] ?? ""}${item.to}`;
+        }
+      }
+      if (JSON.stringify(manifest) !== before) {
+        writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+      }
+    }
+    const stalePnpm = () =>
+      installedPnpmCopies(worktree, item.name).filter((version) =>
+        item.advisories.some((advisory) => semver.satisfies(version, advisory.range))
+      );
+    await install(worktree, exec, retries);
+    const pinned = [...new Set(stalePnpm())];
+    if (pinned.length > 0) {
+      const rootFile = join(worktree, "package.json");
+      const root: Manifest = existsSync(rootFile)
+        ? (JSON.parse(readFileSync(rootFile, "utf8")) as Manifest)
+        : { private: true };
+      const overrides: Record<string, string> = { ...(root.pnpm?.overrides ?? {}) };
+      for (const version of pinned) {
+        const target = item.copies.find((copy) => semver.satisfies(copy.to, `^${version}`))?.to;
+        if (!target) return `a copy at ${version} stays vulnerable and has no fix in its major version`;
+        overrides[`${item.name}@${majorRange(version)}`] = target;
+      }
+      root.pnpm = { ...root.pnpm, overrides };
+      writeFileSync(rootFile, `${JSON.stringify(root, null, 2)}\n`);
+      await install(worktree, exec, retries);
+      const left = stalePnpm();
+      if (left.length > 0) return `still vulnerable after an override: ${left.join(", ")}`;
+    } else if (!direct && item.advisories.length === 0 && !installedPnpmCopies(worktree, item.name).includes(item.to)) {
+      const rootFile = join(worktree, "package.json");
+      const root: Manifest = existsSync(rootFile)
+        ? (JSON.parse(readFileSync(rootFile, "utf8")) as Manifest)
+        : { private: true };
+      const overrides: Record<string, string> = { ...(root.pnpm?.overrides ?? {}) };
+      for (const copy of item.copies) overrides[`${item.name}@${majorRange(copy.from)}`] = copy.to;
+      root.pnpm = { ...root.pnpm, overrides };
+      writeFileSync(rootFile, `${JSON.stringify(root, null, 2)}\n`);
+      await install(worktree, exec, retries);
+    }
+    if (item.advisories.length === 0 && !installedPnpmCopies(worktree, item.name).includes(item.to)) {
+      return `pnpm did not install ${item.name} ${item.to}`;
+    }
+    if (!(await repo.commitAll(worktree, subject))) {
+      return "a fresh install already gets the fixed version, so there is nothing to change";
+    }
     return undefined;
   }
 

@@ -123,7 +123,7 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 
 ## Known limits
 
-- npm projects on GitHub only. No yarn, pnpm or workspaces.
+- npm and pnpm (including `pnpm-workspace.yaml`) projects on GitHub only. No yarn.
 - Major upgrades and runtime jumps are not attempted.
 - The test guard catches deleted, skipped, commented-out and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
 - With the `command` test runner the whole suite is one result, so any failure counts as new.

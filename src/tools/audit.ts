@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { failure, mustRun, retry, type RetryOptions, type Run } from "./exec.js";
+import { groupPnpmAdvisories, isPnpm, workspaceManifests, type PnpmAuditAdvisory } from "./pnpm.js";
 
 export interface Advisory {
   title: string;
@@ -96,14 +97,92 @@ export async function scout(options: {
   retries?: RetryOptions;
 }): Promise<ScoutReport> {
   const { dir, exec, retries } = options;
-  const npm = async <T>(args: readonly string[], what: string, ok: (value: T) => boolean): Promise<T> =>
+  const toolJson = async <T>(
+    cmd: "npm" | "pnpm",
+    args: readonly string[],
+    what: string,
+    ok: (value: T) => boolean
+  ): Promise<T> =>
     retry(async () => {
-      const result = await exec("npm", args, { cwd: dir, timeoutMs: COMMAND_TIMEOUT_MS });
-      if (result.timedOut) throw failure("npm", args, result);
+      const result = await exec(cmd, args, { cwd: dir, timeoutMs: COMMAND_TIMEOUT_MS });
+      if (result.timedOut) throw failure(cmd, args, result);
       const value = parse<T>(result.stdout || "{}", what);
-      if (!ok(value)) throw failure("npm", args, result);
+      if (!ok(value)) throw failure(cmd, args, result);
       return value;
     }, retries);
+  const npm = <T>(args: readonly string[], what: string, ok: (value: T) => boolean) => toolJson("npm", args, what, ok);
+  const versionsOf = async (name: string) =>
+    [await npm<string | string[]>(["view", name, "versions", "--json"], "npm view", (v) => v.length > 0)].flat();
+
+  if (isPnpm(dir)) {
+    interface PnpmAuditJson {
+      advisories?: Record<string, PnpmAuditAdvisory>;
+      metadata?: { vulnerabilities?: Record<string, number> };
+    }
+    interface PnpmOutdatedEntry {
+      current?: string;
+      dependencyType?: string;
+      dependentPackages?: { name?: string }[];
+    }
+    if (!existsSync(join(dir, "node_modules"))) {
+      const args = ["install", "--ignore-scripts"];
+      const installed = await exec("pnpm", args, { cwd: dir, timeoutMs: COMMAND_TIMEOUT_MS });
+      if (installed.status !== 0) throw failure("pnpm", args, installed);
+    }
+    const pnpmAudit = (args: readonly string[]) =>
+      toolJson<PnpmAuditJson>("pnpm", args, "pnpm audit", (value) => value.advisories !== undefined || value.metadata !== undefined);
+    const all = groupPnpmAdvisories((await pnpmAudit(["audit", "--json"])).advisories);
+    const prod = groupPnpmAdvisories((await pnpmAudit(["audit", "--prod", "--json"])).advisories);
+    const outdated = await toolJson<Record<string, PnpmOutdatedEntry | PnpmOutdatedEntry[]>>(
+      "pnpm",
+      ["outdated", "-r", "--format", "json"],
+      "pnpm outdated",
+      (value) => !("error" in value)
+    );
+    const manifests = workspaceManifests(dir).map((rel) => parse<Manifest>(readFileSync(join(dir, rel), "utf8"), rel));
+    const directNames = new Set(
+      manifests.flatMap((m) => [...Object.keys(m.dependencies ?? {}), ...Object.keys(m.devDependencies ?? {})])
+    );
+    const packages: ScoutedPackage[] = [];
+    for (const [name, vuln] of all) {
+      packages.push({
+        name,
+        severity: vuln.severity,
+        shipped: prod.has(name),
+        direct: directNames.has(name),
+        advisories: vuln.advisories,
+        through: [],
+        copies: vuln.copies,
+        chains: vuln.chains,
+        releases: await versionsOf(name)
+      });
+    }
+    for (const [name, raw] of Object.entries(outdated)) {
+      if (all.has(name)) continue;
+      const entries = [raw].flat().filter((entry) => Boolean(entry.current));
+      if (entries.length === 0) continue;
+      const copies: Copy[] = [];
+      for (const entry of entries) {
+        const version = entry.current as string;
+        if (!copies.some((c) => c.version === version)) copies.push({ path: `${name}@${version}`, version });
+      }
+      const chains = entries
+        .flatMap((e) => (e.dependentPackages ?? []).map((p) => `${p.name ?? "workspace"} > ${name}`))
+        .slice(0, 3);
+      packages.push({
+        name,
+        shipped: entries.some((e) => e.dependencyType !== "devDependencies"),
+        direct: directNames.has(name),
+        advisories: [],
+        through: [],
+        copies,
+        chains,
+        releases: await versionsOf(name)
+      });
+    }
+    const nodeEngine = manifests.find((m) => m.engines?.node)?.engines?.node;
+    return { ...(nodeEngine === undefined ? {} : { nodeEngine }), packages };
+  }
 
   if (!existsSync(join(dir, "package-lock.json"))) {
     const args = ["install", "--ignore-scripts", "--no-audit", "--no-fund"];

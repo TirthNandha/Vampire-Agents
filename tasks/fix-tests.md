@@ -9,7 +9,7 @@ Rules:
 - Do not undo or pin back the upgrade.
 - Touch no unrelated files, and nothing under `.github/`.
 - Every test that passed before must pass. Run them with:
-  `node_modules/.bin/mocha --require test/support/env --reporter dot --check-leaks test/ test/acceptance/`
+  `{{testCommand}}`
 
 {{note}}
 

@@ -56,14 +56,21 @@ function count(value: unknown, name: string): number {
 }
 
 function testRunner(value: unknown): TestRunner {
-  const { runner, args = [] } = section(value, "target.tests");
+  const { runner, args = [], cwd } = section(value, "target.tests");
   if (!(RUNNERS as readonly unknown[]).includes(runner)) {
     throw new ConfigError(`target.tests.runner must be one of ${RUNNERS.join(", ")}`);
   }
   if (!Array.isArray(args) || !args.every((arg) => typeof arg === "string")) {
     throw new ConfigError("target.tests.args must be a list of strings");
   }
-  return { runner: runner as TestRunner["runner"], args: args as string[] };
+  if (cwd !== undefined && (typeof cwd !== "string" || cwd.trim() === "" || /(^|\/)\.\.(\/|$)/.test(cwd))) {
+    throw new ConfigError("target.tests.cwd must be a relative subfolder");
+  }
+  return {
+    runner: runner as TestRunner["runner"],
+    args: args as string[],
+    ...(cwd === undefined ? {} : { cwd })
+  };
 }
 
 function baselineFix(value: unknown) {

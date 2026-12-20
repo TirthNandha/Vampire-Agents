@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { mustRun, type Run } from "./tools/exec.js";
+import { workspaceManifests } from "./tools/pnpm.js";
 import type { TestRunner } from "./tools/runner.js";
 
 export class InitError extends Error {
@@ -73,9 +74,25 @@ export async function initTarget(options: {
   const { crewDir, sonarOrg, exec } = options;
   const targetDir = resolve(options.targetDir);
   if (!sonarOrg) throw new InitError("SONAR_ORG is not set");
-  const manifestFile = join(targetDir, "package.json");
-  if (!existsSync(manifestFile)) throw new InitError(`${manifestFile} is missing: only npm projects are supported`);
-  const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as Parameters<typeof detectRunner>[0];
+  const manifests = workspaceManifests(targetDir);
+  if (manifests.length === 0) {
+    throw new InitError(`${join(targetDir, "package.json")} is missing: only npm projects and pnpm workspaces are supported`);
+  }
+  let detectedTests: TestRunner | undefined;
+  for (const rel of manifests) {
+    const manifest = JSON.parse(readFileSync(join(targetDir, rel), "utf8")) as Parameters<typeof detectRunner>[0];
+    try {
+      const found = detectRunner(manifest);
+      const sub = dirname(rel);
+      detectedTests = sub === "." ? found : { ...found, cwd: sub };
+      break;
+    } catch {
+      // try the next workspace package
+    }
+  }
+  if (!detectedTests) {
+    throw new InitError("the target has no tests, so the crew has nothing to check upgrades against");
+  }
   const git = (...args: string[]) => mustRun(exec, "git", args, { cwd: targetDir });
   const repo = parseRemote(await git("remote", "get-url", "origin"));
   const baseBranch = (await git("rev-parse", "--abbrev-ref", "HEAD")).trim();
@@ -85,7 +102,7 @@ export async function initTarget(options: {
   const configFile = join(crewDir, `nightshift.${name}.config.json`);
   if (existsSync(configFile)) throw new InitError(`${configFile} already exists`);
   const config = {
-    target: { repo, path: relative(crewDir, targetDir), baseBranch, sonarProjectKey, tests: detectRunner(manifest) },
+    target: { repo, path: relative(crewDir, targetDir), baseBranch, sonarProjectKey, tests: detectedTests },
     baselineFile: `nightshift.${name}.baseline.json`,
     budgets: { maxNightUsd: 10, maxItemUsd: 1 },
     limits: { fixAttempts: 3, gateTimeoutMinutes: 20, tirionTimeoutSeconds: 1200 }

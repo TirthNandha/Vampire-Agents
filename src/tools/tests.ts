@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { BaselineError, type TestResults } from "./baseline-types.js";
 import type { Run } from "./exec.js";
 import { DEFAULT_RUNNER, parseRun, testCommand, type ParsedRun, type TestFailure, type TestRunner } from "./runner.js";
@@ -77,7 +78,8 @@ async function runOnce(
   runner: TestRunner
 ): Promise<TestOutcome> {
   const test = testCommand(runner);
-  const result = await exec(test.command, test.args, { cwd: dir, timeoutMs });
+  const cwd = runner.cwd ? join(dir, runner.cwd) : dir;
+  const result = await exec(test.command, test.args, { cwd, timeoutMs });
   try {
     if (result.timedOut) throw new BaselineError("the tests did not finish in time");
     return compare(parseRun(runner, result), baseline);

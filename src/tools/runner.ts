@@ -5,6 +5,8 @@ export interface TestRunner {
   runner: "mocha" | "jest" | "vitest" | "command";
   /** Extra arguments; for "command", the whole command line. */
   args?: readonly string[];
+  /** Relative subfolder where tests run, for a workspace repository such as apps/desktop. */
+  cwd?: string;
 }
 
 export const RUNNERS = ["mocha", "jest", "vitest", "command"] as const;
