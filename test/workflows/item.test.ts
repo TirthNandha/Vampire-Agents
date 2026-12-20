@@ -236,6 +236,14 @@ describe("runItem", () => {
     expect(calls).not.toContain("ready");
   });
 
+  it("does not pay Tirion for a wording item whose tests already pass", async () => {
+    const d = deps({ subjects: ["test: update the expected JSON parse error wording"] });
+    d.test = async () => ({ ...outcome(true), results: { tests: 4, passes: 4, pending: 0, failures: 0, failing: [] } });
+    const state = await runItem({ ...item, id: "express-json-wording", kind: "wording" }, { reason: "r" }, d);
+    expect(calls.filter((call) => call.startsWith("tirion"))).toEqual([]);
+    expect(state).toMatchObject({ status: "needs_human", reason: expect.stringContaining("person must approve") });
+  });
+
   it("keeps the wording item open while a known failure remains", async () => {
     const d = deps({ subjects: [] });
     d.test = async () => ({ ...outcome(true), results: { tests: 4, passes: 3, pending: 0, failures: 1, failing: [] } });

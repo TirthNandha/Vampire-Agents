@@ -158,7 +158,9 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
       const wording = item.kind === "wording";
       const message = wording ? WORDING_SUBJECT : `fix: adapt to ${item.name} ${item.to}`;
       if (await done(state, message)) return;
-      if (!wording && state.tests?.ok) return;
+      // The wording item has nothing to fix once the tests that failed before pass, as after a
+      // fix made on another machine or under an older commit subject
+      if (state.tests?.ok && (!wording || state.tests.results?.failures === 0)) return;
       const result = await fix({
         item,
         worktree: state.worktree as string,
