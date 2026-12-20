@@ -12,7 +12,9 @@ const [command, argument] = process.argv.slice(2);
 const configFile = env["NIGHTSHIFT_CONFIG"] || "nightshift.config.json";
 
 if (command === "preflight") {
-  const checks = await preflight({ config: loadConfig(configFile, env), env, exec: run });
+  const config = loadConfig(configFile, env);
+  const stateDir = stateDirFor(configFile, config.target.repo);
+  const checks = await preflight({ config, env, exec: run, stateDir });
   for (const { name, ok, detail } of checks) console.log(`${ok ? "ok  " : "FAIL"}  ${name}: ${detail}`);
   process.exitCode = checks.every((check) => check.ok) ? 0 : 1;
 } else if (command === "reset") {

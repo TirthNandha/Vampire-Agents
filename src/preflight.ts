@@ -1,6 +1,6 @@
-import { accessSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, statfsSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, statSync, statfsSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import semver from "semver";
 import type { Env, NightshiftConfig } from "./config.js";
 import { mustRun, type Run } from "./tools/exec.js";
@@ -18,10 +18,28 @@ export const httpStatus: Get = async (url, headers) =>
 
 const MIN_FREE_BYTES = 2 * 1024 ** 3;
 
+/**
+ * Folders above `dir` that other accounts may write to, without the sticky bit that stops them
+ * renaming what is inside. Tirion will not keep its home below one, so every fix would fail.
+ */
+export function openParents(
+  dir: string,
+  modeOf: (path: string) => number = (path) => statSync(path, { throwIfNoEntry: false })?.mode ?? 0
+): string[] {
+  const open: string[] = [];
+  for (let at = dirname(resolve(dir)); ; at = dirname(at)) {
+    const mode = modeOf(at);
+    if ((mode & 0o022) !== 0 && (mode & 0o1000) === 0) open.push(at);
+    if (dirname(at) === at) return open;
+  }
+}
+
 export interface PreflightOptions {
   config: NightshiftConfig;
   env: Env;
   exec: Run;
+  /** The target's state folder, where Tirion keeps its home. */
+  stateDir: string;
   get?: Get;
   nodeVersion?: string;
   omegaHome?: string;
@@ -63,6 +81,12 @@ export async function preflight(options: PreflightOptions): Promise<Check[]> {
     return missing.length === 0 ? "all set" : fail(`missing in .env: ${missing.join(", ")}`);
   });
   await check("Tirion", async () => (await mustRun(exec, "tirion", ["--version"], { cwd: "." })).trim());
+  await check("Private state", () => {
+    const open = openParents(options.stateDir);
+    return open.length === 0
+      ? resolve(options.stateDir)
+      : fail(`Tirion will not keep its home where other accounts can write; run: chmod go-w ${open.join(" ")}`);
+  });
   await check("Omega home", () => {
     mkdirSync(omegaHome, { recursive: true });
     accessSync(omegaHome, constants.W_OK);

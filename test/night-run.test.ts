@@ -1,11 +1,11 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NightshiftConfig } from "../src/config.js";
-import { preflight, type PreflightOptions } from "../src/preflight.js";
+import { openParents, preflight, type PreflightOptions } from "../src/preflight.js";
 import { run, type Run } from "../src/tools/exec.js";
 
 let dir: string;
@@ -37,6 +37,7 @@ describe("preflight", () => {
       } as NightshiftConfig,
       env,
       exec,
+      stateDir: join(dir, "state"),
       get: async () => 200,
       nodeVersion: "v22.24.0",
       omegaHome: join(dir, "omega"),
@@ -48,14 +49,18 @@ describe("preflight", () => {
   it("passes a ready machine", async () => {
     const checks = await preflight(options());
     expect(checks.filter((check) => !check.ok)).toEqual([]);
-    expect(checks).toHaveLength(12);
+    expect(checks).toHaveLength(13);
   });
 
   it("names everything that is not ready", async () => {
     const base = options();
     rmSync(join(base.config.target.path, ".github"), { recursive: true });
+    const open = join(dir, "open");
+    mkdirSync(open, { mode: 0o777 });
+    chmodSync(open, 0o777);
     const checks = await preflight({
       ...base,
+      stateDir: join(open, "state"),
       env: { TIRION_SANDBOX: "1" },
       exec: async (_command, args) => ({
         stdout: args[0] === "status" ? " M a" : args[0] === "rev-parse" ? "moved" : "",
@@ -71,6 +76,7 @@ describe("preflight", () => {
       "Node",
       "Normal terminal",
       "Keys",
+      "Private state",
       "Disk space",
       "Target clone",
       "Target CI",
@@ -89,6 +95,14 @@ describe("preflight", () => {
     const checks = await preflight(rest);
     expect(checks.find((check) => check.name === "Omega home")?.ok).toBe(true);
     expect(checks.find((check) => check.name === "Disk space")?.detail).toMatch(/free/);
+  });
+
+  it("names each folder others may write to, but not one with the sticky bit", () => {
+    const modes: Record<string, number> = { "/": 0o755, "/tmp": 0o1777, "/tmp/a": 0o775, "/tmp/a/b": 0o700 };
+    const modeOf = (path: string) => modes[path] ?? 0o755;
+    expect(openParents("/tmp/a/b/state", modeOf)).toEqual(["/tmp/a"]);
+    expect(openParents("/tmp/a/b/state", () => 0o777)).toEqual(["/tmp/a/b", "/tmp/a", "/tmp", "/"]);
+    expect(openParents(dir)).toEqual([]);
   });
 });
 

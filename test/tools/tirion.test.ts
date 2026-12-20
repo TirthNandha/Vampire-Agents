@@ -1,6 +1,5 @@
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,6 +66,14 @@ describe("createTirionRunner", () => {
     expect(readFileSync(join(seen.home, "config", "user-settings.toml"), "utf8")).toBe("schema_version = 1\n");
   });
 
+  it("keeps its state and Tirion's home private, even in folders made before it", () => {
+    mkdirSync(join(dir, "state", "tirion-home"), { recursive: true, mode: 0o775 });
+    create();
+    for (const folder of ["", "tirion-home", "tirion-results"]) {
+      expect(statSync(join(dir, "state", folder)).mode & 0o777).toBe(0o700);
+    }
+  });
+
   it("passes the SonarQube pair when there is a token", async () => {
     const runner = create({ env: { GEMINI_API_KEY: KEY, SONAR_TOKEN: "fake-sonar", SONAR_ORG: "org" } });
     const run = await runner.run({ itemId: "qs", prompt: "x", mode: "ask" }, dir);
@@ -107,9 +114,8 @@ describe("createTirionRunner", () => {
     expect(await pending).toMatchObject({ ok: false, status: "cancelled" });
   });
 
-  it("sweeps only the runs a dead crew left open", async () => {
-    const deadPid = spawnSync(process.execPath, ["-e", ""]).pid;
-    const record = (id: string, itemId: string | undefined, over: Partial<SubagentSessionRecord>) => ({
+  it("finds the runs a dead crew left open, once each", async () => {
+    const record = (id: string, itemId: string | undefined, over: Partial<SubagentSessionRecord> = {}) => ({
       id,
       task: "t",
       profileId: "tirion-fixer",
@@ -119,30 +125,24 @@ describe("createTirionRunner", () => {
       createdAt: "2026-12-19T01:00:00.000Z",
       updatedAt: "2026-12-19T01:00:00.000Z",
       budget: { maxDurationMs: 1000 },
-      supervisorId: "night-shift",
-      supervisorProcessId: deadPid,
       ...(itemId === undefined ? {} : { metadata: { itemId } }),
       ...over
     });
     const runner = create();
     const store = sessions();
-    await store.save(record("1", "orphaned", {}));
-    await store.save(record("2", "still-running", {
-      // A live owner keeps its run only until the run's own time limit has passed
-      supervisorProcessId: process.ppid,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      budget: { maxDurationMs: 3_600_000 }
-    }));
-    await store.save(record("3", "done", { status: "succeeded" }));
-    await store.save(record("4", "other-crew", { supervisorId: "someone-else" }));
-    await store.save(record("5", undefined, {}));
+    await store.save(record("1", "orphaned"));
+    await store.save(record("2", "orphaned", { status: "queued" }));
+    await store.save(record("3", "cancelling", { status: "cancel_requested" }));
+    await store.save(record("4", "done", { status: "succeeded" }));
+    await store.save(record("5", "timed-out", { status: "timed_out" }));
+    await store.save(record("6", undefined));
 
-    expect(await runner.sweep()).toEqual(["orphaned"]);
-    expect((await store.get("1"))?.status).toBe("failed");
-    expect((await store.get("2"))?.status).toBe("running");
-    // Swept once, then nothing is left
+    expect(await runner.sweep()).toEqual(["orphaned", "cancelling"]);
+    // Found once, then nothing is left, also after another restart
     expect(await runner.sweep()).toEqual([]);
+    expect(await create().sweep()).toEqual([]);
+    await store.save(record("7", "later"));
+    expect(await create().sweep()).toEqual(["later"]);
   });
 
   it("refuses to start without a key", () => {
