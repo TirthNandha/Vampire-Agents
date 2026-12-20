@@ -6,3 +6,7 @@
 - the suggested choice for a questionare should be the first option in the questioare form.
 
 - it would be good if the tirion desktop app also has an IDE in it along with terminal, so we can also see the codebase. currently it feels like a vibe coding platform and we need to separatley open the codebase in an IDE.
+
+## omega:
+
+- 
