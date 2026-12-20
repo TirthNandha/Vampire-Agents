@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QueueItem } from "../../src/queue.js";
 import { run, type Run } from "../../src/tools/exec.js";
-import { createRepo, upgrade } from "../../src/tools/git.js";
+import { createRepo, majorRange, upgrade } from "../../src/tools/git.js";
 
 const item: QueueItem = {
   id: "qs-6.15.0",
@@ -149,6 +149,47 @@ describe("repo and upgrade", () => {
     const { problem, worktree } = await upgradeOnce(npm, transitive);
     expect(problem).toBeUndefined();
     expect(manifest(worktree).overrides).toEqual({ "m@1.0.0": "1.2.0" });
+  });
+
+  it("escalates to a major-floor override when parents pin ranges, and overrides transitive outdated copies", async () => {
+    expect(majorRange("3.0.4")).toBe("^3.0.0");
+    expect(majorRange("0.5.1")).toBe("^0.5.0");
+    expect(majorRange("0.0.4")).toBe("^0.0.4");
+    expect(majorRange("bad")).toBe("^bad");
+
+    const rangePinned = exec((pkg) => ({
+      "node_modules/morgan/node_modules/on-headers": pkg.overrides?.["on-headers@^1.0.0"] ?? "1.0.2"
+    }));
+    const onHeaders = {
+      ...item,
+      name: "on-headers",
+      direct: false,
+      from: "1.0.2",
+      to: "1.1.0",
+      branch: "nightshift/on-headers-1.1.0",
+      advisories: [{ title: "t", url: "u", severity: "low", range: "<1.1.0" }],
+      copies: [{ path: "node_modules/on-headers", from: "1.0.2", to: "1.1.0" }]
+    };
+    const first = await upgradeOnce(rangePinned, onHeaders);
+    expect(first.problem).toBeUndefined();
+    expect(manifest(first.worktree).overrides).toEqual({ "on-headers@^1.0.0": "1.1.0" });
+
+    const rimrafExec = exec((pkg) => ({ "node_modules/rimraf": pkg.overrides?.["rimraf@^2.0.0"] ?? "2.6.3" }));
+    const rimraf = {
+      ...item,
+      id: "rimraf-2.7.1",
+      name: "rimraf",
+      direct: false,
+      from: "2.6.3",
+      to: "2.7.1",
+      branch: "nightshift/rimraf-2.7.1",
+      advisories: [],
+      through: ["glob"],
+      copies: [{ path: "node_modules/rimraf", from: "2.6.3", to: "2.7.1" }]
+    };
+    const second = await upgradeOnce(rimrafExec, rimraf);
+    expect(second.problem).toBeUndefined();
+    expect(manifest(second.worktree).overrides).toEqual({ "rimraf@^2.0.0": "2.7.1" });
   });
 
   it.each([

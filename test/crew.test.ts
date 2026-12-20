@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeReport } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
-import { describeQueue, explainRisky, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
+import { applySavedRisky, describeQueue, explainRisky, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
 import type { Baseline } from "../src/tools/baseline.js";
 import type { Run } from "../src/tools/exec.js";
 import { createRunLog } from "../src/tools/log.js";
@@ -130,6 +130,9 @@ describe("crew", () => {
     // A restart reads the saved answers and asks nothing again
     await expect(explainRisky(queue, d, explain)).resolves.toEqual(explained);
     expect(explain).toHaveBeenCalledTimes(2);
+    // Standalone report rebuilds attach the saved hand-offs without calling a model
+    expect(applySavedRisky(queue, d.stateDir)).toEqual(explained);
+    expect(applySavedRisky(explained, d.stateDir)).toEqual(explained);
   });
 
   it("links the pull request in the report", () => {

@@ -3,16 +3,16 @@
 <title>Shift handover 2026-12-20</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.25rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.25rem 1rem;color:#d8d3bf}.tagline{font-style:italic;color:#c9a227;font-size:1.1rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:2rem;color:#fff}.tile span{color:#9aa3b5;font-size:.85rem}</style></head><body>
 <h1>Shift handover 2026-12-20</h1><p class="tagline">They patched 14 while you slept and saved you 7 of the juicy decisions. You're welcome.</p>
 <p><strong>14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.</strong></p>
-<div class="tiles"><div class="tile"><b>14</b><span>ready for you</span></div><div class="tile"><b>7</b><span>need your decision</span></div><div class="tile"><b>4</b><span>parked</span></div><div class="tile"><b>26</b><span>advisories in ready PRs</span></div><div class="tile"><b>$2.05</b><span>of $10.00 spent</span></div></div>
-
+<div class="tiles"><div class="tile"><b>14</b><span>ready for you</span></div><div class="tile"><b>7</b><span>need your decision</span></div><div class="tile"><b>4</b><span>parked</span></div><div class="tile"><b>26</b><span>advisories in ready PRs</span></div><div class="tile"><b>$2.08</b><span>of $10.00 spent</span></div></div>
+<blockquote>In a night where 29 upgrades couldn't make it to sunrise and finalhandler broke itself on arrival, 7 calls—including 3 production threats—are waiting on your desk. Four pull requests remain parked while 14 somehow cleared the gate, carrying 26 advisories into your morning inbox. Nothing gets resolved without your signature, so grab a coffee and start judging.</blockquote>
 <h2>Tonight's cast</h2>
 <ul>
 <li><strong>The Scout</strong> (a noir detective): &quot;52 suspects walked into my office tonight. 29 could not be upgraded safely before sunrise, so I let them walk.&quot;</li>
-<li><strong>Triage</strong> (a mob consigliere): &quot;3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse.&quot;</li>
+<li><strong>Triage</strong> (a mob consigliere): &quot;3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse. 2 were above my pay grade; they are waiting on your desk.&quot;</li>
 <li><strong>The Tester</strong> (a cyborg from the future): &quot;I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
 <li><strong>Tirion, the Fixer</strong> (the cleaner who solves problems): &quot;I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged.&quot;</li>
 <li><strong>The Gatekeeper</strong> (a wizard on a bridge): &quot;19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side.&quot;</li>
-<li><strong>The Accountant</strong> (a sports agent): &quot;Show me the money? $2.05 of $10.00 went on models; the other $7.95 is still yours.&quot;</li>
+<li><strong>The Accountant</strong> (a sports agent): &quot;Show me the money? $2.08 of $10.00 went on models; the other $7.92 is still yours.&quot;</li>
 </ul>
 <h2>Awards of the night</h2>
 <ul>
@@ -46,8 +46,8 @@
 <li>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></li>
 <li>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
 <li>finalhandler 1.1.2 -&gt; 1.3.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a>: it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; <a href="https://github.com/TirthNandha/express-nightshift/pull/21/checks">CI passed and gate OK</a></li>
-<li>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version. Suggested: plan this upgrade by hand</li>
-<li>send 0.17.1 (low): no fix for 0.17.1 without a new major version. Suggested: plan this upgrade by hand</li>
+<li>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand</li>
+<li>send 0.17.1 (low): no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.. Suggested: plan this upgrade by hand</li>
 </ul>
 <h2>Tried and failed</h2>
 <ul>
@@ -90,7 +90,7 @@
 <ul>
 <li>From 2026-12-20T14:54:16+05:30 to 2026-12-20T15:10:15+05:30</li>
 <li>23 items handled of 23 queued</li>
-<li>10 Tirion runs, $2.05 of $10.00 spent</li>
+<li>10 Tirion runs, $2.08 of $10.00 spent</li>
 <li>0 restarts survived, 0 items picked up again after being cut off</li>
 </ul>
 </body></html>

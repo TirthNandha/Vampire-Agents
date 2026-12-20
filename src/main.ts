@@ -5,7 +5,7 @@ import { createNightReport } from "./report/night-report.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
 import { loadConfig, stateDirFor } from "./config.js";
-import { describeQueue, planQueue, runOne } from "./crew.js";
+import { applySavedRisky, describeQueue, planQueue, runOne } from "./crew.js";
 import type { Queue } from "./queue.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
 import { acquireLock, type Night } from "./state/night.js";
@@ -77,7 +77,11 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
     exec
   });
   const tasksDir = "tasks";
-  await mustRun(exec, "git", ["fetch", "-q", "origin", target.baseBranch], { cwd: target.path });
+  const fetchBase = async () => {
+    await mustRun(exec, "git", ["fetch", "-q", "origin", target.baseBranch], { cwd: target.path });
+    return (await mustRun(exec, "git", ["rev-parse", `origin/${target.baseBranch}`], { cwd: target.path })).trim();
+  };
+  await fetchBase();
 
   const items = {
     log,
@@ -118,7 +122,7 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
     agent: items.triage.agent,
     webhookUrl: env["DISCORD_WEBHOOK_URL"]
   });
-  return { planDeps, tirion, budget, items, report };
+  return { planDeps, tirion, budget, items, report, fetchBase };
 }
 
 /** One named item, outside the nightly workflow. */
@@ -151,7 +155,10 @@ async function main(): Promise<number> {
     // Rebuilds the last night's report from what was saved. Nothing is scanned; only the Reporter's
     // note is asked for again, when there is a key
     const { date, key } = JSON.parse(readFileSync(join(stateDir, "current-night.json"), "utf8")) as Night;
-    const queue = JSON.parse(readFileSync(join(stateDir, `queue-${key}.json`), "utf8")) as Queue;
+    const queue = applySavedRisky(
+      JSON.parse(readFileSync(join(stateDir, `queue-${key}.json`), "utf8")) as Queue,
+      stateDir
+    );
     const { budgets } = loadConfig(configFile, env);
     const budget = openBudget({ file: join(stateDir, `budget-${date}.json`), caps: budgets });
     const log = createRunLog({ runsDir, night: date, env });
@@ -166,7 +173,17 @@ async function main(): Promise<number> {
     return 2;
   }
   const maxItems = Number(env["NIGHTSHIFT_MAX_ITEMS"]) || undefined;
-  await runSession({ runsDir, stateDir, env, open: openTools, ...(maxItems === undefined ? {} : { maxItems }) });
+  const minHours = Number(env["NIGHTSHIFT_MIN_HOURS"]) || undefined;
+  const watchIntervalMinutes = Number(env["NIGHTSHIFT_WATCH_MINUTES"]) || undefined;
+  await runSession({
+    runsDir,
+    stateDir,
+    env,
+    open: openTools,
+    ...(maxItems === undefined ? {} : { maxItems }),
+    ...(minHours === undefined ? {} : { minHours }),
+    ...(watchIntervalMinutes === undefined ? {} : { watchIntervalMinutes })
+  });
   return 0;
 }
 

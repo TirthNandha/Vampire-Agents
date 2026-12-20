@@ -4,16 +4,18 @@ _They patched 14 while you slept and saved you 7 of the juicy decisions. You're 
 
 **14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.**
 
-**14** ready for you · **7** need your decision · **4** parked · **26** advisories in ready PRs · **$2.05** of $10.00 spent
+**14** ready for you · **7** need your decision · **4** parked · **26** advisories in ready PRs · **$2.08** of $10.00 spent
+
+> In a night where 29 upgrades couldn't make it to sunrise and finalhandler broke itself on arrival, 7 calls—including 3 production threats—are waiting on your desk. Four pull requests remain parked while 14 somehow cleared the gate, carrying 26 advisories into your morning inbox. Nothing gets resolved without your signature, so grab a coffee and start judging.
 
 ## Tonight's cast
 
 - **The Scout** (a noir detective): "52 suspects walked into my office tonight. 29 could not be upgraded safely before sunrise, so I let them walk."
-- **Triage** (a mob consigliere): "3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse."
+- **Triage** (a mob consigliere): "3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse. 2 were above my pay grade; they are waiting on your desk."
 - **The Tester** (a cyborg from the future): "I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion."
 - **Tirion, the Fixer** (the cleaner who solves problems): "I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged."
 - **The Gatekeeper** (a wizard on a bridge): "19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side."
-- **The Accountant** (a sports agent): "Show me the money? $2.05 of $10.00 went on models; the other $7.95 is still yours."
+- **The Accountant** (a sports agent): "Show me the money? $2.08 of $10.00 went on models; the other $7.92 is still yours."
 
 ## Awards of the night
 
@@ -47,8 +49,8 @@ _They patched 14 while you slept and saved you 7 of the juicy decisions. You're 
 - qs 6.7.0 -> 6.17.2 (high, ships) [advisory](https://github.com/advisories/GHSA-hrpp-h998-j3pp) [PR #6](https://github.com/TirthNandha/express-nightshift/pull/6): it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/6/checks)
 - serve-static 1.14.1 -> 1.16.3 (low, ships) [advisory](https://github.com/advisories/GHSA-cm22-4g7w-348p) [PR #5](https://github.com/TirthNandha/express-nightshift/pull/5): it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/5/checks)
 - finalhandler 1.1.2 -> 1.3.2 [PR #21](https://github.com/TirthNandha/express-nightshift/pull/21): it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/21/checks)
-- cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version. Suggested: plan this upgrade by hand
-- send 0.17.1 (low): no fix for 0.17.1 without a new major version. Suggested: plan this upgrade by hand
+- cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand
+- send 0.17.1 (low): no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.. Suggested: plan this upgrade by hand
 
 ## Tried and failed
 
@@ -91,6 +93,6 @@ _They patched 14 while you slept and saved you 7 of the juicy decisions. You're 
 
 - From 2026-12-20T14:54:16+05:30 to 2026-12-20T15:10:15+05:30
 - 23 items handled of 23 queued
-- 10 Tirion runs, $2.05 of $10.00 spent
+- 10 Tirion runs, $2.08 of $10.00 spent
 - 0 restarts survived, 0 items picked up again after being cut off
 

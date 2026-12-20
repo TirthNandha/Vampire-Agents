@@ -8,7 +8,7 @@ import {
   tool,
   toolStep
 } from "@future-agi/omega-core";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { Queue, QueueItem } from "../queue.js";
 import { writeJsonAtomic } from "../state/atomic.js";
@@ -19,8 +19,25 @@ import { stateFile, type ItemState } from "./item.js";
 /** An item that was cut off this many times is left for a person. */
 export const MAX_CRASHES = 2;
 
+const PERMANENT_PARK =
+  /nothing to change|still vulnerable after an override|no fix in its major version|npm did not install|test guard:|^cut off \d+ times/;
+const TRANSIENT_PARK =
+  /timed out|gave no result in|did not finish in time|exited 75|\b(?:429|502|503|504)\b|ECONN|ENOTFOUND|ETIMEDOUT|socket hang up|network|budget is used up|no budget left/i;
+
+/** True when a parked item failed due to a temporary outage, timeout or yesterday's budget cap, so a new night may retry it. */
+export function isTransientPark(state: ItemState | undefined): boolean {
+  if (state?.status !== "parked" || !state.reason) return false;
+  return !PERMANENT_PARK.test(state.reason) && TRANSIENT_PARK.test(state.reason);
+}
+
+/** Clears a transient-parked item's saved state and crash count so it can run cleanly again. */
+export function clearItemAttempt(stateDir: string, id: string): void {
+  rmSync(stateFile(stateDir, id), { force: true });
+  rmSync(join(stateDir, "starts", `${id}.json`), { force: true });
+}
+
 export interface NightDeps {
-  night: Night;
+  night: Night & { resumed?: boolean };
   stateDir: string;
   /** The Scout step: builds and saves the queue. */
   plan: () => Promise<Queue>;
@@ -129,6 +146,19 @@ export async function runNight(deps: NightDeps): Promise<ItemState[]> {
     step("scout", async () => {
       if (existsSync(queueFile)) return;
       const planned = await deps.plan();
+      if (night.resumed === false) {
+        for (const [index, item] of planned.items.entries()) {
+          const prior = savedState(stateDir, item.id);
+          if (isTransientPark(prior)) {
+            clearItemAttempt(stateDir, item.id);
+            deps.log.write({
+              kind: "RETRY",
+              item: logItem(item, index, planned.items.length),
+              message: `retrying a transient park from an earlier night: ${prior?.reason}`
+            });
+          }
+        }
+      }
       // A limit counts unfinished items. It is saved with the queue, so a restart keeps the same ones.
       let room = deps.maxItems ?? planned.items.length;
       const items = planned.items.filter((item) => {

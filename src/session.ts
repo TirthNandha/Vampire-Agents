@@ -9,6 +9,7 @@ import { stopMatching, stopRecorded } from "./tools/processes.js";
 import type { TirionRunner } from "./tools/tirion.js";
 import type { ItemState } from "./workflows/item.js";
 import { runNight } from "./workflows/night.js";
+import { runWatch } from "./watch.js";
 
 /** The most a cut-off Tirion run is assumed to have cost: the dearest run seen so far. */
 const ASSUMED_LOST_USD = 0.45;
@@ -20,6 +21,8 @@ export interface SessionTools {
   items: ItemRunDeps;
   /** Unset writes a report with no agent note and no webhook. */
   report?: ReturnType<typeof createNightReport>;
+  /** Fetches the target's base branch and returns its current HEAD revision, for watch mode. */
+  fetchBase?: () => Promise<string>;
 }
 
 /** A killed crew leaves Tirion and other commands running; stop them before touching anything. */
@@ -44,9 +47,12 @@ export async function runSession(options: {
   env: Env;
   open: (night: Night, log: RunLog) => Promise<SessionTools>;
   maxItems?: number;
+  /** Keeps watching open PRs and the base branch until the night has run at least this many hours. */
+  minHours?: number;
+  watchIntervalMinutes?: number;
   orphans?: (stateDir: string) => number;
 }): Promise<ItemState[]> {
-  const { runsDir, env, open, maxItems, orphans = stopOrphans } = options;
+  const { runsDir, env, open, maxItems, minHours, watchIntervalMinutes, orphans = stopOrphans } = options;
   const stateDir = options.stateDir ?? join(runsDir, "state");
   const release = acquireLock(join(stateDir, "crew.lock"));
   try {
@@ -66,16 +72,35 @@ export async function runSession(options: {
           }
         : { kind: "START", message: "new night" }
     );
-    const states = await runNight({
+    const writeFullReport = async (done: ItemState[], queue: Parameters<typeof report>[1]) =>
+      report(done, await explainRisky(queue, items));
+    let states = await runNight({
       night,
       stateDir,
       plan: () => planQueue(planDeps),
       runItem: (item, about) => runQueueItem(item, about, items),
       canStartItem: () => budget.canStartItem(),
-      report: async (done, queue) => report(done, await explainRisky(queue, items)),
+      report: writeFullReport,
       log,
       ...(maxItems === undefined ? {} : { maxItems })
     });
+    if (minHours !== undefined && minHours > 0) {
+      states = await runWatch({
+        night,
+        stateDir,
+        minHours,
+        ...(watchIntervalMinutes === undefined ? {} : { intervalMs: watchIntervalMinutes * 60_000 }),
+        budget,
+        repo: items.item.repo,
+        github: items.item.github,
+        sonar: items.item.sonar,
+        plan: () => planQueue(planDeps),
+        runItem: (item, about) => runQueueItem(item, about, items),
+        report: writeFullReport,
+        log,
+        ...(opened.fetchBase ? { fetchBase: opened.fetchBase } : {})
+      });
+    }
     finishNight(stateDir, night);
     log.write({ kind: "END", message: `night finished: ${states.length} items, $${budget.nightUsd().toFixed(2)} spent` });
     return states;

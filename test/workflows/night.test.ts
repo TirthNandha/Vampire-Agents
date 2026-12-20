@@ -6,7 +6,7 @@ import type { Queue, QueueItem } from "../../src/queue.js";
 import { writeJsonAtomic } from "../../src/state/atomic.js";
 import { createRunLog } from "../../src/tools/log.js";
 import { stateFile, type ItemState } from "../../src/workflows/item.js";
-import { runNight, type NightDeps } from "../../src/workflows/night.js";
+import { isTransientPark, runNight, type NightDeps } from "../../src/workflows/night.js";
 
 const item = (id: string) => ({ id, name: id, from: "1", to: "2" }) as QueueItem;
 const night = { date: "2026-12-19", key: "1" };
@@ -150,5 +150,31 @@ describe("runNight", () => {
     );
     expect(ran).toEqual(["a"]);
     expect(log()).toContain("PARK");
+  });
+
+  it("retries transient parks on a fresh night, while keeping permanent parks and finished items", async () => {
+    expect(isTransientPark(undefined)).toBe(false);
+    expect(isTransientPark({ ...item("a"), status: "ready", reason: "timed out" })).toBe(false);
+    expect(isTransientPark({ ...item("a"), status: "parked", reason: "SonarQube answered 503" })).toBe(true);
+    expect(isTransientPark({ ...item("a"), status: "parked", reason: "cut off 2 times, so a person should look" })).toBe(false);
+    expect(isTransientPark({ ...item("a"), status: "parked", reason: "a fresh install already gets the fixed version, so there is nothing to change" })).toBe(false);
+
+    writeJsonAtomic(stateFile(dir, "a"), { id: "a", name: "a", from: "1", to: "2", status: "parked", reason: "npm install timed out" });
+    writeJsonAtomic(join(dir, "starts", "a.json"), { starts: 1 });
+    writeJsonAtomic(stateFile(dir, "b"), {
+      id: "b",
+      name: "b",
+      from: "1",
+      to: "2",
+      status: "parked",
+      reason: "still vulnerable after an override: 1.0.0"
+    });
+
+    const states = await runNight(deps({ night: { date: "2026-12-20", key: "2", resumed: false } }));
+    expect(ran).toEqual(["a"]);
+    expect(states.map((s) => s.status)).toEqual(["ready", "parked"]);
+    expect(readFileSync(join(dir, "runs", "2026-12-19", "night-shift.log"), "utf8")).toContain(
+      "retrying a transient park from an earlier night"
+    );
   });
 });

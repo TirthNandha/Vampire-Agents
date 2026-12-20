@@ -7,7 +7,7 @@ import { awards, buildReport, shiftNote, tagline, toHtml, toMarkdown, type Repor
 import { openBudget } from "../src/budget.js";
 import type { QueueItem } from "../src/queue.js";
 import { createNightReport, postReport, tonight, type Fetch } from "../src/report/night-report.js";
-import { acceptNote, unbackedClaims } from "../src/report/validate.js";
+import { acceptNote, noteRejection, unbackedClaims } from "../src/report/validate.js";
 import { createRunLog, type LogEvent } from "../src/tools/log.js";
 import type { ItemState } from "../src/workflows/item.js";
 
@@ -210,9 +210,19 @@ describe("morning report", () => {
     const budget = () => openBudget({ file: join(dir, "budget.json"), caps: { maxNightUsd: 10, maxItemUsd: 1 } });
     const log = () => createRunLog({ runsDir: dir, night: "2026-12-19" });
 
-    it("takes the agent's note, or none if it cannot have one", async () => {
+    it("takes the agent's note, retries once on a guardrail slip, or drops it if it cannot have one", async () => {
+      expect(noteRejection("99 problems", "3 items")).toContain("99");
       await expect(shiftNote(input, agent("A calm night."), budget())).resolves.toBe("A calm night.");
       await expect(shiftNote(input, agent("Everything passed!"), budget())).resolves.toBeUndefined();
+      const twoTurn = liveOrScripted({
+        scripted: { id: "reporter", turns: [() => ({ content: "Everything passed!" }), () => ({ content: "Chaos reigned, yet 1 survived." })] },
+        env: {}
+      });
+      const retryAgent = {
+        model: Object.assign(twoTurn, { honorsMaxOutputTokens: true, hardBudget: { estimateInputTokens: () => 100 } }),
+        priceTable: { [twoTurn.id]: { inputPerMillionUsd: 1, outputPerMillionUsd: 1 } }
+      };
+      await expect(shiftNote(input, retryAgent, budget())).resolves.toBe("Chaos reigned, yet 1 survived.");
       const broke = budget();
       broke.recordTirion("morning-report", 1);
       await expect(shiftNote(input, agent("x"), broke)).resolves.toBeUndefined();

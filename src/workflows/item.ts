@@ -65,6 +65,20 @@ export interface ItemDeps {
   poll?: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number };
 }
 
+const LOCKFILE_SECTION = /(^|\/)(?:package-lock|npm-shrinkwrap)\.json$/;
+
+/** Strips bulky lockfile hunks before slicing a diff for Tirion, so library and test changes stay visible. */
+export function relevantDiff(diff: string, maxChars = 8000): string {
+  const sections = diff.split(/^diff --git /m).slice(1);
+  const kept = sections.filter((section) => {
+    const header = section.split("\n")[0] as string;
+    const path = header.slice(header.lastIndexOf(" b/") + 3);
+    return !LOCKFILE_SECTION.test(path);
+  });
+  const chosen = kept.length > 0 ? kept.map((section) => `diff --git ${section}`).join("") : diff;
+  return chosen.slice(0, maxChars);
+}
+
 const WORDING_SUBJECT = "test: fix the tests that already failed before any upgrade";
 const SONAR_SUBJECT = "fix: address SonarQube issues";
 
@@ -118,7 +132,7 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
     return left > 0 ? { ...outcome, ok: false, summary: `${left} tests still fail` } : outcome;
   };
   const fixDeps: FixDeps = { tirion: deps.tirion, budget: deps.budget, repo, test };
-  const packageDiff = (diff: string) => diff.slice(0, 8000);
+  const packageDiff = (diff: string) => relevantDiff(diff, 8000);
 
   const waitForGate = async (state: ItemState) => {
     const pr = state.pr as PullRequest;

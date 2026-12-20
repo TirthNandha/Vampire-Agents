@@ -74,15 +74,14 @@ flowchart LR
 | **6. Orphaned grandchildren & worktree `node_modules` disk bloat** | `src/tools/exec.ts`, `src/tools/git.ts`, `src/workflows/item.ts`, `test/tools/exec.test.ts`, `test/tools/git.test.ts` | Grandchild processes kept stdio pipes or ports open after child exit; finished worktrees accumulated hundreds of MB of `node_modules` each. | `exec.ts` kills the `-pid` process group on `child.on("exit")` and `settle`; `repo.release` removes `<worktree>/node_modules` once an item finishes. |
 | **7. Power-loss state truncation & half-written timed-out fixes** | `src/state/atomic.ts`, `src/tools/fixer.ts`, `test/tools/fixer.test.ts` | `writeJsonAtomic` lacked `fsyncSync` before `renameSync`; timed-out Tirion runs left half-written files in the worktree for the next attempt. | `writeJsonAtomic` flushes with `fsyncSync`; `fixer.ts` discards uncommitted edits back to `start` whenever `!run.ok` before the next try. |
 | **8. Earlier same-day reliability & rule fixes** | `src/workflows/night.ts`, `src/tools/tirion.ts`, `src/tools/fixer.ts`, `src/preflight.ts`, `src/crew.ts`, `scripts/night.sh`, `src/status.ts` | Off-recipe Omega APIs, dependency tampering by Fixer, shared user `HOME` in Tirion sandbox, npm < 10 `$name` override failures, Linux sleep inhibition, risky approval handoffs, and live observability. | Rewritten to cookbook-only Omega APIs; Fixer blocks `package.json`/lockfile edits; isolated `0700` `HOME`; bundled `npm` 10; `systemd-inhibit`; `explainRisky`; `npm run status`. |
+| **9. Transitive range overrides & lockfile-heavy fixer diffs (F2, F3)** | `src/tools/git.ts`, `src/workflows/item.ts`, `test/tools/git.test.ts`, `test/workflows/item.test.ts` | Exact `pkg@ver` overrides missed parent range specs (`~1.0.1`, `2 \|\| 3`), leaving `minimatch`, `on-headers` and `rimraf` stuck; 8 KB raw diff slices hid `lib/` behind `package-lock.json`. | `majorRange` escalates stuck transitive overrides to `pkg@^major.0.0` and overrides transitive `outdated` packages; `relevantDiff` strips lockfile sections before slicing to 8,000 chars. |
+| **10. Cross-night transient parks, 6-hour watch & report parity (F1, F5)** | `src/watch.ts`, `src/workflows/night.ts`, `src/session.ts`, `src/agents/reporter.ts`, `src/report/validate.ts`, `src/crew.ts`, `src/main.ts` | Transiently parked items stayed skipped on new nights; single small targets ended in ~30 min; `nightshift report` omitted saved risky handoffs and dropped trailer notes on first guardrail slip. | `isTransientPark` retries transient parks on fresh nights; `NIGHTSHIFT_MIN_HOURS` runs `runWatch` patrol across 6+ hours; `applySavedRisky` & 2-try `shiftNote` keep rebuilt reports complete. |
 
-### 2.2 Remaining Known Issues & Limits (To Address Next)
+### 2.2 Remaining Known Limits
 
-1. **6-hour runtime duration on small queues:** A single 23-item Express queue finishes in ~16–35 minutes, after which `scripts/night.sh` exits `0`. Reaching 6+ continuous hours currently requires chaining multiple target configs (`npm run night -- a.config.json b.config.json ...`) or introducing a continuous PR-watch / multi-pass loop (see **F1** below).
-2. **Nested transitive overrides (`minimatch`, `on-headers`, `rimraf`):** `src/tools/git.ts` writes `{ "pkg@oldVer": newVer }` top-level overrides, which npm does not always apply when an intermediate parent pins a nested sub-tree range, and non-advisory `outdated` transitive copies do not trigger overrides (see **F2**).
-3. **8,000-character diff truncation in Fixer prompt (`src/workflows/item.ts`):** `diff.slice(0, 8000)` slices raw `git diff` alphabetically, so a large `package-lock.json` hunk can consume the entire 8 KB preview before `lib/` or `test/` hunks appear (see **F3**).
-4. **Coverage-only / duplication-only Sonar gate failures (`src/workflows/item.ts`):** `sonar-fix` exits early when `sonar.issues(pr.number)` returns `0` issues, even when `state.gate.failed` reports `new_coverage < 80%` or `new_duplicated_lines_density > 3%` (see **F4**).
-5. **Cross-night permanent parking of transient failures (`src/workflows/night.ts`):** `runs/state/items/<id>.json` persists across nights until `npm run reset`, so an item parked due to a 25-minute GitHub Actions outage on Night 1 is skipped (`already parked`) on Night 2 instead of retried automatically (see **F5**).
-6. **Assertion weakening inside added lines & `command` runner granularity:** `checkIntegrity` cannot prove semantically whether an added helper line weakens an assertion (mitigated by holding any modified existing test file as a `needs_human` draft), and the generic `command` test runner treats the entire test command as 1 pass/fail unit.
+1. **Coverage-only / duplication-only Sonar gate failures (`src/workflows/item.ts`):** `sonar-fix` exits early when `sonar.issues(pr.number)` returns `0` issues, even when `state.gate.failed` reports `new_coverage < 80%` or `new_duplicated_lines_density > 3%` (see **F4**).
+2. **Assertion weakening inside added lines & `command` runner granularity:** `checkIntegrity` cannot prove semantically whether an added helper line weakens an assertion (mitigated by holding any modified existing test file as a `needs_human` draft), and the generic `command` test runner treats the entire test command as 1 pass/fail unit.
+3. **Optional dynamic coverage & EOL telemetry:** Level-3 `c8` dynamic `node_modules` execution reachability and `endoflife.date` runtime EOL warnings remain optional stretch enhancements (**F6**, **F7**).
 
 ---
 
@@ -139,12 +138,12 @@ flowchart LR
 - [x] Flush state writes to disk with `fsyncSync` before atomic rename (`src/state/atomic.ts`).
 - [x] Isolate Tirion in a `0700` private `HOME` / `TIRION_HOME` without `GITHUB_TOKEN`, bundle `npm` 10, inhibit sleep on macOS & Linux, and expose `npm run status`.
 
-### B. Next Features to Introduce (Optional Enhancements Before Feature Freeze)
-- [ ] **F1:** Add `--min-hours` / `--until` PR-watch & rebase loop (or onboard 2–3 additional fork targets via `npm run init-target`) so an unattended run spans **6+ continuous hours** of real work.
-- [ ] **F2:** Improve transitive npm `overrides` resolution in `src/tools/git.ts` for nested pinned packages (`minimatch`, `on-headers`, `rimraf`).
-- [ ] **F3:** Filter `package-lock.json` / `npm-shrinkwrap.json` out of the 8,000-char diff preview sent to `tasks/fix-tests.md`.
+### B. Features Introduced & Remaining Optional Stretch Items
+- [x] **F1:** Opt-in continuous Night-Watch / PR Babysitter patrol loop (`NIGHTSHIFT_MIN_HOURS` / `NIGHTSHIFT_WATCH_MINUTES` in `src/watch.ts`) — promotes late-finishing CI/SonarQube PRs, detects base-branch moves & newly unlocked items, and retries transient parks across **6+ continuous hours** without fake `sleep` padding.
+- [x] **F2:** Major-floor transitive npm `overrides` escalation & transitive `outdated` override support (`majorRange` in `src/tools/git.ts` for `minimatch`, `on-headers`, `rimraf`).
+- [x] **F3:** Lockfile-filtered diff preview (`relevantDiff` in `src/workflows/item.ts`) stripping `package-lock.json` / `npm-shrinkwrap.json` from the 8,000-char Fixer prompt window.
+- [x] **F5:** Cross-night auto-retry for transient-parked items (`isTransientPark` in `src/workflows/night.ts`) when starting a fresh night, plus standalone report rebuild parity (`applySavedRisky` + 2-try self-correcting `shiftNote`).
 - [ ] **F4:** Support coverage-only / duplication-only quality-gate fixes in `sonar-fix` when `sonar.issues` returns `0` issues.
-- [ ] **F5:** Auto-retry transient-parked items (`parkKind: "transient"`) when starting a new night.
 - [ ] **F6 / F7:** Add `c8` dynamic runtime reachability (Level 3) and `endoflife.date` Node EOL checks.
 
 ### C. Pre-Flight & Official 6-Hour Unattended Overnight Run Checklist

@@ -130,6 +130,15 @@ function installedCopies(dir: string, name: string): string[] {
     .flatMap(([, entry]) => entry.version ?? []);
 }
 
+/** Caret floor of a version's major (3.0.4 -> ^3.0.0, 0.5.1 -> ^0.5.0, 0.0.4 -> ^0.0.4). */
+export function majorRange(version: string): string {
+  const parsed = semver.parse(version);
+  if (!parsed) return `^${version}`;
+  if (parsed.major > 0) return `^${parsed.major}.0.0`;
+  if (parsed.minor > 0) return `^0.${parsed.minor}.0`;
+  return `^0.0.${parsed.patch}`;
+}
+
 /**
  * Changes package.json, installs and commits. A dependency that pins an old copy gets an override.
  * Returns why nothing could be committed, or undefined. Running it again does no harm.
@@ -185,9 +194,11 @@ export async function upgrade(options: {
     (version) => version === item.to || semver.satisfies(item.to, `^${version}`)
   );
   if (pinned.length > 0) {
+    const targets = new Map<string, string>();
     for (const version of pinned) {
       const target = item.copies.find((copy) => semver.satisfies(copy.to, `^${version}`))?.to;
       if (!target) return `a copy at ${version} stays vulnerable and has no fix in its major version`;
+      targets.set(version, target);
       const override = direct !== undefined && allMayMove ? { [item.name]: `$${item.name}` } : { [`${item.name}@${version}`]: target };
       manifest.overrides = { ...manifest.overrides, ...override };
     }
@@ -195,8 +206,28 @@ export async function upgrade(options: {
     // npm keeps an old nested copy it finds installed, override or not
     rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
     await reinstall();
-    const left = stale();
+    let left = stale();
+    // Parent packages often declare ranges (~1.0.1, ^3.0.4, 2 || 3) that exact pkg@ver misses; escalate to the major floor
+    if (left.length > 0 && direct === undefined) {
+      const next = { ...manifest.overrides };
+      for (const [version, target] of targets) {
+        delete next[`${item.name}@${version}`];
+        next[`${item.name}@${majorRange(version)}`] = target;
+      }
+      manifest.overrides = next;
+      save();
+      rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
+      await reinstall();
+      left = stale();
+    }
     if (left.length > 0) return `still vulnerable after an override: ${left.join(", ")}`;
+  } else if (direct === undefined && item.advisories.length === 0 && !installedCopies(worktree, item.name).includes(item.to)) {
+    for (const copy of item.copies) {
+      manifest.overrides = { ...manifest.overrides, [`${item.name}@${majorRange(copy.from)}`]: copy.to };
+    }
+    save();
+    rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
+    await reinstall();
   }
   if (item.advisories.length === 0 && !installedCopies(worktree, item.name).includes(item.to)) {
     return `npm did not install ${item.name} ${item.to}`;

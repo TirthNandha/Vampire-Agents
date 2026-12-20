@@ -11,7 +11,7 @@ import type { GitHub } from "../../src/tools/github.js";
 import type { Gate } from "../../src/tools/sonar.js";
 import type { TestOutcome } from "../../src/tools/tests.js";
 import type { TirionRun } from "../../src/tools/tirion.js";
-import { runItem, stateFile, type ItemDeps } from "../../src/workflows/item.js";
+import { relevantDiff, runItem, stateFile, type ItemDeps } from "../../src/workflows/item.js";
 
 const item: QueueItem = {
   id: "qs-6.15.0",
@@ -266,6 +266,16 @@ describe("runItem", () => {
     expect(state.status).toBe("ready");
     expect(logs).toContainEqual(expect.stringContaining("waiting after a check error: SonarQube 503"));
     expect(released).toBe(dir);
+  });
+
+  it("strips lockfile sections from the diff shown to Tirion so code changes are not cut off", () => {
+    const lock = `diff --git a/package-lock.json b/package-lock.json\n@@ -1 +1 @@\n+${"x".repeat(9000)}\n`;
+    const code = "diff --git a/lib/router.js b/lib/router.js\n@@ -1 +1 @@\n+fix()\n";
+    const shown = relevantDiff(lock + code, 8000);
+    expect(shown).toContain("lib/router.js");
+    expect(shown).not.toContain("package-lock.json");
+    // Falls back to the raw diff when only a lockfile changed
+    expect(relevantDiff(lock, 100)).toContain("package-lock.json");
   });
 
   it("parks the item, not the night, when a step throws", async () => {

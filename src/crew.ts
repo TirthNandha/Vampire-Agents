@@ -75,6 +75,18 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
 
 export type ItemRunDeps = Pick<OneItemDeps, "item" | "triage" | "log" | "stateDir">;
 
+/** Attaches any already-saved Triage hand-off notes to parked items, without calling a model. */
+export function applySavedRisky(queue: Queue, stateDir: string): Queue {
+  const parked = queue.parked.map((entry) => {
+    if (!entry.shipped || entry.severity === undefined || entry.reason.includes("; Triage:")) return entry;
+    const file = join(stateDir, "triage", `parked-${itemId(entry.name, entry.from)}.json`);
+    if (!existsSync(file)) return entry;
+    const { handoff } = JSON.parse(readFileSync(file, "utf8")) as { handoff: string };
+    return handoff && handoff !== entry.reason ? { ...entry, reason: `${entry.reason}; Triage: ${handoff}` } : entry;
+  });
+  return { ...queue, parked };
+}
+
 /**
  * Shipped advisories that cannot be fixed overnight go down the Triage agent's approval route,
  * which nobody approves at night, so they stay parked for the morning. Each answer is saved, so a
