@@ -82,6 +82,8 @@ A kill at any moment is safe: on restart the crew stops left-over processes, ski
 | `npm run preflight` | Checks everything a night needs |
 | `npm run night` | The unattended night: preflight, run, restart after a crash, keep the machine awake (macOS and Linux) |
 | `npm run status` | What a night is doing right now: items finished, the item in flight, spend, the last log line; safe while it runs |
+| `npm run dashboard` | Live Mission Control web UI (`http://127.0.0.1:4173`) showing all projects, the 8-step Omega pipeline, Tirion sessions, spend and morning reports |
+| `npm run studio` | Official local **Omega Studio** (`omega dev`) displaying the Night Shift workflow graphs and Triage/Maintainer/Reporter agents |
 | `npm run night -- a.config.json b.config.json` | Several targets, one after another |
 | `npm run nightshift` | One night with no supervisor; resumes an unfinished one |
 | `npm run nightshift -- report` | Rebuilds the last report |

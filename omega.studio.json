@@ -1,0 +1,10 @@
+{
+  "name": "vampires-agents-nightshift",
+  "entries": [
+    { "id": "night-shift", "kind": "workflow", "module": "./dist/studio.js", "export": "nightWorkflow" },
+    { "id": "night-shift-item", "kind": "workflow", "module": "./dist/studio.js", "export": "itemWorkflow" },
+    { "id": "triage", "kind": "agent", "module": "./dist/studio.js", "export": "triageAgent" },
+    { "id": "maintainer", "kind": "agent", "module": "./dist/studio.js", "export": "maintainerAgent" },
+    { "id": "reporter", "kind": "agent", "module": "./dist/studio.js", "export": "reporterAgent" }
+  ]
+}

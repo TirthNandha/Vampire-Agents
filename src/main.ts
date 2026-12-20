@@ -5,6 +5,7 @@ import { createNightReport } from "./report/night-report.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor } from "./config.js";
+import { configureOmegaTracing } from "./dashboard.js";
 import { applySavedRisky, describeQueue, planQueue, runOne } from "./crew.js";
 import type { Queue } from "./queue.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
@@ -29,6 +30,7 @@ const configFile = env["NIGHTSHIFT_CONFIG"] || "nightshift.config.json";
 const targetRepo = loadConfig(configFile, env).target.repo;
 const runsDir = runsDirFor(configFile, targetRepo);
 const stateDir = stateDirFor(configFile, targetRepo);
+configureOmegaTracing(process.env, stateDir);
 const disposers: (() => void)[] = [];
 
 /** Scout and the baseline, which every command needs. */
