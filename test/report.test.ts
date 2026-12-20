@@ -57,8 +57,9 @@ const input: ReportInput = {
 describe("morning report", () => {
   it("has every section, with evidence and advice", () => {
     const text = toMarkdown(buildReport(input));
-    expect(text).toContain("**1 PR ready, 1 need your decision, 1 parked. Nothing was merged without you.**");
-    for (const title of ["Ready to merge", "Needs you", "Tried and failed", "Unfinished", "Not urgent", "Night stats"]) {
+    // Needs you holds the pull request and the risky upgrade, so the headline counts both
+    expect(text).toContain("**1 PR ready, 2 need your decision, 1 parked. Nothing was merged without you.**");
+    for (const title of ["Tonight's cast", "Ready to merge", "Needs you", "Tried and failed", "Unfinished", "Not urgent", "Night stats"]) {
       expect(text).toContain(`## ${title}`);
     }
     expect(text).toContain("[CI passed and gate OK](https://github.com/o/r/pull/1/checks)");
@@ -68,11 +69,52 @@ describe("morning report", () => {
     expect(text).toContain("; Tirion fixed the break in 2 attempts");
     expect(text).not.toContain("Tirion fixed the break in 3");
     expect(text).toContain("(3 Tirion attempts)");
-    expect(text).toContain("1 restart survived");
+    expect(text).toContain("1 restart survived, 1 item picked up again after being cut off");
     expect(text).toContain("4 Tirion runs, $1.50 of $10.00 spent");
     // A claim with no link is reworded
     expect(text).toContain("lint reported ok");
     expect(unbackedClaims(text)).toEqual([]);
+  });
+
+  it("casts each role from the night's facts only", () => {
+    const night: ReportInput = {
+      ...input,
+      states: [
+        ...input.states,
+        state("e", "parked", {
+          triage: "not needed: development dependency only: it never ships",
+          tests: { ok: true, summary: "9/9 passing" } as NonNullable<ItemState["tests"]>
+        }),
+        state("f", "needs_human", { pr: pr(3), ci: "failure", triage: "not_reachable: never called" })
+      ],
+      queue: { ...input.queue, parked: [...input.queue.parked, { name: "send", from: "1", shipped: true, severity: "low", reason: "major; Triage: plan it" }] },
+      events: [...input.events, event("BUDGET-STOP")]
+    };
+    const text = toMarkdown(buildReport(night));
+    expect(text).toContain('**The Scout** (a noir detective): "4 suspects walked into my office tonight. 3 could not be upgraded');
+    expect(text).toContain("1 looked dangerous but never get called. 1 only work in development");
+    expect(text).toContain("1 were above my pay grade");
+    expect(text).toContain("2 came back broken");
+    expect(text).toContain("I solve problems. Fixed 1 of 2. The other 1 beat me");
+    expect(text).toContain("I also cleaned up 1 SonarQube issue.");
+    expect(text).toContain("3 pull requests came to my bridge. 1 crossed");
+    expect(text).toContain("1: you shall not pass. 2 never heard back");
+    expect(text).toContain("$1.50 of $10.00 went on models; the other $8.50 is still yours. Then the money ran out");
+    expect(text).toContain("Killed 1 time tonight");
+    expect(toHtml(buildReport(night))).toContain("<strong>The Gatekeeper</strong>");
+    expect(unbackedClaims(text)).toEqual([]);
+
+    // A quiet night keeps the cast small and still honest
+    const quiet = toMarkdown(buildReport({ ...input, states: [], queue: { items: [], parked: [] }, events: [] }));
+    expect(quiet).not.toContain("The Scout");
+    expect(quiet).not.toContain("The Gatekeeper");
+    expect(quiet).toContain("**The Accountant**");
+  });
+
+  it("says when nothing broke", () => {
+    const calm = toMarkdown(buildReport({ ...input, states: [input.states[0] as ItemState] }));
+    expect(calm).toContain("Nothing broke. Frankly, I'm a little disappointed.");
+    expect(calm).toContain('I solve problems. I also cleaned up 1 SonarQube issue.');
   });
 
   it.each([
