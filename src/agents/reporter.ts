@@ -331,6 +331,9 @@ function itemDetails(state: ItemState, item: QueueItem | undefined, nextStep?: s
   if (state.sonarFixed?.length) {
     details.push([{ strong: "SonarQube issues fixed by Tirion" }, `: ${state.sonarFixed.map(oneLine).join(" | ")}`]);
   }
+  if (state.ciFixed) {
+    details.push([{ strong: "CI pipeline repair" }, ": Tirion fixed the failing GitHub Actions pipeline and pushed a fresh commit"]);
+  }
   if (state.pr) {
     const checkText =
       state.ci === "success" && state.gate?.status === "OK"
@@ -378,6 +381,7 @@ function evidence(state: ItemState): Part[] {
   if (state.pr && state.ci === "success" && state.gate?.status === "OK") {
     parts.push("; ", { text: "CI passed and gate OK", url: `${state.pr.url}/checks` });
   }
+  if (state.ciFixed) parts.push("; Tirion fixed the CI pipeline");
   if (state.sonarFixed?.length) parts.push(`; Tirion fixed ${plural(state.sonarFixed.length, "SonarQube issue")}`);
   return parts;
 }

@@ -56,7 +56,7 @@ export function changedTestLines(diff: string): string[] {
 /** The most lines of library code a fix may add before a person has to look. */
 export const MAX_CODE_LINES = 40;
 
-const NOT_CODE = /(^|\/)(?:package(?:-lock)?|npm-shrinkwrap)\.json$|(^|\/)pnpm-lock\.yaml$|\.md$/;
+const NOT_CODE = /(^|\/)(?:package(?:-lock)?|npm-shrinkwrap)\.json$|(^|\/)(?:pnpm-lock\.yaml|Cargo\.lock)$|\.md$/;
 
 /**
  * Why the code a fix wrote is too much to go unreviewed, or undefined. Tests and the quality gate

@@ -14,7 +14,7 @@ import type { Queue, QueueItem } from "../queue.js";
 import { writeJsonAtomic } from "../state/atomic.js";
 import type { Night } from "../state/night.js";
 import type { LogItem, RunLog } from "../tools/log.js";
-import { stateFile, type ItemState } from "./item.js";
+import { needsCiRepair, stateFile, type ItemState } from "./item.js";
 
 /** An item that was cut off this many times is left for a person. */
 export const MAX_CRASHES = 2;
@@ -74,9 +74,9 @@ async function drain(queue: Queue, deps: NightDeps): Promise<void> {
   const { items } = queue;
   // Finished items are not dispatched again, so say here that they are left alone
   items.forEach((item, index) => {
-    const status = savedState(stateDir, item.id)?.status;
-    if (status && status !== "running") {
-      log.write({ kind: "STEP", item: logItem(item, index, items.length), step: "skip", message: `already ${status}` });
+    const saved = savedState(stateDir, item.id);
+    if (saved && saved.status !== "running" && !needsCiRepair(saved)) {
+      log.write({ kind: "STEP", item: logItem(item, index, items.length), step: "skip", message: `already ${saved.status}` });
     }
   });
   const total = items.length;
@@ -86,7 +86,7 @@ async function drain(queue: Queue, deps: NightDeps): Promise<void> {
     const { id } = item;
     const about = logItem(item, index, total);
     const saved = savedState(stateDir, id);
-    if (saved && saved.status !== "running") return { status: saved.status };
+    if (saved && saved.status !== "running" && !needsCiRepair(saved)) return { status: saved.status };
     const starts = join(stateDir, "starts", `${id}.json`);
     const crashes = readJson<{ starts: number }>(starts)?.starts ?? 0;
     const park = (reason: string) => {

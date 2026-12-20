@@ -286,6 +286,41 @@ describe("runItem", () => {
     expect(relevantDiff(lock, 100)).toContain("package-lock.json");
   });
 
+  it("fixes a failing CI pipeline with Tirion, pushes to the PR branch, re-runs the gate, and marks the PR ready", async () => {
+    const d = deps({ gates: [OK] });
+    const ciAnswers: ("failure" | "success")[] = ["failure", "success"];
+    d.github.ciStatus = async () => ciAnswers.shift() ?? "success";
+    d.github.ciFailureLogs = async () => "=== clippy / lint ===\nerror: deprecated ring::default_provider";
+    const state = await runItem(item, triage, d);
+    expect(state).toMatchObject({ status: "ready", ci: "success", ciFixed: true, gate: OK });
+    expect(calls).toContainEqual(expect.stringContaining("tirion The GitHub Actions CI pipeline failed"));
+    expect(calls.filter((c) => c === "push")).toHaveLength(2);
+    expect(calls).toContain("ready");
+
+    // Re-heals an older needs_human: CI failed PR that had not run ci-fix yet
+    calls = [];
+    const oldFile = stateFile(dir, "legacy");
+    writeJsonAtomic(oldFile, {
+      id: "legacy",
+      name: "qs",
+      from: "6.7.0",
+      to: "6.15.0",
+      status: "needs_human",
+      reason: "CI failed",
+      worktree: dir,
+      pr: { number: 58, url: "u", isDraft: true },
+      tests: outcome(true),
+      ci: "failure",
+      done: ["upgrade", "test", "fix", "draft-pr", "gate", "sonar-fix", "publish"]
+    });
+    const d2 = deps({ gates: [OK] });
+    d2.github.ciStatus = async () => "success";
+    d2.github.ciFailureLogs = async () => "=== cargo-deny ===\nerror[yanked]: serde 1.0.229";
+    const healed = await runItem({ ...item, id: "legacy" }, triage, d2);
+    expect(healed).toMatchObject({ status: "ready", ciFixed: true });
+    expect(calls).toContain("ready");
+  });
+
   it("parks the item, not the night, when a step throws", async () => {
     const state = await runItem(item, triage, deps({ pushFails: true }));
     expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("push refused") });

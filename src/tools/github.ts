@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { mustRun, retry, type RetryOptions, type Run } from "./exec.js";
 
 export interface PullRequest {
@@ -26,6 +27,45 @@ export interface GitHub {
   comment(pr: PullRequest, body: string): Promise<void>;
   /** Undefined while CI for the commit is missing or still running. */
   ciStatus(sha: string): Promise<CiStatus | undefined>;
+  /** Extracted error output from failed GitHub Actions runs on `sha`, for Tirion to fix. */
+  ciFailureLogs?(sha: string): Promise<string>;
+}
+
+const BUILD_NOISE = /^\s*(?:Compiling|Checking|Downloading|Downloaded)\s+\S+\s+v\d/;
+const ERROR_SIGNAL = /\berror(?:\[[^\]]+\])?:|##\[error\]|\bFAIL(?:ED)?\b|AssertionError|ERR_/i;
+
+/**
+ * Condenses `gh run view --log-failed` output per failed job/step so multi-thousand-line logs keep
+ * every job's actual compiler/linter/advisory errors instead of slicing only the head or tail.
+ */
+export function summarizeCiLog(raw: string, maxChars = 10_000): string {
+  const cleaned = stripVTControlCharacters(raw);
+  const byJob = new Map<string, string[]>();
+  for (const rawLine of cleaned.split("\n")) {
+    if (!rawLine.trim()) continue;
+    const parts = rawLine.split("\t");
+    const key = parts.length >= 3 ? `${parts[0]} / ${parts[1]}` : "CI output";
+    const body = (parts.length >= 3 ? parts.slice(2).join("\t") : rawLine).replace(/^\d{4}-\d{2}-\d{2}T\S+\s*/, "");
+    if (BUILD_NOISE.test(body)) continue;
+    const list = byJob.get(key) ?? [];
+    list.push(body);
+    byJob.set(key, list);
+  }
+  const sections: string[] = [];
+  for (const [job, lines] of byJob) {
+    const keep = new Set<number>();
+    lines.forEach((line, idx) => {
+      if (ERROR_SIGNAL.test(line)) {
+        for (let i = Math.max(0, idx - 2); i <= Math.min(lines.length - 1, idx + 12); i += 1) keep.add(i);
+      }
+    });
+    for (let i = Math.max(0, lines.length - 30); i < lines.length; i += 1) keep.add(i);
+    const picked = [...keep]
+      .sort((a, b) => a - b)
+      .map((i) => lines[i] as string);
+    sections.push(`=== ${job} ===\n${picked.join("\n")}`);
+  }
+  return sections.join("\n\n").slice(0, maxChars);
 }
 
 /** GitHub through gh, with a token limited to the target repository. There is no way to merge. */
@@ -113,6 +153,25 @@ export function createGitHub(options: {
         runs.some((run) => run.conclusion === "success") &&
         runs.every((run) => run.conclusion === "success" || run.conclusion === "skipped" || run.conclusion === "neutral");
       return ok ? "success" : "failure";
+    },
+
+    async ciFailureLogs(sha) {
+      const out = await ghRetried([
+        "run", "list", "--repo", repo, "--commit", sha, "--json", "databaseId,name,status,conclusion"
+      ]);
+      const runs = (JSON.parse(out) as { databaseId: number; name: string; status: string; conclusion: string }[]).filter(
+        (r) => r.status === "completed" && r.conclusion !== "success" && r.conclusion !== "skipped" && r.conclusion !== "neutral"
+      );
+      const chunks: string[] = [];
+      for (const failedRun of runs.slice(0, 3)) {
+        const res = await exec("gh", ["run", "view", String(failedRun.databaseId), "--repo", repo, "--log-failed"], {
+          cwd,
+          env,
+          timeoutMs: 120_000
+        });
+        if (res.stdout.trim()) chunks.push(summarizeCiLog(res.stdout));
+      }
+      return chunks.join("\n\n").slice(0, 10_000);
     }
   };
 }

@@ -25,7 +25,7 @@ import { renderTask } from "../tools/template.js";
 import type { TestOutcome } from "../tools/tests.js";
 import type { TirionRunner } from "../tools/tirion.js";
 
-export const STEPS = ["upgrade", "test", "fix", "draft-pr", "gate", "sonar-fix", "publish"] as const;
+export const STEPS = ["upgrade", "test", "fix", "draft-pr", "gate", "ci-fix", "sonar-fix", "publish"] as const;
 export type Step = (typeof STEPS)[number];
 
 export interface ItemState {
@@ -43,6 +43,8 @@ export interface ItemState {
   /** Steps that finished, so that a restart does not repeat them. */
   done?: Step[];
   ci?: CiStatus;
+  /** True when Tirion repaired a failing GitHub Actions CI pipeline on the pull request. */
+  ciFixed?: boolean;
   gate?: Gate;
   /** SonarQube issues Tirion fixed after the gate failed. */
   sonarFixed?: string[];
@@ -67,7 +69,7 @@ export interface ItemDeps {
   poll?: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number };
 }
 
-const LOCKFILE_SECTION = /(^|\/)(?:package-lock|npm-shrinkwrap)\.json$|(^|\/)pnpm-lock\.yaml$/;
+const LOCKFILE_SECTION = /(^|\/)(?:package-lock|npm-shrinkwrap)\.json$|(^|\/)(?:pnpm-lock\.yaml|Cargo\.lock)$/;
 
 /** Strips bulky lockfile hunks before slicing a diff for Tirion, so library and test changes stay visible. */
 export function relevantDiff(diff: string, maxChars = 8000): string {
@@ -82,6 +84,7 @@ export function relevantDiff(diff: string, maxChars = 8000): string {
 }
 
 const WORDING_SUBJECT = "test: fix the tests that already failed before any upgrade";
+const CI_SUBJECT = "fix: resolve CI pipeline failures";
 const SONAR_SUBJECT = "fix: address SonarQube issues";
 
 export function stateFile(stateDir: string, id: string): string {
@@ -221,6 +224,43 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
 
     gate: waitForGate,
 
+    async "ci-fix"(state) {
+      if (state.ci !== "failure") return;
+      const worktree = state.worktree as string;
+      const testCmd =
+        deps.testCommand ??
+        "node_modules/.bin/mocha --require test/support/env --reporter dot --check-leaks test/ test/acceptance/";
+      if (!(await done(state, CI_SUBJECT))) {
+        if (!github.ciFailureLogs) return;
+        const failures = await github.ciFailureLogs(await repo.head(worktree));
+        if (!failures.trim()) return;
+        const result = await fix({
+          item,
+          worktree,
+          attempts: Math.min(2, limits.fixAttempts),
+          message: CI_SUBJECT,
+          ...(state.tests ? { tests: state.tests } : {}),
+          brief: (_tests, _diff, note) =>
+            renderTask(join(tasksDir, "fix-ci.md"), {
+              name: item.name,
+              from: item.from,
+              to: item.to,
+              failures,
+              testCommand: testCmd,
+              note
+            }),
+          deps: fixDeps
+        });
+        state.fixAttempts = (state.fixAttempts ?? 0) + result.attempts;
+        if (!result.ok) return log("ci-fix", `no fix: ${result.reason}`);
+        if (result.tests) state.tests = result.tests;
+        state.ciFixed = true;
+        log("ci-fix", `fixed CI pipeline in ${result.attempts} attempt(s)`);
+      }
+      await github.push(worktree, item.branch);
+      await waitForGate(state);
+    },
+
     async "sonar-fix"(state) {
       if (state.gate?.status !== "ERROR" || state.ci === "failure") return;
       const worktree = state.worktree as string;
@@ -288,9 +328,19 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
   };
 }
 
+/** True when a draft PR stopped on CI failure before the `ci-fix` step had a chance to repair it. */
+export function needsCiRepair(state: ItemState | undefined): boolean {
+  return Boolean(state && state.status === "needs_human" && state.reason === "CI failed" && !state.done?.includes("ci-fix"));
+}
+
 /** Runs one queue item as an Omega workflow. A failure parks this item and never stops the night. */
 export async function runItem(item: QueueItem, triage: TriageResult, deps: ItemDeps): Promise<ItemState> {
   const state = loadState(deps.stateDir, item);
+  if (needsCiRepair(state)) {
+    state.status = "running";
+    delete state.reason;
+    state.done = (state.done ?? []).filter((step) => step !== "sonar-fix" && step !== "publish");
+  }
   if (state.status !== "running") return state;
   const save = () => writeJsonAtomic(stateFile(deps.stateDir, item.id), state);
   state.triage = `${triage.verdict ?? "not needed"}: ${triage.reason}`;

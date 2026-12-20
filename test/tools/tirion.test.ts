@@ -64,7 +64,9 @@ describe("createTirionRunner", () => {
     });
     expect(seen.args.join(" ")).toContain(
       "--prompt - --format result-json --prompt-permission-mode fail-on-ask --mode build " +
-        "--access workspace --shell-sandbox required --build-base-model gemini-4-neon --timeout 20 --result-file "
+        "--access workspace --shell-sandbox required " +
+        "--allow-network=github.com,registry.npmjs.org,crates.io,index.crates.io,static.crates.io " +
+        "--build-base-model gemini-4-neon --timeout 20 --result-file "
     );
     expect(readFileSync(join(seen.home, "config", "user-settings.toml"), "utf8")).toBe("schema_version = 1\n");
   });

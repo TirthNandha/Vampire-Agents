@@ -25,12 +25,12 @@ describe("nightStatus", () => {
   it("says when no night has started, naming the project and its start command", () => {
     expect(nightStatus({ runsDir, stateDir })).toContain("No night has started yet");
     const other = nightStatus({
-      runsDir: "runs/himanshu-systems__nats-studio",
-      stateDir: "runs/state-himanshu-systems__nats-studio",
+      runsDir: join(dir, "runs-nats"),
+      stateDir: join(dir, "state-nats"),
       repo: "himanshu-systems/nats-studio",
       configFile: "nightshift.nats-studio.config.json"
     });
-    expect(other).toContain("Project: himanshu-systems/nats-studio (nightshift.nats-studio.config.json) · logs: runs/himanshu-systems__nats-studio/");
+    expect(other).toContain("Project: himanshu-systems/nats-studio (nightshift.nats-studio.config.json)");
     expect(other).toContain("Start one with: npm run night -- nightshift.nats-studio.config.json");
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "../../src/tools/exec.js";
-import { createGitHub, LABELS } from "../../src/tools/github.js";
+import { createGitHub, LABELS, summarizeCiLog } from "../../src/tools/github.js";
 
 interface Call {
   command: string;
@@ -9,7 +9,7 @@ interface Call {
 }
 
 /** A gh stand-in that remembers the pull requests and comments it was asked to make. */
-function fakeGh(state: { prs?: object[]; comments?: { body: string }[]; runs?: object[]; failCreate?: number } = {}) {
+function fakeGh(state: { prs?: object[]; comments?: { body: string }[]; runs?: object[]; failedLog?: string; failCreate?: number } = {}) {
   const calls: Call[] = [];
   const prs = state.prs ?? [];
   const comments = state.comments ?? [];
@@ -22,6 +22,7 @@ function fakeGh(state: { prs?: object[]; comments?: { body: string }[]; runs?: o
     if (line.startsWith("pr list")) stdout = JSON.stringify(prs);
     if (line.startsWith("pr view")) stdout = JSON.stringify({ comments });
     if (line.startsWith("run list")) stdout = JSON.stringify(state.runs ?? []);
+    if (line.startsWith("run view")) stdout = state.failedLog ?? "";
     if (line.startsWith("pr comment")) comments.push({ body: args.at(-1) as string });
     if (line.startsWith("pr create") && state.failCreate !== -1) {
       prs.push({ number: 7, url: "u", isDraft: true, state: "OPEN" });
@@ -130,5 +131,33 @@ describe("createGitHub", () => {
   ])("reads CI runs %j", async (runs, expected) => {
     const { github } = fakeGh({ runs });
     await expect(github.ciStatus("abc")).resolves.toBe(expected);
+  });
+
+  it("extracts per-job errors from multi-job failed CI logs while stripping ANSI codes and build noise", async () => {
+    const raw = [
+      "cargo-deny\tcheck\t2026-12-20T13:39:16Z \x1b[31merror[yanked]\x1b[0m: detected yanked crate serde 1.0.229",
+      "cargo-deny\tcheck\t2026-12-20T13:39:17Z   try cargo update -p serde",
+      ...Array.from({ length: 120 }, (_, i) => `clippy\tlint\t2026-12-20T13:39:18Z    Compiling crate-${i} v1.0.0`),
+      "clippy\tlint\t2026-12-20T13:39:20Z error: use of deprecated function ring::default_provider",
+      "clippy\tlint\t2026-12-20T13:39:20Z  --> crates/ns-security/src/tls.rs:37:35"
+    ].join("\n");
+    const summary = summarizeCiLog(raw);
+    expect(summary).toContain("=== cargo-deny / check ===");
+    expect(summary).toContain("error[yanked]: detected yanked crate serde 1.0.229");
+    expect(summary).toContain("=== clippy / lint ===");
+    expect(summary).toContain("crates/ns-security/src/tls.rs:37:35");
+    expect(summary).not.toContain("Compiling crate-");
+    expect(summary).not.toContain("\x1b[");
+
+    const { github } = fakeGh({
+      runs: [
+        { databaseId: 101, name: "CI", status: "completed", conclusion: "failure" },
+        { databaseId: 102, name: "Pages", status: "completed", conclusion: "skipped" }
+      ],
+      failedLog: raw
+    });
+    const out = await github.ciFailureLogs?.("abc");
+    expect(out).toContain("error[yanked]");
+    expect(out).toContain("tls.rs:37:35");
   });
 });
