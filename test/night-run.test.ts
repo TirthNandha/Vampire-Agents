@@ -153,6 +153,21 @@ describe("scripts/night.sh", () => {
     expect(log).toContain("GAVE UP a.json after 2 restarts");
   });
 
+  it.skipIf(spawnSync("sh", ["-c", "command -v caffeinate"]).status === 0)(
+    "keeps a Linux machine awake with systemd-inhibit",
+    () => {
+      const bin = join(dir, "bin");
+      mkdirSync(bin);
+      const inhibit = join(bin, "systemd-inhibit");
+      writeFileSync(inhibit, `#!/bin/bash\necho "$@" > "${dir}/inhibit"\nwhile [[ "$1" == --* ]]; do shift; done\nexec "$@"\n`);
+      chmodSync(inhibit, 0o755);
+      const { status, log } = night([0], { NIGHT_AWAKE: "", PATH: `${bin}:${process.env["PATH"] ?? ""}` });
+      expect(status).toBe(0);
+      expect(log).toContain("DONE a.json");
+      expect(readFileSync(join(dir, "inhibit"), "utf8")).toContain("--what=idle:sleep");
+    }
+  );
+
   it("skips a target that fails preflight", () => {
     const { status, log } = night([0], { PREFLIGHT_CMD: "false" });
     expect(status).toBe(1);

@@ -8,9 +8,14 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
-# Keep a Mac awake for as long as the night runs
-if [ -z "${NIGHT_AWAKE:-}" ] && command -v caffeinate >/dev/null; then
-  NIGHT_AWAKE=1 exec caffeinate -dims bash scripts/night.sh "$@"
+# Keep the machine awake for as long as the night runs: caffeinate on macOS, systemd-inhibit on Linux
+if [ -z "${NIGHT_AWAKE:-}" ]; then
+  if command -v caffeinate >/dev/null; then
+    NIGHT_AWAKE=1 exec caffeinate -dims bash scripts/night.sh "$@"
+  elif command -v systemd-inhibit >/dev/null; then
+    NIGHT_AWAKE=1 exec systemd-inhibit --what=idle:sleep --who=night-shift --why="the night shift is running" \
+      bash scripts/night.sh "$@"
+  fi
 fi
 
 MAX_RESTARTS=${MAX_RESTARTS:-5}
