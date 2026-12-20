@@ -164,3 +164,176 @@
 2026-12-20T14:41:55+05:30  PARK      cookie 0.3.1: Triage handed it to a person, approval needed: cookie 0.3.1 upgrade is marked RISKY and cannot be completed overnight without a new major version.
 2026-12-20T14:42:00+05:30  PARK      send 0.17.1: Triage handed it to a person, approval needed: send 0.17.1 cannot be upgraded overnight without a new major version
 2026-12-20T14:42:13+05:30  END       night finished: 23 items, $0.76 spent
+2026-12-20T14:54:16+05:30  START     new night
+2026-12-20T14:55:35+05:30  START     item 01/23  express.json() error wording 4 failing tests -> passing  triage
+2026-12-20T14:55:35+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  triage    not needed: no advisory to triage
+2026-12-20T14:55:36+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  upgrade   nightshift/express-json-wording installed
+2026-12-20T14:55:38+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  test      PASS 1150/1150 passing, 0 failing
+2026-12-20T14:55:41+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  draft-pr  PR #3 https://github.com/TirthNandha/express-nightshift/pull/3
+2026-12-20T14:55:44+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  gate      CI success, SonarQube OK
+2026-12-20T14:55:53+05:30  item 01/23  express.json() error wording 4 failing tests -> passing  item      needs_human: it changes what existing tests expect, so a person must approve it
+2026-12-20T14:55:53+05:30  END       item 01/23  express.json() error wording 4 failing tests -> passing  needs_human, spent $0.00 on this item
+2026-12-20T14:55:53+05:30  START     item 02/23  body-parser 1.19.0 -> 1.20.9  triage
+2026-12-20T14:56:37+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  triage    reachable: Express directly exposes body-parser's json, raw, text, and urlencoded parsers without wrapping or restricting options, leaving all three DoS paths reachable.
+2026-12-20T14:56:38+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  upgrade   nightshift/body-parser-1.20.9 installed
+2026-12-20T14:56:41+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  test      PASS 1152/1156 passing, 4 failing
+2026-12-20T14:56:43+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  draft-pr  PR #2 https://github.com/TirthNandha/express-nightshift/pull/2
+2026-12-20T14:56:47+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  gate      CI success, SonarQube OK
+2026-12-20T14:56:57+05:30  item 02/23  body-parser 1.19.0 -> 1.20.9  item      needs_human: it changes what existing tests expect, so a person must approve it
+2026-12-20T14:56:57+05:30  END       item 02/23  body-parser 1.19.0 -> 1.20.9  needs_human, spent $0.25 on this item
+2026-12-20T14:56:57+05:30  START     item 03/23  qs 6.7.0 -> 6.17.2  triage
+2026-12-20T14:58:01+05:30  item 03/23  qs 6.7.0 -> 6.17.2  triage    reachable: Express's default extended query parser and body-parser's urlencoded middleware call qs.parse on untrusted request query strings and bodies with allowPrototypes enabled, making the prototype pollution and bracket-notation arrayLimit bypass advisories reachable.
+2026-12-20T14:58:01+05:30  item 03/23  qs 6.7.0 -> 6.17.2  upgrade   nightshift/qs-6.17.2 installed
+2026-12-20T14:58:04+05:30  item 03/23  qs 6.7.0 -> 6.17.2  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T14:58:07+05:30  item 03/23  qs 6.7.0 -> 6.17.2  draft-pr  PR #6 https://github.com/TirthNandha/express-nightshift/pull/6
+2026-12-20T14:58:09+05:30  item 03/23  qs 6.7.0 -> 6.17.2  gate      CI success, SonarQube OK
+2026-12-20T14:58:22+05:30  item 03/23  qs 6.7.0 -> 6.17.2  item      needs_human: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code
+2026-12-20T14:58:22+05:30  END       item 03/23  qs 6.7.0 -> 6.17.2  needs_human, spent $0.34 on this item
+2026-12-20T14:58:22+05:30  START     item 04/23  serve-static 1.14.1 -> 1.16.3  triage
+2026-12-20T14:58:53+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  triage    reachable: Express directly exposes serve-static via express.static without wrapping or disabling its default directory redirect behavior, making the vulnerable redirect HTML generation path reachable.
+2026-12-20T14:58:54+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  upgrade   nightshift/serve-static-1.16.3 installed
+2026-12-20T14:58:56+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T14:59:00+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  draft-pr  PR #5 https://github.com/TirthNandha/express-nightshift/pull/5
+2026-12-20T14:59:03+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  gate      CI success, SonarQube OK
+2026-12-20T14:59:13+05:30  item 04/23  serve-static 1.14.1 -> 1.16.3  item      needs_human: it changes what existing tests expect, so a person must approve it
+2026-12-20T14:59:13+05:30  END       item 04/23  serve-static 1.14.1 -> 1.16.3  needs_human, spent $0.19 on this item
+2026-12-20T14:59:13+05:30  START     item 05/23  handlebars 4.0.14 -> 4.7.10  triage
+2026-12-20T14:59:13+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  triage    not needed: development dependency only: it never ships
+2026-12-20T14:59:15+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  upgrade   nightshift/handlebars-4.7.10 installed
+2026-12-20T14:59:17+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T14:59:20+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  draft-pr  PR #7 https://github.com/TirthNandha/express-nightshift/pull/7
+2026-12-20T14:59:24+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  gate      CI success, SonarQube OK
+2026-12-20T14:59:32+05:30  item 05/23  handlebars 4.0.14 -> 4.7.10  item      ready: PR #7 passed CI and the quality gate
+2026-12-20T14:59:32+05:30  END       item 05/23  handlebars 4.0.14 -> 4.7.10  ready, spent $0.00 on this item
+2026-12-20T14:59:32+05:30  START     item 06/23  mkdirp 0.5.1 -> 0.5.6  triage
+2026-12-20T14:59:32+05:30  item 06/23  mkdirp 0.5.1 -> 0.5.6  triage    not needed: development dependency only: it never ships
+2026-12-20T14:59:33+05:30  PARK      item 06/23  mkdirp 0.5.1 -> 0.5.6  item      parked: a fresh install already gets the fixed version, so there is nothing to change
+2026-12-20T14:59:33+05:30  END       item 06/23  mkdirp 0.5.1 -> 0.5.6  parked, spent $0.00 on this item
+2026-12-20T14:59:33+05:30  START     item 07/23  connect-redis 3.4.1 -> 3.4.2  triage
+2026-12-20T14:59:33+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  triage    not needed: development dependency only: it never ships
+2026-12-20T14:59:34+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  upgrade   nightshift/connect-redis-3.4.2 installed
+2026-12-20T14:59:36+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T14:59:39+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  draft-pr  PR #8 https://github.com/TirthNandha/express-nightshift/pull/8
+2026-12-20T14:59:41+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  gate      CI success, SonarQube OK
+2026-12-20T14:59:48+05:30  item 07/23  connect-redis 3.4.1 -> 3.4.2  item      ready: PR #8 passed CI and the quality gate
+2026-12-20T14:59:48+05:30  END       item 07/23  connect-redis 3.4.1 -> 3.4.2  ready, spent $0.00 on this item
+2026-12-20T14:59:48+05:30  START     item 08/23  minimatch 3.0.4 -> 3.1.5  triage
+2026-12-20T14:59:48+05:30  item 08/23  minimatch 3.0.4 -> 3.1.5  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:07+05:30  PARK      item 08/23  minimatch 3.0.4 -> 3.1.5  item      parked: still vulnerable after an override: 3.0.4
+2026-12-20T15:00:07+05:30  END       item 08/23  minimatch 3.0.4 -> 3.1.5  parked, spent $0.00 on this item
+2026-12-20T15:00:07+05:30  START     item 09/23  multiparty 4.2.1 -> 4.3.1  triage
+2026-12-20T15:00:07+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:07+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  upgrade   nightshift/multiparty-4.3.1 installed
+2026-12-20T15:00:10+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:00:13+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  draft-pr  PR #9 https://github.com/TirthNandha/express-nightshift/pull/9
+2026-12-20T15:00:16+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  gate      CI success, SonarQube OK
+2026-12-20T15:00:24+05:30  item 09/23  multiparty 4.2.1 -> 4.3.1  item      ready: PR #9 passed CI and the quality gate
+2026-12-20T15:00:24+05:30  END       item 09/23  multiparty 4.2.1 -> 4.3.1  ready, spent $0.00 on this item
+2026-12-20T15:00:24+05:30  START     item 10/23  morgan 1.9.1 -> 1.12.1  triage
+2026-12-20T15:00:24+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:25+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  upgrade   nightshift/morgan-1.12.1 installed
+2026-12-20T15:00:27+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:00:30+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  draft-pr  PR #10 https://github.com/TirthNandha/express-nightshift/pull/10
+2026-12-20T15:00:32+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  gate      CI success, SonarQube OK
+2026-12-20T15:00:40+05:30  item 10/23  morgan 1.9.1 -> 1.12.1  item      ready: PR #10 passed CI and the quality gate
+2026-12-20T15:00:40+05:30  END       item 10/23  morgan 1.9.1 -> 1.12.1  ready, spent $0.00 on this item
+2026-12-20T15:00:40+05:30  START     item 11/23  rimraf 2.6.3 -> 2.7.1  triage
+2026-12-20T15:00:40+05:30  item 11/23  rimraf 2.6.3 -> 2.7.1  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:41+05:30  PARK      item 11/23  rimraf 2.6.3 -> 2.7.1  item      parked: npm did not install rimraf 2.7.1
+2026-12-20T15:00:41+05:30  END       item 11/23  rimraf 2.6.3 -> 2.7.1  parked, spent $0.00 on this item
+2026-12-20T15:00:41+05:30  START     item 12/23  cookie-session 1.3.3 -> 1.4.0  triage
+2026-12-20T15:00:41+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:41+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  upgrade   nightshift/cookie-session-1.4.0 installed
+2026-12-20T15:00:44+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:00:47+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  draft-pr  PR #11 https://github.com/TirthNandha/express-nightshift/pull/11
+2026-12-20T15:00:49+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  gate      CI success, SonarQube OK
+2026-12-20T15:00:56+05:30  item 12/23  cookie-session 1.3.3 -> 1.4.0  item      ready: PR #11 passed CI and the quality gate
+2026-12-20T15:00:56+05:30  END       item 12/23  cookie-session 1.3.3 -> 1.4.0  ready, spent $0.00 on this item
+2026-12-20T15:00:56+05:30  START     item 13/23  diff 3.5.0 -> 3.5.1  triage
+2026-12-20T15:00:56+05:30  item 13/23  diff 3.5.0 -> 3.5.1  triage    not needed: development dependency only: it never ships
+2026-12-20T15:00:57+05:30  item 13/23  diff 3.5.0 -> 3.5.1  upgrade   nightshift/diff-3.5.1 installed
+2026-12-20T15:01:00+05:30  item 13/23  diff 3.5.0 -> 3.5.1  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:01:03+05:30  item 13/23  diff 3.5.0 -> 3.5.1  draft-pr  PR #12 https://github.com/TirthNandha/express-nightshift/pull/12
+2026-12-20T15:01:06+05:30  item 13/23  diff 3.5.0 -> 3.5.1  gate      CI success, SonarQube OK
+2026-12-20T15:01:13+05:30  item 13/23  diff 3.5.0 -> 3.5.1  item      ready: PR #12 passed CI and the quality gate
+2026-12-20T15:01:13+05:30  END       item 13/23  diff 3.5.0 -> 3.5.1  ready, spent $0.00 on this item
+2026-12-20T15:01:13+05:30  START     item 14/23  express-session 1.16.1 -> 1.19.0  triage
+2026-12-20T15:01:13+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  triage    not needed: development dependency only: it never ships
+2026-12-20T15:01:14+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  upgrade   nightshift/express-session-1.19.0 installed
+2026-12-20T15:01:16+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:01:19+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  draft-pr  PR #13 https://github.com/TirthNandha/express-nightshift/pull/13
+2026-12-20T15:01:22+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  gate      CI success, SonarQube OK
+2026-12-20T15:01:28+05:30  item 14/23  express-session 1.16.1 -> 1.19.0  item      ready: PR #13 passed CI and the quality gate
+2026-12-20T15:01:28+05:30  END       item 14/23  express-session 1.16.1 -> 1.19.0  ready, spent $0.00 on this item
+2026-12-20T15:01:28+05:30  START     item 15/23  on-headers 1.0.2 -> 1.1.0  triage
+2026-12-20T15:01:28+05:30  item 15/23  on-headers 1.0.2 -> 1.1.0  triage    not needed: development dependency only: it never ships
+2026-12-20T15:01:42+05:30  PARK      item 15/23  on-headers 1.0.2 -> 1.1.0  item      parked: still vulnerable after an override: 1.0.2, 1.0.2
+2026-12-20T15:01:42+05:30  END       item 15/23  on-headers 1.0.2 -> 1.1.0  parked, spent $0.00 on this item
+2026-12-20T15:01:42+05:30  START     item 16/23  content-disposition 0.5.3 -> 0.5.4  triage
+2026-12-20T15:01:42+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  triage    not needed: no advisory to triage
+2026-12-20T15:01:43+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  upgrade   nightshift/content-disposition-0.5.4 installed
+2026-12-20T15:01:45+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:01:48+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  draft-pr  PR #14 https://github.com/TirthNandha/express-nightshift/pull/14
+2026-12-20T15:01:51+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  gate      CI success, SonarQube OK
+2026-12-20T15:01:59+05:30  item 16/23  content-disposition 0.5.3 -> 0.5.4  item      ready: PR #14 passed CI and the quality gate
+2026-12-20T15:01:59+05:30  END       item 16/23  content-disposition 0.5.3 -> 0.5.4  ready, spent $0.00 on this item
+2026-12-20T15:01:59+05:30  START     item 17/23  finalhandler 1.1.2 -> 1.3.2  triage
+2026-12-20T15:01:59+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  triage    not needed: no advisory to triage
+2026-12-20T15:02:00+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  upgrade   nightshift/finalhandler-1.3.2 installed
+2026-12-20T15:02:05+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  test      FAIL 1145/1150 passing, 5 failing (1 new failures)
+2026-12-20T15:06:16+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  fix       PASS after 1 attempt(s): 1149/1153 passing, 4 failing
+2026-12-20T15:06:25+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  draft-pr  PR #21 https://github.com/TirthNandha/express-nightshift/pull/21
+2026-12-20T15:07:50+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  gate      CI success, SonarQube OK
+2026-12-20T15:08:02+05:30  item 17/23  finalhandler 1.1.2 -> 1.3.2  item      needs_human: it adds 88 lines of library code, so a person must review the code
+2026-12-20T15:08:02+05:30  END       item 17/23  finalhandler 1.1.2 -> 1.3.2  needs_human, spent $1.10 on this item
+2026-12-20T15:08:02+05:30  START     item 18/23  merge-descriptors 1.0.1 -> 1.0.3  triage
+2026-12-20T15:08:02+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  triage    not needed: no advisory to triage
+2026-12-20T15:08:02+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  upgrade   nightshift/merge-descriptors-1.0.3 installed
+2026-12-20T15:08:05+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:08:07+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  draft-pr  PR #15 https://github.com/TirthNandha/express-nightshift/pull/15
+2026-12-20T15:08:10+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  gate      CI success, SonarQube OK
+2026-12-20T15:08:17+05:30  item 18/23  merge-descriptors 1.0.1 -> 1.0.3  item      ready: PR #15 passed CI and the quality gate
+2026-12-20T15:08:17+05:30  END       item 18/23  merge-descriptors 1.0.1 -> 1.0.3  ready, spent $0.00 on this item
+2026-12-20T15:08:17+05:30  START     item 19/23  on-finished 2.3.0 -> 2.4.2  triage
+2026-12-20T15:08:17+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  triage    not needed: no advisory to triage
+2026-12-20T15:08:18+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  upgrade   nightshift/on-finished-2.4.2 installed
+2026-12-20T15:08:20+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:08:23+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  draft-pr  PR #16 https://github.com/TirthNandha/express-nightshift/pull/16
+2026-12-20T15:08:26+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  gate      CI success, SonarQube OK
+2026-12-20T15:08:34+05:30  item 19/23  on-finished 2.3.0 -> 2.4.2  item      ready: PR #16 passed CI and the quality gate
+2026-12-20T15:08:34+05:30  END       item 19/23  on-finished 2.3.0 -> 2.4.2  ready, spent $0.00 on this item
+2026-12-20T15:08:34+05:30  START     item 20/23  range-parser 1.2.1 -> 1.3.0  triage
+2026-12-20T15:08:34+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  triage    not needed: no advisory to triage
+2026-12-20T15:08:34+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  upgrade   nightshift/range-parser-1.3.0 installed
+2026-12-20T15:08:37+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:08:40+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  draft-pr  PR #17 https://github.com/TirthNandha/express-nightshift/pull/17
+2026-12-20T15:08:42+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  gate      CI success, SonarQube OK
+2026-12-20T15:08:50+05:30  item 20/23  range-parser 1.2.1 -> 1.3.0  item      ready: PR #17 passed CI and the quality gate
+2026-12-20T15:08:50+05:30  END       item 20/23  range-parser 1.2.1 -> 1.3.0  ready, spent $0.00 on this item
+2026-12-20T15:08:50+05:30  START     item 21/23  safe-buffer 5.1.2 -> 5.2.1  triage
+2026-12-20T15:08:50+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  triage    not needed: no advisory to triage
+2026-12-20T15:08:50+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  upgrade   nightshift/safe-buffer-5.2.1 installed
+2026-12-20T15:08:53+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:08:55+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  draft-pr  PR #18 https://github.com/TirthNandha/express-nightshift/pull/18
+2026-12-20T15:08:58+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  gate      CI success, SonarQube OK
+2026-12-20T15:09:06+05:30  item 21/23  safe-buffer 5.1.2 -> 5.2.1  item      ready: PR #18 passed CI and the quality gate
+2026-12-20T15:09:06+05:30  END       item 21/23  safe-buffer 5.1.2 -> 5.2.1  ready, spent $0.00 on this item
+2026-12-20T15:09:06+05:30  START     item 22/23  setprototypeof 1.1.1 -> 1.2.0  triage
+2026-12-20T15:09:06+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  triage    not needed: no advisory to triage
+2026-12-20T15:09:07+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  upgrade   nightshift/setprototypeof-1.2.0 installed
+2026-12-20T15:09:09+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:09:12+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  draft-pr  PR #19 https://github.com/TirthNandha/express-nightshift/pull/19
+2026-12-20T15:09:15+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  gate      CI success, SonarQube OK
+2026-12-20T15:09:22+05:30  item 22/23  setprototypeof 1.1.1 -> 1.2.0  item      ready: PR #19 passed CI and the quality gate
+2026-12-20T15:09:22+05:30  END       item 22/23  setprototypeof 1.1.1 -> 1.2.0  ready, spent $0.00 on this item
+2026-12-20T15:09:22+05:30  START     item 23/23  supertest 3.3.0 -> 3.4.2  triage
+2026-12-20T15:09:22+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  triage    not needed: no advisory to triage
+2026-12-20T15:09:23+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  upgrade   nightshift/supertest-3.4.2 installed
+2026-12-20T15:09:25+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  test      PASS 1146/1150 passing, 4 failing
+2026-12-20T15:09:28+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  draft-pr  PR #20 https://github.com/TirthNandha/express-nightshift/pull/20
+2026-12-20T15:09:32+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  gate      CI success, SonarQube OK
+2026-12-20T15:09:39+05:30  item 23/23  supertest 3.3.0 -> 3.4.2  item      ready: PR #20 passed CI and the quality gate
+2026-12-20T15:09:39+05:30  END       item 23/23  supertest 3.3.0 -> 3.4.2  ready, spent $0.00 on this item
+2026-12-20T15:09:46+05:30  PARK      cookie 0.3.1: Triage handed it to a person, approval needed: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.
+2026-12-20T15:09:49+05:30  PARK      send 0.17.1: Triage handed it to a person, approval needed: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.
+2026-12-20T15:10:15+05:30  END       night finished: 23 items, $1.99 spent

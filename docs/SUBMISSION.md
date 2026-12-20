@@ -21,6 +21,8 @@
 - The desktop app has no code view, so a second IDE is needed.
 - A headless run needs a settings file that names the key's variable; exporting the key and picking the provider is not enough.
 - A Tirion session's sandbox cannot start another Tirion, so testing an agent that calls it needs an approval each time.
+- On Linux, a `~/.swiftpm/cache` symlink made every sandboxed shell fail ("Can't bind mount"), while `tirion doctor` reported the sandbox as ok. A headless run then fails on `fail-on-ask`. Giving Tirion its own `HOME` worked around it.
+- Tirion refuses a home folder below any folder other accounts can write to. Ubuntu's default umask makes such folders, and the error only shows when a run starts.
 
 **Omega, what broke or was missing:**
 
@@ -28,6 +30,8 @@
 - Stores encrypt with a key in `~/.omega`, which fails quietly in a sandbox without `OMEGA_HOME`.
 - A durable run takes an agent, so running a plain function needs a stand-in model.
 - A tool cut off by a crash is refused as "indeterminate" unless the journal is off.
+- Every workflow run warns `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`, even when rerunning a step is safe by design.
+- The durable-run APIs that fit an item queue best are not in any cookbook recipe, so we used our own state files instead.
 
 **What worked well:** checkpoint and resume, the subagent supervisor, the spend budget, and Tirion's `result-json` with its cost estimate.
 

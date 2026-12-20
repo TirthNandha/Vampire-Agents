@@ -164,3 +164,176 @@
 {"at":"2026-12-20T14:41:55+05:30","kind":"PARK","message":"cookie 0.3.1: Triage handed it to a person, approval needed: cookie 0.3.1 upgrade is marked RISKY and cannot be completed overnight without a new major version."}
 {"at":"2026-12-20T14:42:00+05:30","kind":"PARK","message":"send 0.17.1: Triage handed it to a person, approval needed: send 0.17.1 cannot be upgraded overnight without a new major version"}
 {"at":"2026-12-20T14:42:13+05:30","kind":"END","message":"night finished: 23 items, $0.76 spent"}
+{"at":"2026-12-20T14:54:16+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-20T14:55:35+05:30","kind":"START","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"message":"triage"}
+{"at":"2026-12-20T14:55:35+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T14:55:36+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"upgrade","message":"nightshift/express-json-wording installed"}
+{"at":"2026-12-20T14:55:38+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"test","message":"PASS 1150/1150 passing, 0 failing"}
+{"at":"2026-12-20T14:55:41+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"draft-pr","message":"PR #3 https://github.com/TirthNandha/express-nightshift/pull/3"}
+{"at":"2026-12-20T14:55:44+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:55:53+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
+{"at":"2026-12-20T14:55:53+05:30","kind":"END","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T14:55:53+05:30","kind":"START","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"triage"}
+{"at":"2026-12-20T14:56:37+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"triage","message":"reachable: Express directly exposes body-parser's json, raw, text, and urlencoded parsers without wrapping or restricting options, leaving all three DoS paths reachable."}
+{"at":"2026-12-20T14:56:38+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"upgrade","message":"nightshift/body-parser-1.20.9 installed"}
+{"at":"2026-12-20T14:56:41+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"test","message":"PASS 1152/1156 passing, 4 failing"}
+{"at":"2026-12-20T14:56:43+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"draft-pr","message":"PR #2 https://github.com/TirthNandha/express-nightshift/pull/2"}
+{"at":"2026-12-20T14:56:47+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:56:57+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
+{"at":"2026-12-20T14:56:57+05:30","kind":"END","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"message":"needs_human, spent $0.25 on this item"}
+{"at":"2026-12-20T14:56:57+05:30","kind":"START","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"triage"}
+{"at":"2026-12-20T14:58:01+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"triage","message":"reachable: Express's default extended query parser and body-parser's urlencoded middleware call qs.parse on untrusted request query strings and bodies with allowPrototypes enabled, making the prototype pollution and bracket-notation arrayLimit bypass advisories reachable."}
+{"at":"2026-12-20T14:58:01+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"upgrade","message":"nightshift/qs-6.17.2 installed"}
+{"at":"2026-12-20T14:58:04+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T14:58:07+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"draft-pr","message":"PR #6 https://github.com/TirthNandha/express-nightshift/pull/6"}
+{"at":"2026-12-20T14:58:09+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:58:22+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"item","message":"needs_human: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code"}
+{"at":"2026-12-20T14:58:22+05:30","kind":"END","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"message":"needs_human, spent $0.34 on this item"}
+{"at":"2026-12-20T14:58:22+05:30","kind":"START","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"message":"triage"}
+{"at":"2026-12-20T14:58:53+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"triage","message":"reachable: Express directly exposes serve-static via express.static without wrapping or disabling its default directory redirect behavior, making the vulnerable redirect HTML generation path reachable."}
+{"at":"2026-12-20T14:58:54+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"upgrade","message":"nightshift/serve-static-1.16.3 installed"}
+{"at":"2026-12-20T14:58:56+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T14:59:00+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"draft-pr","message":"PR #5 https://github.com/TirthNandha/express-nightshift/pull/5"}
+{"at":"2026-12-20T14:59:03+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:59:13+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"item","message":"needs_human: it changes what existing tests expect, so a person must approve it"}
+{"at":"2026-12-20T14:59:13+05:30","kind":"END","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"message":"needs_human, spent $0.19 on this item"}
+{"at":"2026-12-20T14:59:13+05:30","kind":"START","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"message":"triage"}
+{"at":"2026-12-20T14:59:13+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T14:59:15+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"upgrade","message":"nightshift/handlebars-4.7.10 installed"}
+{"at":"2026-12-20T14:59:17+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T14:59:20+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"draft-pr","message":"PR #7 https://github.com/TirthNandha/express-nightshift/pull/7"}
+{"at":"2026-12-20T14:59:24+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:59:32+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"item","message":"ready: PR #7 passed CI and the quality gate"}
+{"at":"2026-12-20T14:59:32+05:30","kind":"END","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T14:59:32+05:30","kind":"START","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"message":"triage"}
+{"at":"2026-12-20T14:59:32+05:30","kind":"STEP","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T14:59:33+05:30","kind":"PARK","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"step":"item","message":"parked: a fresh install already gets the fixed version, so there is nothing to change"}
+{"at":"2026-12-20T14:59:33+05:30","kind":"END","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"message":"parked, spent $0.00 on this item"}
+{"at":"2026-12-20T14:59:33+05:30","kind":"START","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"message":"triage"}
+{"at":"2026-12-20T14:59:33+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T14:59:34+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"upgrade","message":"nightshift/connect-redis-3.4.2 installed"}
+{"at":"2026-12-20T14:59:36+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T14:59:39+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"draft-pr","message":"PR #8 https://github.com/TirthNandha/express-nightshift/pull/8"}
+{"at":"2026-12-20T14:59:41+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T14:59:48+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"item","message":"ready: PR #8 passed CI and the quality gate"}
+{"at":"2026-12-20T14:59:48+05:30","kind":"END","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T14:59:48+05:30","kind":"START","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"message":"triage"}
+{"at":"2026-12-20T14:59:48+05:30","kind":"STEP","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:07+05:30","kind":"PARK","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"step":"item","message":"parked: still vulnerable after an override: 3.0.4"}
+{"at":"2026-12-20T15:00:07+05:30","kind":"END","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"message":"parked, spent $0.00 on this item"}
+{"at":"2026-12-20T15:00:07+05:30","kind":"START","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"message":"triage"}
+{"at":"2026-12-20T15:00:07+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:07+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"upgrade","message":"nightshift/multiparty-4.3.1 installed"}
+{"at":"2026-12-20T15:00:10+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:00:13+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"draft-pr","message":"PR #9 https://github.com/TirthNandha/express-nightshift/pull/9"}
+{"at":"2026-12-20T15:00:16+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:00:24+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"item","message":"ready: PR #9 passed CI and the quality gate"}
+{"at":"2026-12-20T15:00:24+05:30","kind":"END","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:00:24+05:30","kind":"START","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"message":"triage"}
+{"at":"2026-12-20T15:00:24+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:25+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"upgrade","message":"nightshift/morgan-1.12.1 installed"}
+{"at":"2026-12-20T15:00:27+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:00:30+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"draft-pr","message":"PR #10 https://github.com/TirthNandha/express-nightshift/pull/10"}
+{"at":"2026-12-20T15:00:32+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:00:40+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"item","message":"ready: PR #10 passed CI and the quality gate"}
+{"at":"2026-12-20T15:00:40+05:30","kind":"END","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:00:40+05:30","kind":"START","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"message":"triage"}
+{"at":"2026-12-20T15:00:40+05:30","kind":"STEP","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:41+05:30","kind":"PARK","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"step":"item","message":"parked: npm did not install rimraf 2.7.1"}
+{"at":"2026-12-20T15:00:41+05:30","kind":"END","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"message":"parked, spent $0.00 on this item"}
+{"at":"2026-12-20T15:00:41+05:30","kind":"START","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"message":"triage"}
+{"at":"2026-12-20T15:00:41+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:41+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"upgrade","message":"nightshift/cookie-session-1.4.0 installed"}
+{"at":"2026-12-20T15:00:44+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:00:47+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"draft-pr","message":"PR #11 https://github.com/TirthNandha/express-nightshift/pull/11"}
+{"at":"2026-12-20T15:00:49+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:00:56+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"item","message":"ready: PR #11 passed CI and the quality gate"}
+{"at":"2026-12-20T15:00:56+05:30","kind":"END","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:00:56+05:30","kind":"START","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"message":"triage"}
+{"at":"2026-12-20T15:00:56+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:00:57+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"upgrade","message":"nightshift/diff-3.5.1 installed"}
+{"at":"2026-12-20T15:01:00+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:01:03+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"draft-pr","message":"PR #12 https://github.com/TirthNandha/express-nightshift/pull/12"}
+{"at":"2026-12-20T15:01:06+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:01:13+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"item","message":"ready: PR #12 passed CI and the quality gate"}
+{"at":"2026-12-20T15:01:13+05:30","kind":"END","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:01:13+05:30","kind":"START","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"message":"triage"}
+{"at":"2026-12-20T15:01:13+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:01:14+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"upgrade","message":"nightshift/express-session-1.19.0 installed"}
+{"at":"2026-12-20T15:01:16+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:01:19+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"draft-pr","message":"PR #13 https://github.com/TirthNandha/express-nightshift/pull/13"}
+{"at":"2026-12-20T15:01:22+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:01:28+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"item","message":"ready: PR #13 passed CI and the quality gate"}
+{"at":"2026-12-20T15:01:28+05:30","kind":"END","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:01:28+05:30","kind":"START","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"message":"triage"}
+{"at":"2026-12-20T15:01:28+05:30","kind":"STEP","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T15:01:42+05:30","kind":"PARK","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"step":"item","message":"parked: still vulnerable after an override: 1.0.2, 1.0.2"}
+{"at":"2026-12-20T15:01:42+05:30","kind":"END","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"message":"parked, spent $0.00 on this item"}
+{"at":"2026-12-20T15:01:42+05:30","kind":"START","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"message":"triage"}
+{"at":"2026-12-20T15:01:42+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:01:43+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"upgrade","message":"nightshift/content-disposition-0.5.4 installed"}
+{"at":"2026-12-20T15:01:45+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:01:48+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"draft-pr","message":"PR #14 https://github.com/TirthNandha/express-nightshift/pull/14"}
+{"at":"2026-12-20T15:01:51+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:01:59+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"item","message":"ready: PR #14 passed CI and the quality gate"}
+{"at":"2026-12-20T15:01:59+05:30","kind":"END","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:01:59+05:30","kind":"START","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"message":"triage"}
+{"at":"2026-12-20T15:01:59+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:02:00+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"upgrade","message":"nightshift/finalhandler-1.3.2 installed"}
+{"at":"2026-12-20T15:02:05+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"test","message":"FAIL 1145/1150 passing, 5 failing (1 new failures)"}
+{"at":"2026-12-20T15:06:16+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"fix","message":"PASS after 1 attempt(s): 1149/1153 passing, 4 failing"}
+{"at":"2026-12-20T15:06:25+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"draft-pr","message":"PR #21 https://github.com/TirthNandha/express-nightshift/pull/21"}
+{"at":"2026-12-20T15:07:50+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:08:02+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"item","message":"needs_human: it adds 88 lines of library code, so a person must review the code"}
+{"at":"2026-12-20T15:08:02+05:30","kind":"END","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"message":"needs_human, spent $1.10 on this item"}
+{"at":"2026-12-20T15:08:02+05:30","kind":"START","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"message":"triage"}
+{"at":"2026-12-20T15:08:02+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:08:02+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"upgrade","message":"nightshift/merge-descriptors-1.0.3 installed"}
+{"at":"2026-12-20T15:08:05+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:08:07+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"draft-pr","message":"PR #15 https://github.com/TirthNandha/express-nightshift/pull/15"}
+{"at":"2026-12-20T15:08:10+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:08:17+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"item","message":"ready: PR #15 passed CI and the quality gate"}
+{"at":"2026-12-20T15:08:17+05:30","kind":"END","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:08:17+05:30","kind":"START","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"message":"triage"}
+{"at":"2026-12-20T15:08:17+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:08:18+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"upgrade","message":"nightshift/on-finished-2.4.2 installed"}
+{"at":"2026-12-20T15:08:20+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:08:23+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"draft-pr","message":"PR #16 https://github.com/TirthNandha/express-nightshift/pull/16"}
+{"at":"2026-12-20T15:08:26+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:08:34+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"item","message":"ready: PR #16 passed CI and the quality gate"}
+{"at":"2026-12-20T15:08:34+05:30","kind":"END","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:08:34+05:30","kind":"START","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"message":"triage"}
+{"at":"2026-12-20T15:08:34+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:08:34+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"upgrade","message":"nightshift/range-parser-1.3.0 installed"}
+{"at":"2026-12-20T15:08:37+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:08:40+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"draft-pr","message":"PR #17 https://github.com/TirthNandha/express-nightshift/pull/17"}
+{"at":"2026-12-20T15:08:42+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:08:50+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"item","message":"ready: PR #17 passed CI and the quality gate"}
+{"at":"2026-12-20T15:08:50+05:30","kind":"END","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:08:50+05:30","kind":"START","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"message":"triage"}
+{"at":"2026-12-20T15:08:50+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:08:50+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"upgrade","message":"nightshift/safe-buffer-5.2.1 installed"}
+{"at":"2026-12-20T15:08:53+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:08:55+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"draft-pr","message":"PR #18 https://github.com/TirthNandha/express-nightshift/pull/18"}
+{"at":"2026-12-20T15:08:58+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:09:06+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"item","message":"ready: PR #18 passed CI and the quality gate"}
+{"at":"2026-12-20T15:09:06+05:30","kind":"END","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:09:06+05:30","kind":"START","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"message":"triage"}
+{"at":"2026-12-20T15:09:06+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:09:07+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"upgrade","message":"nightshift/setprototypeof-1.2.0 installed"}
+{"at":"2026-12-20T15:09:09+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:09:12+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"draft-pr","message":"PR #19 https://github.com/TirthNandha/express-nightshift/pull/19"}
+{"at":"2026-12-20T15:09:15+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:09:22+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"item","message":"ready: PR #19 passed CI and the quality gate"}
+{"at":"2026-12-20T15:09:22+05:30","kind":"END","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:09:22+05:30","kind":"START","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"message":"triage"}
+{"at":"2026-12-20T15:09:22+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T15:09:23+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"upgrade","message":"nightshift/supertest-3.4.2 installed"}
+{"at":"2026-12-20T15:09:25+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"test","message":"PASS 1146/1150 passing, 4 failing"}
+{"at":"2026-12-20T15:09:28+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"draft-pr","message":"PR #20 https://github.com/TirthNandha/express-nightshift/pull/20"}
+{"at":"2026-12-20T15:09:32+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"gate","message":"CI success, SonarQube OK"}
+{"at":"2026-12-20T15:09:39+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"item","message":"ready: PR #20 passed CI and the quality gate"}
+{"at":"2026-12-20T15:09:39+05:30","kind":"END","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"message":"ready, spent $0.00 on this item"}
+{"at":"2026-12-20T15:09:46+05:30","kind":"PARK","message":"cookie 0.3.1: Triage handed it to a person, approval needed: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version."}
+{"at":"2026-12-20T15:09:49+05:30","kind":"PARK","message":"send 0.17.1: Triage handed it to a person, approval needed: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version."}
+{"at":"2026-12-20T15:10:15+05:30","kind":"END","message":"night finished: 23 items, $1.99 spent"}

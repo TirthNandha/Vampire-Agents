@@ -1,17 +1,15 @@
 # Shift handover 2026-12-20
 
-**14 PRs ready, 5 need your decision, 6 parked. Nothing was merged without you.**
-
-> In a world where 52 suspects walked in, 29 couldn't even make the cut and the 1 broken upgrade handed Tirion a humiliating 0-of-1 defeat. Now 14 pull requests sit waiting at the bridge, 5 demand your actual human judgment, and 6 were left parked in the dark. On the bright side, tonight's chaos only cost you $0.76 of your $10.00, leaving $9.24 for tomorrow's sequel.
+**14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.**
 
 ## Tonight's cast
 
 - **The Scout** (a noir detective): "52 suspects walked into my office tonight. 29 could not be upgraded safely before sunrise, so I let them walk."
-- **Triage** (a mob consigliere): "3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse."
+- **Triage** (a mob consigliere): "3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse. 2 were above my pay grade; they are waiting on your desk."
 - **The Tester** (a cyborg from the future): "I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion."
-- **Tirion, the Fixer** (the cleaner who solves problems): "I solve problems. Fixed 0 of 1. The other 1 beat me, and I left them exactly as I found them. Any line I changed in a test is waiting for your signature, not merged."
-- **The Gatekeeper** (a wizard on a bridge): "17 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side."
-- **The Accountant** (a sports agent): "Show me the money? $0.78 of $10.00 went on models; the other $9.22 is still yours."
+- **Tirion, the Fixer** (the cleaner who solves problems): "I solve problems. Fixed 1 of 1. Any line I changed in a test is waiting for your signature, not merged."
+- **The Gatekeeper** (a wizard on a bridge): "19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side."
+- **The Accountant** (a sports agent): "Show me the money? $1.99 of $10.00 went on models; the other $8.01 is still yours."
 
 ## Ready to merge
 
@@ -34,18 +32,18 @@
 
 - express.json() error wording 4 failing tests -> passing [PR #3](https://github.com/TirthNandha/express-nightshift/pull/3): it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/3/checks)
 - body-parser 1.19.0 -> 1.20.9 (high, ships) [advisory](https://github.com/advisories/GHSA-qwcr-r2fm-qrc7) [PR #2](https://github.com/TirthNandha/express-nightshift/pull/2): it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/2/checks)
+- qs 6.7.0 -> 6.17.2 (high, ships) [advisory](https://github.com/advisories/GHSA-hrpp-h998-j3pp) [PR #6](https://github.com/TirthNandha/express-nightshift/pull/6): it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/6/checks)
 - serve-static 1.14.1 -> 1.16.3 (low, ships) [advisory](https://github.com/advisories/GHSA-cm22-4g7w-348p) [PR #5](https://github.com/TirthNandha/express-nightshift/pull/5): it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/5/checks)
-- cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version. Suggested: plan this upgrade by hand
-- send 0.17.1 (low): no fix for 0.17.1 without a new major version. Suggested: plan this upgrade by hand
+- finalhandler 1.1.2 -> 1.3.2 [PR #21](https://github.com/TirthNandha/express-nightshift/pull/21): it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; [CI passed and gate OK](https://github.com/TirthNandha/express-nightshift/pull/21/checks)
+- cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand
+- send 0.17.1 (low): no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.. Suggested: plan this upgrade by hand
 
 ## Tried and failed
 
-- qs 6.7.0 -> 6.17.2 (high, ships) [advisory](https://github.com/advisories/GHSA-hrpp-h998-j3pp): upgrade failed: npm install --ignore-scripts --no-audit --no-fund exited 1: npm ERR! A complete log of this run can be found in: npm ERR! /home/himanshu-chavda/.npm/_logs/2026-12-20T08_42_38_782Z-debug-0.log
 - mkdirp 0.5.1 -> 0.5.6 (critical, development only): a fresh install already gets the fixed version, so there is nothing to change
 - minimatch 3.0.4 -> 3.1.5 (high, development only) [advisory](https://github.com/advisories/GHSA-f8q6-p94x-37v3): still vulnerable after an override: 3.0.4
 - rimraf 2.6.3 -> 2.7.1 (moderate, development only): npm did not install rimraf 2.7.1
 - on-headers 1.0.2 -> 1.1.0 (low, development only) [advisory](https://github.com/advisories/GHSA-76c9-3jph-rj3q): still vulnerable after an override: 1.0.2, 1.0.2
-- finalhandler 1.1.2 -> 1.3.2: tests still fail after 3 attempts: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without savi (3 Tirion attempts)
 
 ## Not urgent
 
@@ -79,8 +77,8 @@
 
 ## Night stats
 
-- From 2026-12-20T14:07:44+05:30 to 2026-12-20T14:42:13+05:30
+- From 2026-12-20T14:54:16+05:30 to 2026-12-20T15:09:49+05:30
 - 23 items handled of 23 queued
-- 6 Tirion runs, $0.78 of $10.00 spent
+- 10 Tirion runs, $1.99 of $10.00 spent
 - 0 restarts survived, 0 items picked up again after being cut off
 
