@@ -337,3 +337,78 @@
 {"at":"2026-12-20T15:09:46+05:30","kind":"PARK","message":"cookie 0.3.1: Triage handed it to a person, approval needed: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version."}
 {"at":"2026-12-20T15:09:49+05:30","kind":"PARK","message":"send 0.17.1: Triage handed it to a person, approval needed: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version."}
 {"at":"2026-12-20T15:10:15+05:30","kind":"END","message":"night finished: 23 items, $1.99 spent"}
+{"at":"2026-12-20T18:16:24+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:17:43+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:18:24+05:30","kind":"END","message":"night finished: 23 items, $2.21 spent"}
+{"at":"2026-12-20T18:18:35+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:19:55+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:20:08+05:30","kind":"END","message":"night finished: 23 items, $2.23 spent"}
+{"at":"2026-12-20T18:20:25+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":1,"total":23,"pkg":"express.json() error wording","from":"4 failing tests","to":"passing"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":2,"total":23,"pkg":"body-parser","from":"1.19.0","to":"1.20.9"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":3,"total":23,"pkg":"qs","from":"6.7.0","to":"6.17.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":4,"total":23,"pkg":"serve-static","from":"1.14.1","to":"1.16.3"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":5,"total":23,"pkg":"handlebars","from":"4.0.14","to":"4.7.10"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":6,"total":23,"pkg":"mkdirp","from":"0.5.1","to":"0.5.6"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":7,"total":23,"pkg":"connect-redis","from":"3.4.1","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":8,"total":23,"pkg":"minimatch","from":"3.0.4","to":"3.1.5"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":9,"total":23,"pkg":"multiparty","from":"4.2.1","to":"4.3.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":10,"total":23,"pkg":"morgan","from":"1.9.1","to":"1.12.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":11,"total":23,"pkg":"rimraf","from":"2.6.3","to":"2.7.1"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":12,"total":23,"pkg":"cookie-session","from":"1.3.3","to":"1.4.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":13,"total":23,"pkg":"diff","from":"3.5.0","to":"3.5.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":14,"total":23,"pkg":"express-session","from":"1.16.1","to":"1.19.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":15,"total":23,"pkg":"on-headers","from":"1.0.2","to":"1.1.0"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":16,"total":23,"pkg":"content-disposition","from":"0.5.3","to":"0.5.4"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":17,"total":23,"pkg":"finalhandler","from":"1.1.2","to":"1.3.2"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":18,"total":23,"pkg":"merge-descriptors","from":"1.0.1","to":"1.0.3"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":19,"total":23,"pkg":"on-finished","from":"2.3.0","to":"2.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":20,"total":23,"pkg":"range-parser","from":"1.2.1","to":"1.3.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":21,"total":23,"pkg":"safe-buffer","from":"5.1.2","to":"5.2.1"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":22,"total":23,"pkg":"setprototypeof","from":"1.1.1","to":"1.2.0"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:21:50+05:30","kind":"STEP","item":{"index":23,"total":23,"pkg":"supertest","from":"3.3.0","to":"3.4.2"},"step":"skip","message":"already ready"}
+{"at":"2026-12-20T18:22:02+05:30","kind":"END","message":"night finished: 23 items, $2.25 spent"}

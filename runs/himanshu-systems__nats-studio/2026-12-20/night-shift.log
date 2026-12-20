@@ -1,0 +1,217 @@
+2026-12-20T18:51:07+05:30  START     item 03/20  nanoid 3.3.16 -> 3.3.20  triage
+2026-12-20T18:51:07+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  triage    not needed: development dependency only: it never ships
+2026-12-20T18:51:13+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  upgrade   nightshift/nanoid-3.3.20 installed
+2026-12-20T18:51:21+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  test      PASS 178/178 passing, 0 failing
+2026-12-20T18:51:31+05:30  PARK      item 03/20  nanoid 3.3.16 -> 3.3.20  item      parked: draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nats-studio.git refs/heads/nightshift/nanoid-3.3.20:refs/heads/nightshift/nanoid-3.3.20 exited 128: remote: Permission to himanshu-systems/nats-studio.git denied to himanshu-systems. fatal: unable to access 'https://github.com/himanshu-systems/nats-studio.git/': The requested URL returned error: 403
+2026-12-20T18:51:31+05:30  END       item 03/20  nanoid 3.3.16 -> 3.3.20  parked, spent $0.00 on this item
+2026-12-20T19:03:22+05:30  START     new night
+2026-12-20T19:04:32+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  skip      already parked
+2026-12-20T19:04:32+05:30  START     item 01/20  react-router-dom 6.30.4 -> 6.30.6  triage
+2026-12-20T19:04:52+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  triage    reachable: not checked (Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission))
+2026-12-20T19:04:56+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  upgrade   nightshift/react-router-dom-6.30.6 installed
+2026-12-20T19:05:03+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:05:10+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  draft-pr  PR #58 https://github.com/himanshu-systems/nats-studio/pull/58
+2026-12-20T19:08:00+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  gate      CI failure, SonarQube OK
+2026-12-20T19:08:10+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  item      needs_human: CI failed
+2026-12-20T19:08:10+05:30  END       item 01/20  react-router-dom 6.30.4 -> 6.30.6  needs_human, spent $0.05 on this item
+2026-12-20T19:08:10+05:30  START     item 02/20  vite 6.4.3 -> 6.4.6  triage
+2026-12-20T19:08:10+05:30  item 02/20  vite 6.4.3 -> 6.4.6  triage    not needed: development dependency only: it never ships
+2026-12-20T19:08:15+05:30  item 02/20  vite 6.4.3 -> 6.4.6  upgrade   nightshift/vite-6.4.6 installed
+2026-12-20T19:08:21+05:30  item 02/20  vite 6.4.3 -> 6.4.6  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:08:29+05:30  item 02/20  vite 6.4.3 -> 6.4.6  draft-pr  PR #59 https://github.com/himanshu-systems/nats-studio/pull/59
+2026-12-20T19:11:01+05:30  item 02/20  vite 6.4.3 -> 6.4.6  gate      CI failure, SonarQube OK
+2026-12-20T19:11:12+05:30  item 02/20  vite 6.4.3 -> 6.4.6  item      needs_human: CI failed
+2026-12-20T19:11:12+05:30  END       item 02/20  vite 6.4.3 -> 6.4.6  needs_human, spent $0.00 on this item
+2026-12-20T19:11:12+05:30  START     item 04/20  source-map-js 1.2.1 -> 1.3.0  triage
+2026-12-20T19:11:12+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  triage    not needed: development dependency only: it never ships
+2026-12-20T19:11:17+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  upgrade   nightshift/source-map-js-1.3.0 installed
+2026-12-20T19:11:23+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:11:31+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  draft-pr  PR #60 https://github.com/himanshu-systems/nats-studio/pull/60
+2026-12-20T19:14:05+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  gate      CI failure, SonarQube OK
+2026-12-20T19:14:15+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  item      needs_human: CI failed
+2026-12-20T19:14:15+05:30  END       item 04/20  source-map-js 1.2.1 -> 1.3.0  needs_human, spent $0.00 on this item
+2026-12-20T19:14:15+05:30  START     item 05/20  undici 7.29.0 -> 7.30.5  triage
+2026-12-20T19:14:15+05:30  item 05/20  undici 7.29.0 -> 7.30.5  triage    not needed: development dependency only: it never ships
+2026-12-20T19:14:21+05:30  item 05/20  undici 7.29.0 -> 7.30.5  upgrade   nightshift/undici-7.30.5 installed
+2026-12-20T19:14:27+05:30  item 05/20  undici 7.29.0 -> 7.30.5  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:14:34+05:30  item 05/20  undici 7.29.0 -> 7.30.5  draft-pr  PR #61 https://github.com/himanshu-systems/nats-studio/pull/61
+2026-12-20T19:16:52+05:30  item 05/20  undici 7.29.0 -> 7.30.5  gate      CI failure, SonarQube OK
+2026-12-20T19:17:02+05:30  item 05/20  undici 7.29.0 -> 7.30.5  item      needs_human: CI failed
+2026-12-20T19:17:03+05:30  END       item 05/20  undici 7.29.0 -> 7.30.5  needs_human, spent $0.00 on this item
+2026-12-20T19:17:03+05:30  START     item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  triage
+2026-12-20T19:17:03+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  triage    not needed: development dependency only: it never ships
+2026-12-20T19:17:08+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  upgrade   nightshift/vitest-mocker-4.1.12 installed
+2026-12-20T19:17:15+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:17:23+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  draft-pr  PR #62 https://github.com/himanshu-systems/nats-studio/pull/62
+2026-12-20T19:19:56+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  gate      CI failure, SonarQube OK
+2026-12-20T19:20:05+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  item      needs_human: CI failed
+2026-12-20T19:20:05+05:30  END       item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  needs_human, spent $0.00 on this item
+2026-12-20T19:20:05+05:30  START     item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  triage
+2026-12-20T19:20:05+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  triage    not needed: development dependency only: it never ships
+2026-12-20T19:20:11+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  upgrade   nightshift/postcss-selector-parser-6.1.6 installed
+2026-12-20T19:20:18+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:20:27+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  draft-pr  PR #63 https://github.com/himanshu-systems/nats-studio/pull/63
+2026-12-20T19:23:32+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  gate      CI failure, SonarQube OK
+2026-12-20T19:23:40+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  item      needs_human: CI failed
+2026-12-20T19:23:40+05:30  END       item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  needs_human, spent $0.00 on this item
+2026-12-20T19:23:40+05:30  START     item 08/20  semver 6.3.1 -> 6.3.2  triage
+2026-12-20T19:23:40+05:30  item 08/20  semver 6.3.1 -> 6.3.2  triage    not needed: development dependency only: it never ships
+2026-12-20T19:23:45+05:30  item 08/20  semver 6.3.1 -> 6.3.2  upgrade   nightshift/semver-6.3.2 installed
+2026-12-20T19:23:56+05:30  item 08/20  semver 6.3.1 -> 6.3.2  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:24:02+05:30  item 08/20  semver 6.3.1 -> 6.3.2  draft-pr  PR #64 https://github.com/himanshu-systems/nats-studio/pull/64
+2026-12-20T19:25:57+05:30  item 08/20  semver 6.3.1 -> 6.3.2  gate      CI failure, SonarQube OK
+2026-12-20T19:26:04+05:30  item 08/20  semver 6.3.1 -> 6.3.2  item      needs_human: CI failed
+2026-12-20T19:26:04+05:30  END       item 08/20  semver 6.3.1 -> 6.3.2  needs_human, spent $0.00 on this item
+2026-12-20T19:26:04+05:30  START     item 09/20  vitest 4.1.10 -> 4.1.12  triage
+2026-12-20T19:26:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  triage    not needed: development dependency only: it never ships
+2026-12-20T19:26:13+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  upgrade   nightshift/vitest-4.1.12 installed
+2026-12-20T19:26:22+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:26:28+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  draft-pr  PR #65 https://github.com/himanshu-systems/nats-studio/pull/65
+2026-12-20T19:29:16+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  gate      CI failure, SonarQube OK
+2026-12-20T19:29:24+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  item      needs_human: CI failed
+2026-12-20T19:29:25+05:30  END       item 09/20  vitest 4.1.10 -> 4.1.12  needs_human, spent $0.00 on this item
+2026-12-20T19:29:25+05:30  START     item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  triage
+2026-12-20T19:29:25+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  triage    not needed: no advisory to triage
+2026-12-20T19:29:30+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  upgrade   nightshift/tanstack-react-query-5.108.9 installed
+2026-12-20T19:29:47+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:29:54+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  draft-pr  PR #66 https://github.com/himanshu-systems/nats-studio/pull/66
+2026-12-20T19:32:57+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  gate      CI failure, SonarQube OK
+2026-12-20T19:33:05+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  item      needs_human: CI failed
+2026-12-20T19:33:05+05:30  END       item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  needs_human, spent $0.00 on this item
+2026-12-20T19:33:05+05:30  START     item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  triage
+2026-12-20T19:33:05+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  triage    not needed: no advisory to triage
+2026-12-20T19:33:11+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  upgrade   nightshift/tauri-apps-api-2.13.0 installed
+2026-12-20T19:33:26+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:33:31+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  draft-pr  PR #67 https://github.com/himanshu-systems/nats-studio/pull/67
+2026-12-20T19:36:01+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  gate      CI failure, SonarQube OK
+2026-12-20T19:36:08+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  item      needs_human: CI failed
+2026-12-20T19:36:09+05:30  END       item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  needs_human, spent $0.00 on this item
+2026-12-20T19:36:09+05:30  START     item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  triage
+2026-12-20T19:36:09+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  triage    not needed: no advisory to triage
+2026-12-20T19:36:16+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  upgrade   nightshift/tauri-apps-cli-2.13.1 installed
+2026-12-20T19:36:28+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:36:35+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  draft-pr  PR #68 https://github.com/himanshu-systems/nats-studio/pull/68
+2026-12-20T19:39:18+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  gate      CI failure, SonarQube OK
+2026-12-20T19:39:25+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  item      needs_human: CI failed
+2026-12-20T19:39:26+05:30  END       item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  needs_human, spent $0.00 on this item
+2026-12-20T19:39:26+05:30  START     item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  triage
+2026-12-20T19:39:26+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  triage    not needed: no advisory to triage
+2026-12-20T19:39:31+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  upgrade   nightshift/testing-library-jest-dom-7.0.1 installed
+2026-12-20T19:39:43+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:39:49+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  draft-pr  PR #69 https://github.com/himanshu-systems/nats-studio/pull/69
+2026-12-20T19:42:18+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  gate      CI failure, SonarQube OK
+2026-12-20T19:42:28+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  item      needs_human: CI failed
+2026-12-20T19:42:31+05:30  END       item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  needs_human, spent $0.00 on this item
+2026-12-20T19:42:31+05:30  START     item 14/20  @testing-library/react 16.3.2 -> 16.3.3  triage
+2026-12-20T19:42:31+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  triage    not needed: no advisory to triage
+2026-12-20T19:42:46+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  upgrade   nightshift/testing-library-react-16.3.3 installed
+2026-12-20T19:43:00+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:43:06+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  draft-pr  PR #70 https://github.com/himanshu-systems/nats-studio/pull/70
+2026-12-20T19:45:36+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  gate      CI failure, SonarQube OK
+2026-12-20T19:45:44+05:30  item 14/20  @testing-library/react 16.3.2 -> 16.3.3  item      needs_human: CI failed
+2026-12-20T19:45:45+05:30  END       item 14/20  @testing-library/react 16.3.2 -> 16.3.3  needs_human, spent $0.00 on this item
+2026-12-20T19:45:45+05:30  START     item 15/20  @testing-library/user-event 14.6.1 -> 14.6.15  triage
+2026-12-20T19:45:45+05:30  item 15/20  @testing-library/user-event 14.6.1 -> 14.6.15  triage    not needed: no advisory to triage
+2026-12-20T19:45:55+05:30  item 15/20  @testing-library/user-event 14.6.1 -> 14.6.15  upgrade   nightshift/testing-library-user-event-14.6.15 installed
+2026-12-20T19:46:22+05:30  item 15/20  @testing-library/user-event 14.6.1 -> 14.6.15  test      PASS 178/178 passing, 0 failing
+2026-12-20T19:46:29+05:30  item 15/20  @testing-library/user-event 14.6.1 -> 14.6.15  draft-pr  PR #71 https://github.com/himanshu-systems/nats-studio/pull/71
+2026-12-20T19:47:14+05:30  END       stopped by a signal; the next start resumes
+2026-12-20T19:55:09+05:30  RESUME    unfinished night found; stopped 0 left-over process(es), 0 Tirion run(s) cut off
+2026-12-20T19:55:09+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  skip      already parked
+2026-12-20T19:55:10+05:30  RETRY     item 01/20  react-router-dom 6.30.4 -> 6.30.6  running again after being cut off 1 time(s)
+2026-12-20T19:55:10+05:30  START     item 01/20  react-router-dom 6.30.4 -> 6.30.6  triage
+2026-12-20T19:55:10+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  triage    reachable: not checked (Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission))
+2026-12-20T19:55:12+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  upgrade   nightshift/react-router-dom-6.30.6 installed
+2026-12-20T19:55:12+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  test      already done
+2026-12-20T19:55:12+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  fix       already done
+2026-12-20T19:55:12+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  draft-pr  already done
+2026-12-20T19:55:12+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  gate      already done
+2026-12-20T19:58:14+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  ci-fix    no fix: Tirion changed nothing
+2026-12-20T19:58:20+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  item      needs_human: CI failed
+2026-12-20T19:58:21+05:30  END       item 01/20  react-router-dom 6.30.4 -> 6.30.6  needs_human, spent $0.36 on this item
+2026-12-20T19:58:21+05:30  RETRY     item 02/20  vite 6.4.3 -> 6.4.6  running again after being cut off 1 time(s)
+2026-12-20T19:58:21+05:30  START     item 02/20  vite 6.4.3 -> 6.4.6  triage
+2026-12-20T19:58:21+05:30  item 02/20  vite 6.4.3 -> 6.4.6  triage    not needed: development dependency only: it never ships
+2026-12-20T19:58:23+05:30  item 02/20  vite 6.4.3 -> 6.4.6  upgrade   nightshift/vite-6.4.6 installed
+2026-12-20T19:58:23+05:30  item 02/20  vite 6.4.3 -> 6.4.6  test      already done
+2026-12-20T19:58:23+05:30  item 02/20  vite 6.4.3 -> 6.4.6  fix       already done
+2026-12-20T19:58:23+05:30  item 02/20  vite 6.4.3 -> 6.4.6  draft-pr  already done
+2026-12-20T19:58:23+05:30  item 02/20  vite 6.4.3 -> 6.4.6  gate      already done
+2026-12-20T22:36:37+05:30  RESUME    unfinished night found; stopped 0 left-over process(es), 1 Tirion run(s) cut off
+2026-12-20T22:36:37+05:30  item 01/20  react-router-dom 6.30.4 -> 6.30.6  skip      already needs_human
+2026-12-20T22:36:37+05:30  item 03/20  nanoid 3.3.16 -> 3.3.20  skip      already parked
+2026-12-20T22:36:37+05:30  PARK      item 02/20  vite 6.4.3 -> 6.4.6  cut off 2 times, so a person should look
+2026-12-20T22:36:37+05:30  RETRY     item 04/20  source-map-js 1.2.1 -> 1.3.0  running again after being cut off 1 time(s)
+2026-12-20T22:36:37+05:30  START     item 04/20  source-map-js 1.2.1 -> 1.3.0  triage
+2026-12-20T22:36:37+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  triage    not needed: development dependency only: it never ships
+2026-12-20T22:36:39+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  upgrade   nightshift/source-map-js-1.3.0 installed
+2026-12-20T22:36:39+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  test      already done
+2026-12-20T22:36:39+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  fix       already done
+2026-12-20T22:36:39+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  draft-pr  already done
+2026-12-20T22:36:39+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  gate      already done
+2026-12-20T22:43:05+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  ci-fix    no fix: Tirion changed nothing
+2026-12-20T22:43:12+05:30  item 04/20  source-map-js 1.2.1 -> 1.3.0  item      needs_human: CI failed
+2026-12-20T22:43:12+05:30  END       item 04/20  source-map-js 1.2.1 -> 1.3.0  needs_human, spent $0.76 on this item
+2026-12-20T22:43:12+05:30  RETRY     item 05/20  undici 7.29.0 -> 7.30.5  running again after being cut off 1 time(s)
+2026-12-20T22:43:12+05:30  START     item 05/20  undici 7.29.0 -> 7.30.5  triage
+2026-12-20T22:43:12+05:30  item 05/20  undici 7.29.0 -> 7.30.5  triage    not needed: development dependency only: it never ships
+2026-12-20T22:43:13+05:30  item 05/20  undici 7.29.0 -> 7.30.5  upgrade   nightshift/undici-7.30.5 installed
+2026-12-20T22:43:13+05:30  item 05/20  undici 7.29.0 -> 7.30.5  test      already done
+2026-12-20T22:43:13+05:30  item 05/20  undici 7.29.0 -> 7.30.5  fix       already done
+2026-12-20T22:43:14+05:30  item 05/20  undici 7.29.0 -> 7.30.5  draft-pr  already done
+2026-12-20T22:43:14+05:30  item 05/20  undici 7.29.0 -> 7.30.5  gate      already done
+2026-12-20T22:49:48+05:30  item 05/20  undici 7.29.0 -> 7.30.5  ci-fix    no fix: Tirion changed nothing
+2026-12-20T22:49:55+05:30  item 05/20  undici 7.29.0 -> 7.30.5  item      needs_human: CI failed
+2026-12-20T22:49:56+05:30  END       item 05/20  undici 7.29.0 -> 7.30.5  needs_human, spent $0.69 on this item
+2026-12-20T22:49:56+05:30  RETRY     item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  running again after being cut off 1 time(s)
+2026-12-20T22:49:56+05:30  START     item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  triage
+2026-12-20T22:49:56+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  triage    not needed: development dependency only: it never ships
+2026-12-20T22:49:57+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  upgrade   nightshift/vitest-mocker-4.1.12 installed
+2026-12-20T22:49:57+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  test      already done
+2026-12-20T22:49:57+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  fix       already done
+2026-12-20T22:49:57+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  draft-pr  already done
+2026-12-20T22:49:57+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  gate      already done
+2026-12-20T22:59:22+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  ci-fix    no fix: Tirion changed nothing
+2026-12-20T22:59:29+05:30  item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  item      needs_human: CI failed
+2026-12-20T22:59:29+05:30  END       item 06/20  @vitest/mocker 4.1.10 -> 4.1.12  needs_human, spent $0.94 on this item
+2026-12-20T22:59:29+05:30  RETRY     item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  running again after being cut off 1 time(s)
+2026-12-20T22:59:29+05:30  START     item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  triage
+2026-12-20T22:59:29+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  triage    not needed: development dependency only: it never ships
+2026-12-20T22:59:30+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  upgrade   nightshift/postcss-selector-parser-6.1.6 installed
+2026-12-20T22:59:30+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  test      already done
+2026-12-20T22:59:30+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  fix       already done
+2026-12-20T22:59:30+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  draft-pr  already done
+2026-12-20T22:59:30+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  gate      already done
+2026-12-20T23:11:02+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:11:10+05:30  item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  item      needs_human: CI failed
+2026-12-20T23:11:11+05:30  END       item 07/20  postcss-selector-parser 6.1.4 -> 6.1.6  needs_human, spent $1.23 on this item
+2026-12-20T23:11:11+05:30  RETRY     item 08/20  semver 6.3.1 -> 6.3.2  running again after being cut off 1 time(s)
+2026-12-20T23:11:11+05:30  START     item 08/20  semver 6.3.1 -> 6.3.2  triage
+2026-12-20T23:11:11+05:30  item 08/20  semver 6.3.1 -> 6.3.2  triage    not needed: development dependency only: it never ships
+2026-12-20T23:11:12+05:30  item 08/20  semver 6.3.1 -> 6.3.2  upgrade   nightshift/semver-6.3.2 installed
+2026-12-20T23:11:12+05:30  item 08/20  semver 6.3.1 -> 6.3.2  test      already done
+2026-12-20T23:11:12+05:30  item 08/20  semver 6.3.1 -> 6.3.2  fix       already done
+2026-12-20T23:11:12+05:30  item 08/20  semver 6.3.1 -> 6.3.2  draft-pr  already done
+2026-12-20T23:11:12+05:30  item 08/20  semver 6.3.1 -> 6.3.2  gate      already done
+2026-12-20T23:15:54+05:30  item 08/20  semver 6.3.1 -> 6.3.2  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:16:02+05:30  item 08/20  semver 6.3.1 -> 6.3.2  item      needs_human: CI failed
+2026-12-20T23:16:03+05:30  END       item 08/20  semver 6.3.1 -> 6.3.2  needs_human, spent $0.59 on this item
+2026-12-20T23:16:03+05:30  RETRY     item 09/20  vitest 4.1.10 -> 4.1.12  running again after being cut off 1 time(s)
+2026-12-20T23:16:03+05:30  START     item 09/20  vitest 4.1.10 -> 4.1.12  triage
+2026-12-20T23:16:03+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  triage    not needed: development dependency only: it never ships
+2026-12-20T23:16:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  upgrade   nightshift/vitest-4.1.12 installed
+2026-12-20T23:16:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  test      already done
+2026-12-20T23:16:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  fix       already done
+2026-12-20T23:16:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  draft-pr  already done
+2026-12-20T23:16:04+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  gate      already done
+2026-12-20T23:24:22+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:24:30+05:30  item 09/20  vitest 4.1.10 -> 4.1.12  item      needs_human: CI failed
+2026-12-20T23:24:30+05:30  END       item 09/20  vitest 4.1.10 -> 4.1.12  needs_human, spent $1.08 on this item
+2026-12-20T23:24:30+05:30  RETRY     item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  running again after being cut off 1 time(s)
+2026-12-20T23:24:30+05:30  START     item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  triage
+2026-12-20T23:24:30+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  triage    not needed: no advisory to triage
+2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  upgrade   nightshift/tanstack-react-query-5.108.9 installed
+2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  test      already done
+2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  fix       already done
+2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  draft-pr  already done
+2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  gate      already done

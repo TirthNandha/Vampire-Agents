@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Shift handover</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.3rem;margin-top:1.75rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.4rem 1rem;color:#d8d3bf;background:#171b24;border-radius:0 .4rem .4rem 0}.tagline{font-style:italic;color:#c9a227;font-size:1.15rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:1.9rem;color:#fff}.tile span{color:#9aa3b5;font-size:.82rem}details.case-card{background:#161b26;border:1px solid #2b3242;border-radius:.45rem;padding:.55rem .8rem;margin:.5rem 0}details.case-card summary{cursor:pointer;font-weight:500}details.case-card ul{margin:.5rem 0 .2rem 1.2rem;color:#c8d0e0;font-size:.93rem}</style></head><body>
+<h1>Shift handover</h1><p class="tagline">Not every night is a blockbuster. Tonight was the director's cut: long, honest, and full of decisions saved for you.</p>
+<p><strong>0 PRs ready, 0 need your decision, 1 parked. Nothing was merged without you.</strong></p>
+<div class="tiles"><div class="tile"><b>0</b><span>ready for you</span></div><div class="tile"><b>0</b><span>need your decision</span></div><div class="tile"><b>1</b><span>parked</span></div><div class="tile"><b>1</b><span>of 1 queued handled</span></div><div class="tile"><b>0</b><span>advisories in ready PRs</span></div><div class="tile"><b>$0.00</b><span>of $10.00 spent</span></div></div>
+
+<h2>While you were asleep (the 30-second brief)</h2>
+<ul>
+<li><strong>Shift window &amp; scope</strong>: - -&gt; - · scanned 1 package, attempted 1, deferred 0 major/runtime jumps.</li>
+<li><strong>Packages updated &amp; ready</strong>: 0 pull requests cleared CI and SonarQube (none).</li>
+<li><strong>Tirion code surgery</strong>: 0 upgrades needed code edits (0 headless Tirion runs total).</li>
+<li><strong>SonarQube quality gate</strong>: no pull requests reached the SonarQube scan tonight.</li>
+<li><strong>Crash &amp; resume log</strong>: ran start-to-finish with 0 crashes or interruptions.</li>
+<li><strong>Needs your attention</strong>: 0 items need human intervention (1 item parked).</li>
+</ul>
+<h2>Tonight's cast</h2>
+<ul>
+<li><strong>The Scout</strong> (Samuel L. Jackson — fed-up night-commander detective): &quot;Enough is enough! 1 suspect walked into my office tonight.&quot;</li>
+<li><strong>Triage</strong> (Jenna Ortega — deadpan gothic analyst): &quot;I stared into your dependency graph without blinking. 1 only work in development, so I made them an offer they could refuse — eternal irrelevance.&quot;</li>
+<li><strong>The Tester</strong> (Ryan Reynolds — sarcastic fourth-wall action hero): &quot;I ran the whole suite after every upgrade. Nothing broke. Frankly, I'm a little disappointed — I brought popcorn.&quot;</li>
+<li><strong>The Accountant</strong> (Margot Robbie — glamorous Wall-Street CFO): &quot;Show me the money, darling? $0.00 of $10.00 went on models; the other $10.00 is still yours.&quot;</li>
+</ul>
+<h2>Awards of the night</h2>
+<ul>
+<li><strong>Most Dramatic Exit</strong>: nanoid, who stormed off set: draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nat.</li>
+</ul>
+<h2>Ready to merge</h2>
+<p>Nothing.</p>
+<h2>Needs you</h2>
+<p>Nothing.</p>
+<h2>Tried and failed</h2>
+<details class="case-card"><summary>nanoid 3.3.16 -&gt; 3.3.20 (high, development only) <a href="https://github.com/advisories/GHSA-2v37-7h3g-55p8">advisory</a>: draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nats-studio.git refs/heads/nightshift/nanoid-3.3.20:refs/heads/nightshift/nanoid-3.3.20 exited 128: remote: Permission to himanshu-systems/nats</summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; @vitejs/plugin-react &gt; vite &gt; postcss &gt; nanoid; apps/desktop &gt; autoprefixer &gt; postcss &gt; nanoid; apps/desktop &gt; postcss &gt; nanoid</li>
+<li><strong>Advisory (high)</strong>: nanoid: custom generators can loop indefinitely when size is zero (affects &lt;3.3.18) — <a href="https://github.com/advisories/GHSA-2v37-7h3g-55p8">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
+<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nats-studio.git refs/heads/nightshift/nanoid-3.3.20:refs/heads/nightshift/nanoid-3.3.20 exited 128: remote: Permission to himanshu-systems/nats).</li>
+</ul></details>
+<h2>Not urgent</h2>
+<p>Nothing.</p>
+<h2>Night stats</h2>
+<ul>
+<li>From - to -</li>
+<li>1 item handled of 1 queued</li>
+<li>0 Tirion runs, $0.00 of $10.00 spent</li>
+<li>0 restarts survived, 0 items picked up again after being cut off</li>
+</ul>
+</body></html>

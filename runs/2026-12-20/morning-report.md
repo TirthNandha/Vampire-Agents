@@ -1,16 +1,16 @@
-# Shift handover 2026-12-20
+# Shift handover · TirthNandha/express-nightshift 2026-12-20
 
 _They patched 14 while you slept and saved you 7 of the juicy decisions. You're welcome._
 
 **14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.**
 
-**14** ready for you · **7** need your decision · **4** parked · **23** of 23 queued handled · **26** advisories in ready PRs · **$2.14** of $10.00 spent
+**14** ready for you · **7** need your decision · **4** parked · **23** of 23 queued handled · **26** advisories in ready PRs · **$2.28** of $10.00 spent
 
-> Darling, 29 packages demanded major-version stunts we refused to perform, finalhandler tripped over its own upgrade before Tirion patched it up, and 7 decisions plus 4 parked dramas still await your morning close-up. Still, we handled all 23 queued contenders, cleared 14 pull requests with 26 advisories on the table, and charmed SonarQube into waving through all 19 with 0 crashes. Take a sip of coffee and claim your spotlight—nothing ships until you say action.
+> Tonight's gala opened with plenty of backstage drama: 1 upgrade broke on set and needed 10 Tirion runs to patch back together, while 29 major jumps stayed in the wings and 5 draft PRs, 2 shipped major upgrades, and 4 parked items still await your executive spotlight. Even so, we tackled all 23 queued packages with 0 crashes, steered 19 through SonarQube without a single objection, and teed up 14 pull requests addressing 26 advisories for your morning review. Take a bow, darling—we kept the show running all night and left every final cut strictly in your hands.
 
 ## While you were asleep (the 30-second brief)
 
-- **Shift window & scope**: 2026-12-20T14:54:16+05:30 -> 2026-12-20T15:10:15+05:30 · scanned 52 packages, attempted 23, deferred 29 major/runtime jumps.
+- **Shift window & scope**: 2026-12-20T18:20:25+05:30 -> 2026-12-20T18:22:02+05:30 · scanned 52 packages, attempted 23, deferred 29 major/runtime jumps.
 - **Packages updated & ready**: 14 pull requests cleared CI and SonarQube (handlebars, connect-redis, multiparty, morgan, +10 more).
 - **Tirion code surgery**: 1 broken upgrade repaired by Tirion (finalhandler) across 10 headless Tirion runs.
 - **SonarQube quality gate**: 19 pull requests analysed — 19 cleared, 0 blocked.
@@ -24,7 +24,7 @@ _They patched 14 while you slept and saved you 7 of the juicy decisions. You're 
 - **The Tester** (Ryan Reynolds — sarcastic fourth-wall action hero): "Maximum effort. I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion."
 - **Tirion, the Fixer** (Robert Downey Jr. — smug genius mechanic): "I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged — try not to smudge the craftsmanship."
 - **The Gatekeeper** (Meryl Streep — icy editor-in-chief on the bridge): "19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side."
-- **The Accountant** (Margot Robbie — glamorous Wall-Street CFO): "Show me the money, darling? $2.14 of $10.00 went on models; the other $7.86 is still yours."
+- **The Accountant** (Margot Robbie — glamorous Wall-Street CFO): "Show me the money, darling? $2.28 of $10.00 went on models; the other $7.72 is still yours."
 
 ## Awards of the night
 
@@ -236,10 +236,15 @@ _They patched 14 while you slept and saved you 7 of the juicy decisions. You're 
 - type-is 1.6.18: only a new major version is newer
 - vary 1.1.2: only a new major version is newer
 
+## Runtime health
+
+- .travis.yml includes 12 end-of-life Node versions (1.8, 2.5 … 12.3; active LTS is Node 26) ([endoflife.date](https://endoflife.date/nodejs))
+- appveyor.yml includes 12 end-of-life Node versions (1.8, 2.5 … 12.3; active LTS is Node 26) ([endoflife.date](https://endoflife.date/nodejs))
+
 ## Night stats
 
-- From 2026-12-20T14:54:16+05:30 to 2026-12-20T15:10:15+05:30
+- From 2026-12-20T18:20:25+05:30 to 2026-12-20T18:22:02+05:30
 - 23 items handled of 23 queued
-- 10 Tirion runs, $2.14 of $10.00 spent
+- 10 Tirion runs, $2.28 of $10.00 spent
 - 0 restarts survived, 0 items picked up again after being cut off
 

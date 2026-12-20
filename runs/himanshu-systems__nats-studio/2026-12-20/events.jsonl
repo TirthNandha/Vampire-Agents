@@ -1,0 +1,217 @@
+{"at":"2026-12-20T18:51:07+05:30","kind":"START","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"message":"triage"}
+{"at":"2026-12-20T18:51:07+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T18:51:13+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"upgrade","message":"nightshift/nanoid-3.3.20 installed"}
+{"at":"2026-12-20T18:51:21+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T18:51:31+05:30","kind":"PARK","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"item","message":"parked: draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nats-studio.git refs/heads/nightshift/nanoid-3.3.20:refs/heads/nightshift/nanoid-3.3.20 exited 128: remote: Permission to himanshu-systems/nats-studio.git denied to himanshu-systems. fatal: unable to access 'https://github.com/himanshu-systems/nats-studio.git/': The requested URL returned error: 403"}
+{"at":"2026-12-20T18:51:31+05:30","kind":"END","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"message":"parked, spent $0.00 on this item"}
+{"at":"2026-12-20T19:03:22+05:30","kind":"START","message":"new night"}
+{"at":"2026-12-20T19:04:32+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T19:04:32+05:30","kind":"START","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"message":"triage"}
+{"at":"2026-12-20T19:04:52+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"triage","message":"reachable: not checked (Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission))"}
+{"at":"2026-12-20T19:04:56+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"upgrade","message":"nightshift/react-router-dom-6.30.6 installed"}
+{"at":"2026-12-20T19:05:03+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:05:10+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"draft-pr","message":"PR #58 https://github.com/himanshu-systems/nats-studio/pull/58"}
+{"at":"2026-12-20T19:08:00+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:08:10+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:08:10+05:30","kind":"END","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"message":"needs_human, spent $0.05 on this item"}
+{"at":"2026-12-20T19:08:10+05:30","kind":"START","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"message":"triage"}
+{"at":"2026-12-20T19:08:10+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:08:15+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"upgrade","message":"nightshift/vite-6.4.6 installed"}
+{"at":"2026-12-20T19:08:21+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:08:29+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"draft-pr","message":"PR #59 https://github.com/himanshu-systems/nats-studio/pull/59"}
+{"at":"2026-12-20T19:11:01+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:11:12+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:11:12+05:30","kind":"END","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:11:12+05:30","kind":"START","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"message":"triage"}
+{"at":"2026-12-20T19:11:12+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:11:17+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"upgrade","message":"nightshift/source-map-js-1.3.0 installed"}
+{"at":"2026-12-20T19:11:23+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:11:31+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"draft-pr","message":"PR #60 https://github.com/himanshu-systems/nats-studio/pull/60"}
+{"at":"2026-12-20T19:14:05+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:14:15+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:14:15+05:30","kind":"END","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:14:15+05:30","kind":"START","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"message":"triage"}
+{"at":"2026-12-20T19:14:15+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:14:21+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"upgrade","message":"nightshift/undici-7.30.5 installed"}
+{"at":"2026-12-20T19:14:27+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:14:34+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"draft-pr","message":"PR #61 https://github.com/himanshu-systems/nats-studio/pull/61"}
+{"at":"2026-12-20T19:16:52+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:17:02+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:17:03+05:30","kind":"END","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:17:03+05:30","kind":"START","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"message":"triage"}
+{"at":"2026-12-20T19:17:03+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:17:08+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"upgrade","message":"nightshift/vitest-mocker-4.1.12 installed"}
+{"at":"2026-12-20T19:17:15+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:17:23+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"draft-pr","message":"PR #62 https://github.com/himanshu-systems/nats-studio/pull/62"}
+{"at":"2026-12-20T19:19:56+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:20:05+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:20:05+05:30","kind":"END","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:20:05+05:30","kind":"START","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"message":"triage"}
+{"at":"2026-12-20T19:20:05+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:20:11+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"upgrade","message":"nightshift/postcss-selector-parser-6.1.6 installed"}
+{"at":"2026-12-20T19:20:18+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:20:27+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"draft-pr","message":"PR #63 https://github.com/himanshu-systems/nats-studio/pull/63"}
+{"at":"2026-12-20T19:23:32+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:23:40+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:23:40+05:30","kind":"END","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:23:40+05:30","kind":"START","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"message":"triage"}
+{"at":"2026-12-20T19:23:40+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:23:45+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"upgrade","message":"nightshift/semver-6.3.2 installed"}
+{"at":"2026-12-20T19:23:56+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:24:02+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"draft-pr","message":"PR #64 https://github.com/himanshu-systems/nats-studio/pull/64"}
+{"at":"2026-12-20T19:25:57+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:26:04+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:26:04+05:30","kind":"END","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:26:04+05:30","kind":"START","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"message":"triage"}
+{"at":"2026-12-20T19:26:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:26:13+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"upgrade","message":"nightshift/vitest-4.1.12 installed"}
+{"at":"2026-12-20T19:26:22+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:26:28+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"draft-pr","message":"PR #65 https://github.com/himanshu-systems/nats-studio/pull/65"}
+{"at":"2026-12-20T19:29:16+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:29:24+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:29:25+05:30","kind":"END","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:29:25+05:30","kind":"START","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"message":"triage"}
+{"at":"2026-12-20T19:29:25+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:29:30+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"upgrade","message":"nightshift/tanstack-react-query-5.108.9 installed"}
+{"at":"2026-12-20T19:29:47+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:29:54+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"draft-pr","message":"PR #66 https://github.com/himanshu-systems/nats-studio/pull/66"}
+{"at":"2026-12-20T19:32:57+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:33:05+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:33:05+05:30","kind":"END","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:33:05+05:30","kind":"START","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"message":"triage"}
+{"at":"2026-12-20T19:33:05+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:33:11+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"upgrade","message":"nightshift/tauri-apps-api-2.13.0 installed"}
+{"at":"2026-12-20T19:33:26+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:33:31+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"draft-pr","message":"PR #67 https://github.com/himanshu-systems/nats-studio/pull/67"}
+{"at":"2026-12-20T19:36:01+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:36:08+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:36:09+05:30","kind":"END","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:36:09+05:30","kind":"START","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"message":"triage"}
+{"at":"2026-12-20T19:36:09+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:36:16+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"upgrade","message":"nightshift/tauri-apps-cli-2.13.1 installed"}
+{"at":"2026-12-20T19:36:28+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:36:35+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"draft-pr","message":"PR #68 https://github.com/himanshu-systems/nats-studio/pull/68"}
+{"at":"2026-12-20T19:39:18+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:39:25+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:39:26+05:30","kind":"END","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:39:26+05:30","kind":"START","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"message":"triage"}
+{"at":"2026-12-20T19:39:26+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:39:31+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"upgrade","message":"nightshift/testing-library-jest-dom-7.0.1 installed"}
+{"at":"2026-12-20T19:39:43+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:39:49+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"draft-pr","message":"PR #69 https://github.com/himanshu-systems/nats-studio/pull/69"}
+{"at":"2026-12-20T19:42:18+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:42:28+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:42:31+05:30","kind":"END","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:42:31+05:30","kind":"START","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"message":"triage"}
+{"at":"2026-12-20T19:42:31+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:42:46+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"upgrade","message":"nightshift/testing-library-react-16.3.3 installed"}
+{"at":"2026-12-20T19:43:00+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:43:06+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"draft-pr","message":"PR #70 https://github.com/himanshu-systems/nats-studio/pull/70"}
+{"at":"2026-12-20T19:45:36+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"gate","message":"CI failure, SonarQube OK"}
+{"at":"2026-12-20T19:45:44+05:30","kind":"STEP","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:45:45+05:30","kind":"END","item":{"index":14,"total":20,"pkg":"@testing-library/react","from":"16.3.2","to":"16.3.3"},"message":"needs_human, spent $0.00 on this item"}
+{"at":"2026-12-20T19:45:45+05:30","kind":"START","item":{"index":15,"total":20,"pkg":"@testing-library/user-event","from":"14.6.1","to":"14.6.15"},"message":"triage"}
+{"at":"2026-12-20T19:45:45+05:30","kind":"STEP","item":{"index":15,"total":20,"pkg":"@testing-library/user-event","from":"14.6.1","to":"14.6.15"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T19:45:55+05:30","kind":"STEP","item":{"index":15,"total":20,"pkg":"@testing-library/user-event","from":"14.6.1","to":"14.6.15"},"step":"upgrade","message":"nightshift/testing-library-user-event-14.6.15 installed"}
+{"at":"2026-12-20T19:46:22+05:30","kind":"STEP","item":{"index":15,"total":20,"pkg":"@testing-library/user-event","from":"14.6.1","to":"14.6.15"},"step":"test","message":"PASS 178/178 passing, 0 failing"}
+{"at":"2026-12-20T19:46:29+05:30","kind":"STEP","item":{"index":15,"total":20,"pkg":"@testing-library/user-event","from":"14.6.1","to":"14.6.15"},"step":"draft-pr","message":"PR #71 https://github.com/himanshu-systems/nats-studio/pull/71"}
+{"at":"2026-12-20T19:47:14+05:30","kind":"END","message":"stopped by a signal; the next start resumes"}
+{"at":"2026-12-20T19:55:09+05:30","kind":"RESUME","message":"unfinished night found; stopped 0 left-over process(es), 0 Tirion run(s) cut off"}
+{"at":"2026-12-20T19:55:09+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T19:55:10+05:30","kind":"RETRY","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T19:55:10+05:30","kind":"START","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"message":"triage"}
+{"at":"2026-12-20T19:55:10+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"triage","message":"reachable: not checked (Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission))"}
+{"at":"2026-12-20T19:55:12+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"upgrade","message":"nightshift/react-router-dom-6.30.6 installed"}
+{"at":"2026-12-20T19:55:12+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"test","message":"already done"}
+{"at":"2026-12-20T19:55:12+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T19:55:12+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T19:55:12+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T19:58:14+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T19:58:20+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T19:58:21+05:30","kind":"END","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"message":"needs_human, spent $0.36 on this item"}
+{"at":"2026-12-20T19:58:21+05:30","kind":"RETRY","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T19:58:21+05:30","kind":"START","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"message":"triage"}
+{"at":"2026-12-20T19:58:21+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T19:58:23+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"upgrade","message":"nightshift/vite-6.4.6 installed"}
+{"at":"2026-12-20T19:58:23+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"test","message":"already done"}
+{"at":"2026-12-20T19:58:23+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T19:58:23+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T19:58:23+05:30","kind":"STEP","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"RESUME","message":"unfinished night found; stopped 0 left-over process(es), 1 Tirion run(s) cut off"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"STEP","item":{"index":1,"total":20,"pkg":"react-router-dom","from":"6.30.4","to":"6.30.6"},"step":"skip","message":"already needs_human"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"STEP","item":{"index":3,"total":20,"pkg":"nanoid","from":"3.3.16","to":"3.3.20"},"step":"skip","message":"already parked"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"PARK","item":{"index":2,"total":20,"pkg":"vite","from":"6.4.3","to":"6.4.6"},"message":"cut off 2 times, so a person should look"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"RETRY","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"START","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"message":"triage"}
+{"at":"2026-12-20T22:36:37+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T22:36:39+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"upgrade","message":"nightshift/source-map-js-1.3.0 installed"}
+{"at":"2026-12-20T22:36:39+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"test","message":"already done"}
+{"at":"2026-12-20T22:36:39+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T22:36:39+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T22:36:39+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T22:43:05+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T22:43:12+05:30","kind":"STEP","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T22:43:12+05:30","kind":"END","item":{"index":4,"total":20,"pkg":"source-map-js","from":"1.2.1","to":"1.3.0"},"message":"needs_human, spent $0.76 on this item"}
+{"at":"2026-12-20T22:43:12+05:30","kind":"RETRY","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T22:43:12+05:30","kind":"START","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"message":"triage"}
+{"at":"2026-12-20T22:43:12+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T22:43:13+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"upgrade","message":"nightshift/undici-7.30.5 installed"}
+{"at":"2026-12-20T22:43:13+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"test","message":"already done"}
+{"at":"2026-12-20T22:43:13+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T22:43:14+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T22:43:14+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T22:49:48+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T22:49:55+05:30","kind":"STEP","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T22:49:56+05:30","kind":"END","item":{"index":5,"total":20,"pkg":"undici","from":"7.29.0","to":"7.30.5"},"message":"needs_human, spent $0.69 on this item"}
+{"at":"2026-12-20T22:49:56+05:30","kind":"RETRY","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T22:49:56+05:30","kind":"START","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"message":"triage"}
+{"at":"2026-12-20T22:49:56+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T22:49:57+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"upgrade","message":"nightshift/vitest-mocker-4.1.12 installed"}
+{"at":"2026-12-20T22:49:57+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"test","message":"already done"}
+{"at":"2026-12-20T22:49:57+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T22:49:57+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T22:49:57+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T22:59:22+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T22:59:29+05:30","kind":"STEP","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T22:59:29+05:30","kind":"END","item":{"index":6,"total":20,"pkg":"@vitest/mocker","from":"4.1.10","to":"4.1.12"},"message":"needs_human, spent $0.94 on this item"}
+{"at":"2026-12-20T22:59:29+05:30","kind":"RETRY","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T22:59:29+05:30","kind":"START","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"message":"triage"}
+{"at":"2026-12-20T22:59:29+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T22:59:30+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"upgrade","message":"nightshift/postcss-selector-parser-6.1.6 installed"}
+{"at":"2026-12-20T22:59:30+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"test","message":"already done"}
+{"at":"2026-12-20T22:59:30+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T22:59:30+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T22:59:30+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:11:02+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:11:10+05:30","kind":"STEP","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:11:11+05:30","kind":"END","item":{"index":7,"total":20,"pkg":"postcss-selector-parser","from":"6.1.4","to":"6.1.6"},"message":"needs_human, spent $1.23 on this item"}
+{"at":"2026-12-20T23:11:11+05:30","kind":"RETRY","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:11:11+05:30","kind":"START","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"message":"triage"}
+{"at":"2026-12-20T23:11:11+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T23:11:12+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"upgrade","message":"nightshift/semver-6.3.2 installed"}
+{"at":"2026-12-20T23:11:12+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:11:12+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:11:12+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:11:12+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:15:54+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:16:02+05:30","kind":"STEP","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:16:03+05:30","kind":"END","item":{"index":8,"total":20,"pkg":"semver","from":"6.3.1","to":"6.3.2"},"message":"needs_human, spent $0.59 on this item"}
+{"at":"2026-12-20T23:16:03+05:30","kind":"RETRY","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:16:03+05:30","kind":"START","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"message":"triage"}
+{"at":"2026-12-20T23:16:03+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"triage","message":"not needed: development dependency only: it never ships"}
+{"at":"2026-12-20T23:16:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"upgrade","message":"nightshift/vitest-4.1.12 installed"}
+{"at":"2026-12-20T23:16:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:16:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:16:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:16:04+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:24:22+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:24:30+05:30","kind":"STEP","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:24:30+05:30","kind":"END","item":{"index":9,"total":20,"pkg":"vitest","from":"4.1.10","to":"4.1.12"},"message":"needs_human, spent $1.08 on this item"}
+{"at":"2026-12-20T23:24:30+05:30","kind":"RETRY","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:24:30+05:30","kind":"START","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"message":"triage"}
+{"at":"2026-12-20T23:24:30+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"upgrade","message":"nightshift/tanstack-react-query-5.108.9 installed"}
+{"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"gate","message":"already done"}

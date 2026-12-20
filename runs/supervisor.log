@@ -4,3 +4,17 @@
 2026-12-20T14:42:13+0530  DONE nightshift.config.json
 2026-12-20T14:54:13+0530  START nightshift.config.json
 2026-12-20T15:10:15+0530  DONE nightshift.config.json
+2026-12-20T18:16:21+0530  START nightshift.config.json
+2026-12-20T18:16:24+0530  START nightshift.config.json
+2026-12-20T18:16:26+0530  RESTART 1 of nightshift.config.json (exit 1) in 30s
+2026-12-20T18:16:58+0530  RESTART 2 of nightshift.config.json (exit 1) in 30s
+2026-12-20T18:17:30+0530  RESTART 3 of nightshift.config.json (exit 1) in 30s
+2026-12-20T18:18:02+0530  RESTART 4 of nightshift.config.json (exit 1) in 30s
+2026-12-20T18:18:24+0530  DONE nightshift.config.json
+2026-12-20T18:20:08+0530  DONE nightshift.config.json
+2026-12-20T18:20:22+0530  START nightshift.config.json
+2026-12-20T18:22:02+0530  DONE nightshift.config.json
+2026-12-20T18:50:58+0530  SKIP nightshift.nats-studio.config.json: preflight failed
+2026-12-20T19:03:19+0530  START nightshift.nats-studio.config.json
+2026-12-20T19:55:06+0530  START nightshift.nats-studio.config.json
+2026-12-20T22:36:35+0530  START nightshift.nats-studio.config.json
