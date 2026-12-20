@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Shift handover 2026-12-20</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.25rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.25rem 1rem;color:#d8d3bf}</style></head><body>
+<h1>Shift handover 2026-12-20</h1><p><strong>14 PRs ready, 5 need your decision, 6 parked. Nothing was merged without you.</strong></p>
+<blockquote>In a world where 52 suspects walked in, 29 couldn't even make the cut and the 1 broken upgrade handed Tirion a humiliating 0-of-1 defeat. Now 14 pull requests sit waiting at the bridge, 5 demand your actual human judgment, and 6 were left parked in the dark. On the bright side, tonight's chaos only cost you $0.76 of your $10.00, leaving $9.24 for tomorrow's sequel.</blockquote>
+<h2>Tonight's cast</h2>
+<ul>
+<li><strong>The Scout</strong> (a noir detective): &quot;52 suspects walked into my office tonight. 29 could not be upgraded safely before sunrise, so I let them walk.&quot;</li>
+<li><strong>Triage</strong> (a mob consigliere): &quot;3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse.&quot;</li>
+<li><strong>The Tester</strong> (a cyborg from the future): &quot;I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
+<li><strong>Tirion, the Fixer</strong> (the cleaner who solves problems): &quot;I solve problems. Fixed 0 of 1. The other 1 beat me, and I left them exactly as I found them. Any line I changed in a test is waiting for your signature, not merged.&quot;</li>
+<li><strong>The Gatekeeper</strong> (a wizard on a bridge): &quot;17 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side.&quot;</li>
+<li><strong>The Accountant</strong> (a sports agent): &quot;Show me the money? $0.78 of $10.00 went on models; the other $9.22 is still yours.&quot;</li>
+</ul>
+<h2>Ready to merge</h2>
+<ul>
+<li>handlebars 4.0.14 -&gt; 4.7.10 (critical, development only) <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></li>
+<li>connect-redis 3.4.1 -&gt; 3.4.2 (high, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></li>
+<li>multiparty 4.2.1 -&gt; 4.3.1 (high, development only) <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></li>
+<li>morgan 1.9.1 -&gt; 1.12.1 (moderate, development only) <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></li>
+<li>cookie-session 1.3.3 -&gt; 1.4.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></li>
+<li>diff 3.5.0 -&gt; 3.5.1 (low, development only) <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></li>
+<li>express-session 1.16.1 -&gt; 1.19.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></li>
+<li>content-disposition 0.5.3 -&gt; 0.5.4 <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></li>
+<li>merge-descriptors 1.0.1 -&gt; 1.0.3 <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></li>
+<li>on-finished 2.3.0 -&gt; 2.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></li>
+<li>range-parser 1.2.1 -&gt; 1.3.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></li>
+<li>safe-buffer 5.1.2 -&gt; 5.2.1 <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></li>
+<li>setprototypeof 1.1.1 -&gt; 1.2.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></li>
+<li>supertest 3.3.0 -&gt; 3.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></li>
+</ul>
+<h2>Needs you</h2>
+<ul>
+<li>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></li>
+<li>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></li>
+<li>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
+<li>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version. Suggested: plan this upgrade by hand</li>
+<li>send 0.17.1 (low): no fix for 0.17.1 without a new major version. Suggested: plan this upgrade by hand</li>
+</ul>
+<h2>Tried and failed</h2>
+<ul>
+<li>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a>: upgrade failed: npm install --ignore-scripts --no-audit --no-fund exited 1: npm ERR! A complete log of this run can be found in: npm ERR! /home/himanshu-chavda/.npm/_logs/2026-12-20T08_42_38_782Z-debug-0.log</li>
+<li>mkdirp 0.5.1 -&gt; 0.5.6 (critical, development only): a fresh install already gets the fixed version, so there is nothing to change</li>
+<li>minimatch 3.0.4 -&gt; 3.1.5 (high, development only) <a href="https://github.com/advisories/GHSA-f8q6-p94x-37v3">advisory</a>: still vulnerable after an override: 3.0.4</li>
+<li>rimraf 2.6.3 -&gt; 2.7.1 (moderate, development only): npm did not install rimraf 2.7.1</li>
+<li>on-headers 1.0.2 -&gt; 1.1.0 (low, development only) <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">advisory</a>: still vulnerable after an override: 1.0.2, 1.0.2</li>
+<li>finalhandler 1.1.2 -&gt; 1.3.2: tests still fail after 3 attempts: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without savi (3 Tirion attempts)</li>
+</ul>
+<h2>Not urgent</h2>
+<ul>
+<li>ajv 4.11.8 (moderate): no fix for 4.11.8 without a new major version (never ships)</li>
+<li>ejs 2.6.1 (critical): no fix for 2.6.1 without a new major version (never ships)</li>
+<li>eslint 2.13.1 (moderate): only fixed through glob, shelljs (never ships)</li>
+<li>flat-cache 1.3.4 (moderate): only fixed through rimraf (never ships)</li>
+<li>glob 5.0.15 (moderate): no fix for 7.2.3, 5.0.15, 7.1.2 without a new major version (never ships)</li>
+<li>hbs 4.0.4 (critical): no fix for 4.0.4 without a new major version (never ships)</li>
+<li>istanbul 0.4.5 (moderate): only fixed through glob (never ships)</li>
+<li>marked 0.6.2 (high): no fix for 0.6.2 without a new major version (never ships)</li>
+<li>minimist 0.0.8 (critical): no fix for 0.0.8, 0.0.10 without a new major version (never ships)</li>
+<li>mocha 5.2.0 (critical): only fixed through diff, glob, minimatch, mkdirp (never ships)</li>
+<li>optimist 0.6.1 (critical): only fixed through minimist (never ships)</li>
+<li>redis 2.8.0 (high): no fix for 2.8.0 without a new major version (never ships)</li>
+<li>shelljs 0.6.1 (high): no fix for 0.6.1 without a new major version (never ships)</li>
+<li>table 3.8.3 (moderate): only fixed through ajv (never ships)</li>
+<li>array-flatten 1.1.1: only a new major version is newer</li>
+<li>content-type 1.0.5: only a new major version is newer</li>
+<li>cookie-signature 1.0.6: needs Node &gt;=6.6.0, but the project supports &gt;= 0.10.0</li>
+<li>debug 2.6.9: only a new major version is newer</li>
+<li>depd 1.1.2: only a new major version is newer</li>
+<li>encodeurl 1.0.4: only a new major version is newer</li>
+<li>etag 1.8.1: only a new major version is newer</li>
+<li>fresh 0.5.2: only a new major version is newer</li>
+<li>methods 1.1.2: only a new major version is newer</li>
+<li>path-to-regexp 0.1.13: only a new major version is newer</li>
+<li>statuses 1.5.0: only a new major version is newer</li>
+<li>type-is 1.6.18: only a new major version is newer</li>
+<li>vary 1.1.2: only a new major version is newer</li>
+</ul>
+<h2>Night stats</h2>
+<ul>
+<li>From 2026-12-20T14:07:44+05:30 to 2026-12-20T14:42:13+05:30</li>
+<li>23 items handled of 23 queued</li>
+<li>6 Tirion runs, $0.78 of $10.00 spent</li>
+<li>0 restarts survived, 0 items picked up again after being cut off</li>
+</ul>
+</body></html>
