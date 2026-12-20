@@ -89,6 +89,25 @@ describe("repo and upgrade", () => {
     expect(await second.r.head(second.worktree)).toMatch(/^[0-9a-f]{40}$/);
   });
 
+  it("picks up a branch that was already pushed, instead of starting it again", async () => {
+    const origin = join(root, "origin.git");
+    const elsewhere = join(root, "elsewhere");
+    git(root, "init", "-q", "--bare", "-b", "baseline", origin);
+    git(repoDir, "remote", "add", "origin", origin);
+    git(repoDir, "push", "-q", "origin", "baseline");
+    git(root, "clone", "-q", origin, elsewhere);
+    git(elsewhere, "switch", "-q", "-c", item.branch);
+    git(elsewhere, "commit", "-q", "--allow-empty", "-m", "fix(deps): upgrade qs from 6.7.0 to 6.15.0");
+    git(elsewhere, "push", "-q", "origin", item.branch);
+
+    const r = createRepo({ repoDir, worktreesDir, baseRef: "baseline", exec: run, remote: "origin" });
+    const worktree = await r.prepare(item);
+    expect(await r.subjects(worktree)).toEqual(["fix(deps): upgrade qs from 6.7.0 to 6.15.0"]);
+    // A branch nobody pushed still starts from the base
+    const other = await r.prepare({ id: "send-0.19.0", branch: "nightshift/send-0.19.0" });
+    expect(await r.subjects(other)).toEqual([]);
+  });
+
   it("adds an override when a dependency pins the old copy", async () => {
     const npm = exec((pkg) => ({
       "node_modules/qs": "6.15.0",

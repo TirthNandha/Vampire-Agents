@@ -73,6 +73,7 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
     repoDir: target.path,
     worktreesDir: `${target.path}-worktrees`,
     baseRef: `origin/${target.baseBranch}`,
+    remote: "origin",
     exec
   });
   const tasksDir = "tasks";

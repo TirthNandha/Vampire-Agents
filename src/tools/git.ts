@@ -22,8 +22,15 @@ export interface Repo {
   discard(worktree: string, to?: string): Promise<void>;
 }
 
-export function createRepo(options: { repoDir: string; worktreesDir: string; baseRef: string; exec: Run }): Repo {
-  const { repoDir, worktreesDir, baseRef, exec } = options;
+export function createRepo(options: {
+  repoDir: string;
+  worktreesDir: string;
+  baseRef: string;
+  exec: Run;
+  /** The remote the branches are pushed to. When set, a branch made on another machine is picked up. */
+  remote?: string;
+}): Repo {
+  const { repoDir, worktreesDir, baseRef, exec, remote } = options;
   // Hooks stay off: nothing in the target may run while the crew works
   const git = (cwd: string, ...args: string[]) =>
     mustRun(exec, "git", ["-c", "core.hooksPath=/dev/null", ...args], { cwd });
@@ -54,7 +61,13 @@ export function createRepo(options: { repoDir: string; worktreesDir: string; bas
         return worktree;
       }
       await git(repoDir, "worktree", "prune");
-      const known = (await git(repoDir, "branch", "--list", branch)).trim() !== "";
+      let known = (await git(repoDir, "branch", "--list", branch)).trim() !== "";
+      // The branch may already be pushed, from another machine or a lost state folder. Starting it
+      // again from the base would redo the work and then be refused as a non-fast-forward push.
+      if (!known && remote && (await git(repoDir, "ls-remote", "--heads", remote, `refs/heads/${branch}`)).trim() !== "") {
+        await git(repoDir, "fetch", "-q", remote, `refs/heads/${branch}:refs/heads/${branch}`);
+        known = true;
+      }
       const args = known ? [worktree, branch] : ["-b", branch, worktree, baseRef];
       await git(repoDir, "worktree", "add", ...args);
       return worktree;
