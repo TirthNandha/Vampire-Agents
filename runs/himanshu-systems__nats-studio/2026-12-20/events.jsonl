@@ -215,3 +215,42 @@
 {"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"fix","message":"already done"}
 {"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"draft-pr","message":"already done"}
 {"at":"2026-12-20T23:24:31+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:37:09+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:37:18+05:30","kind":"STEP","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:37:19+05:30","kind":"END","item":{"index":10,"total":20,"pkg":"@tanstack/react-query","from":"5.101.2","to":"5.108.9"},"message":"needs_human, spent $1.33 on this item"}
+{"at":"2026-12-20T23:37:19+05:30","kind":"RETRY","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:37:19+05:30","kind":"START","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"message":"triage"}
+{"at":"2026-12-20T23:37:19+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T23:37:20+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"upgrade","message":"nightshift/tauri-apps-api-2.13.0 installed"}
+{"at":"2026-12-20T23:37:20+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:37:20+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:37:20+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:37:20+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:46:42+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:46:51+05:30","kind":"STEP","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:46:52+05:30","kind":"END","item":{"index":11,"total":20,"pkg":"@tauri-apps/api","from":"2.11.1","to":"2.13.0"},"message":"needs_human, spent $0.77 on this item"}
+{"at":"2026-12-20T23:46:52+05:30","kind":"RETRY","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:46:52+05:30","kind":"START","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"message":"triage"}
+{"at":"2026-12-20T23:46:52+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T23:46:53+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"upgrade","message":"nightshift/tauri-apps-cli-2.13.1 installed"}
+{"at":"2026-12-20T23:46:53+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:46:53+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:46:53+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:46:53+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"gate","message":"already done"}
+{"at":"2026-12-20T23:53:33+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-20T23:53:40+05:30","kind":"STEP","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-20T23:53:40+05:30","kind":"END","item":{"index":12,"total":20,"pkg":"@tauri-apps/cli","from":"2.13.0","to":"2.13.1"},"message":"needs_human, spent $0.79 on this item"}
+{"at":"2026-12-20T23:53:40+05:30","kind":"RETRY","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"message":"running again after being cut off 1 time(s)"}
+{"at":"2026-12-20T23:53:40+05:30","kind":"START","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"message":"triage"}
+{"at":"2026-12-20T23:53:40+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"triage","message":"not needed: no advisory to triage"}
+{"at":"2026-12-20T23:53:42+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"upgrade","message":"nightshift/testing-library-jest-dom-7.0.1 installed"}
+{"at":"2026-12-20T23:53:42+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"test","message":"already done"}
+{"at":"2026-12-20T23:53:42+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"fix","message":"already done"}
+{"at":"2026-12-20T23:53:42+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"draft-pr","message":"already done"}
+{"at":"2026-12-20T23:53:42+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"gate","message":"already done"}
+{"at":"2026-12-21T00:02:16+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"ci-fix","message":"no fix: Tirion changed nothing"}
+{"at":"2026-12-21T00:02:24+05:30","kind":"STEP","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"step":"item","message":"needs_human: CI failed"}
+{"at":"2026-12-21T00:02:24+05:30","kind":"END","item":{"index":13,"total":20,"pkg":"@testing-library/jest-dom","from":"7.0.0","to":"7.0.1"},"message":"needs_human, spent $1.05 on this item"}
+{"at":"2026-12-21T00:02:24+05:30","kind":"BUDGET-STOP","message":"the night's budget is used up; no new items"}
+{"at":"2026-12-21T00:02:24+05:30","kind":"PARK","message":"react-router 6.30.4: needs a person: no fix for 6.30.4 without a new major version"}
+{"at":"2026-12-21T00:02:25+05:30","kind":"END","message":"night finished: 15 items, $10.03 spent"}

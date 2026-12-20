@@ -215,3 +215,42 @@
 2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  fix       already done
 2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  draft-pr  already done
 2026-12-20T23:24:31+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  gate      already done
+2026-12-20T23:37:09+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:37:18+05:30  item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  item      needs_human: CI failed
+2026-12-20T23:37:19+05:30  END       item 10/20  @tanstack/react-query 5.101.2 -> 5.108.9  needs_human, spent $1.33 on this item
+2026-12-20T23:37:19+05:30  RETRY     item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  running again after being cut off 1 time(s)
+2026-12-20T23:37:19+05:30  START     item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  triage
+2026-12-20T23:37:19+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  triage    not needed: no advisory to triage
+2026-12-20T23:37:20+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  upgrade   nightshift/tauri-apps-api-2.13.0 installed
+2026-12-20T23:37:20+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  test      already done
+2026-12-20T23:37:20+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  fix       already done
+2026-12-20T23:37:20+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  draft-pr  already done
+2026-12-20T23:37:20+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  gate      already done
+2026-12-20T23:46:42+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:46:51+05:30  item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  item      needs_human: CI failed
+2026-12-20T23:46:52+05:30  END       item 11/20  @tauri-apps/api 2.11.1 -> 2.13.0  needs_human, spent $0.77 on this item
+2026-12-20T23:46:52+05:30  RETRY     item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  running again after being cut off 1 time(s)
+2026-12-20T23:46:52+05:30  START     item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  triage
+2026-12-20T23:46:52+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  triage    not needed: no advisory to triage
+2026-12-20T23:46:53+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  upgrade   nightshift/tauri-apps-cli-2.13.1 installed
+2026-12-20T23:46:53+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  test      already done
+2026-12-20T23:46:53+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  fix       already done
+2026-12-20T23:46:53+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  draft-pr  already done
+2026-12-20T23:46:53+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  gate      already done
+2026-12-20T23:53:33+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  ci-fix    no fix: Tirion changed nothing
+2026-12-20T23:53:40+05:30  item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  item      needs_human: CI failed
+2026-12-20T23:53:40+05:30  END       item 12/20  @tauri-apps/cli 2.13.0 -> 2.13.1  needs_human, spent $0.79 on this item
+2026-12-20T23:53:40+05:30  RETRY     item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  running again after being cut off 1 time(s)
+2026-12-20T23:53:40+05:30  START     item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  triage
+2026-12-20T23:53:40+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  triage    not needed: no advisory to triage
+2026-12-20T23:53:42+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  upgrade   nightshift/testing-library-jest-dom-7.0.1 installed
+2026-12-20T23:53:42+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  test      already done
+2026-12-20T23:53:42+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  fix       already done
+2026-12-20T23:53:42+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  draft-pr  already done
+2026-12-20T23:53:42+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  gate      already done
+2026-12-21T00:02:16+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  ci-fix    no fix: Tirion changed nothing
+2026-12-21T00:02:24+05:30  item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  item      needs_human: CI failed
+2026-12-21T00:02:24+05:30  END       item 13/20  @testing-library/jest-dom 7.0.0 -> 7.0.1  needs_human, spent $1.05 on this item
+2026-12-21T00:02:24+05:30  BUDGET-STOP  the night's budget is used up; no new items
+2026-12-21T00:02:24+05:30  PARK      react-router 6.30.4: needs a person: no fix for 6.30.4 without a new major version
+2026-12-21T00:02:25+05:30  END       night finished: 15 items, $10.03 spent
