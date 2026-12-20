@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildReport, shiftNote, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
+import { awards, buildReport, shiftNote, tagline, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
 import type { QueueItem } from "../src/queue.js";
 import { createNightReport, postReport, tonight, type Fetch } from "../src/report/night-report.js";
@@ -109,6 +109,46 @@ describe("morning report", () => {
     expect(quiet).not.toContain("The Scout");
     expect(quiet).not.toContain("The Gatekeeper");
     expect(quiet).toContain("**The Accountant**");
+  });
+
+  it("opens with a tagline and big numbers, and hands out only the awards someone earned", () => {
+    const text = toMarkdown(buildReport(input));
+    // A restart is the story of the night
+    expect(text).toContain("_In a world where the power cord is only a suggestion, one crew refused to stay dead._");
+    expect(text).toContain("**1** ready for you · **2** need your decision · **1** parked · **1** advisories in ready PRs · **$1.50** of $10.00 spent");
+    expect(text).toContain(
+      "**Best Picture**: a 1 -> 2, a high advisory now one merge away from history. [PR #1](https://github.com/o/r/pull/1)"
+    );
+    expect(text).toContain("**Most Dramatic Exit**: c, who stormed off set: tests <still> fail");
+    expect(text).toContain("**Lifetime Achievement**: the SonarQube quality gate, which judged 1 pull request and found nothing to complain about.");
+    // b was broken by its upgrade and fixed by Tirion
+    expect(text).toContain("**Best Comeback**: b, broken by its own upgrade and put back together by Tirion in 2 attempts.");
+    expect(text).not.toContain("Glow-Up");
+    expect(unbackedClaims(text)).toEqual([]);
+    const html = toHtml(buildReport(input));
+    expect(html).toContain('<p class="tagline">');
+    expect(html).toContain('<div class="tile"><b>$1.50</b><span>of $10.00 spent</span></div>');
+  });
+
+  it("picks the tagline that fits and awards a comeback, a glow-up and a stopped gate", () => {
+    const calm = { ...input, events: [event("START", "new night")] };
+    const comeback = state("g", "ready", { from: "4.0.14", to: "4.7.10", fixAttempts: 3, pr: pr(9), gate: { status: "ERROR", failed: [] } });
+    const text = toMarkdown(buildReport({ ...calm, states: [...calm.states, comeback] }));
+    // Counted like the headline: the pull request and the risky upgrade both need you
+    expect(text).toContain("They patched 2 while you slept and saved you 2 of the juicy decisions. You're welcome.");
+    expect(text).toContain("**Best Comeback**: g, broken by its own upgrade and put back together by Tirion in 3 attempts.");
+    expect(text).toContain("**Biggest Glow-Up**: g jumped 7 minor versions in one night");
+    expect(text).toContain("judged 2 pull requests and stopped 1 at the door.");
+
+    const only = (states: ItemState[]) => tagline({ ...calm, queue: { items: [], parked: [] }, states });
+    expect(only([])).toContain("the void had no advisories");
+    expect(only([state("x", "parked")])).toContain("director's cut");
+    const tie = toMarkdown(buildReport({ ...calm, states: [state("a", "ready", { from: "1.0.0", to: "1.5.0" }), state("m", "ready", { from: "1.9.1", to: "1.12.1" })] }));
+    // The winner of Best Picture leaves the Glow-Up to the next one
+    expect(tie).toContain("**Biggest Glow-Up**: m jumped 3 minor versions");
+    expect(only([state("x", "ready"), state("y", "ready")])).toBe("2 pull requests ready, zero merged behind your back, and one insufferably smug crew.");
+    expect(awards({ ...calm, states: [] })).toEqual([]);
+    expect(toMarkdown(buildReport({ ...calm, states: [] }))).not.toContain("Awards of the night");
   });
 
   it("says when nothing broke", () => {
