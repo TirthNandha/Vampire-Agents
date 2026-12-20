@@ -21,9 +21,32 @@ export interface FixResult {
   reason?: string;
 }
 
-/** The test guard, plus the rule that rewording expectations touches tests only. */
-function rejections(diff: string, item: Pick<QueueItem, "kind">): string[] {
+/** The files that decide which dependencies are installed. The upgrade is the crew's change, never Tirion's. */
+const DEPENDENCY_FILE = /(^|\/)(package\.json|package-lock\.json|npm-shrinkwrap\.json)$/;
+
+/** Each file's section of a `git diff`, by path. */
+function byFile(diff: string): Map<string, string> {
+  const files = new Map<string, string>();
+  for (const section of diff.split(/^diff --git /m).slice(1)) {
+    const header = section.split("\n")[0] as string;
+    files.set(header.slice(header.lastIndexOf(" b/") + 3), section);
+  }
+  return files;
+}
+
+/**
+ * The test guard, the rule that a fix leaves the dependencies as the upgrade set them (so Tirion can
+ * neither pin the package back nor add another), and the rule that rewording expectations touches tests only.
+ */
+function rejections(diff: string, item: Pick<QueueItem, "kind">, before: string): string[] {
   const problems = checkIntegrity(diff);
+  const now = byFile(diff);
+  const was = byFile(before);
+  for (const path of new Set([...now.keys(), ...was.keys()])) {
+    if (DEPENDENCY_FILE.test(path) && now.get(path) !== was.get(path)) {
+      problems.push(`${path}: the dependencies are the crew's job, so a fix must not change them`);
+    }
+  }
   if (item.kind === "wording") {
     for (const [, path] of diff.matchAll(/^diff --git a\/.+ b\/(.+)$/gm)) {
       if (!/^tests?\//.test(path as string)) problems.push(`${path}: only test expectations may change`);
@@ -63,7 +86,7 @@ export async function fix(options: {
     const run = await deps.tirion.run({ itemId: item.id, prompt: brief(tests, before, note), mode: "build" }, worktree);
     deps.budget.recordTirion(item.id, run.costUsd);
 
-    const problems = rejections(await deps.repo.diff(worktree), item);
+    const problems = rejections(await deps.repo.diff(worktree), item, before);
     if (problems.length > 0) {
       reason = `rejected: ${problems.join("; ")}`;
       note = `Your last attempt was thrown away: ${problems.join("; ")}.`;

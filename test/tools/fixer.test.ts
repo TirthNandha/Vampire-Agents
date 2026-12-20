@@ -36,6 +36,8 @@ describe("fix", () => {
     results?: boolean[];
     run?: Partial<TirionRun>;
     changed?: boolean;
+    /** The diff before each attempt: what the upgrade already changed. */
+    before?: string;
   }): FixDeps => {
     const results = [...(options.results ?? [true])];
     const diffs = [...(options.diffs ?? [])];
@@ -48,7 +50,7 @@ describe("fix", () => {
       repo: {
         head: async () => "start",
         // Asked before and after each attempt; only the second answer is judged
-        diff: async () => (calls++ % 2 === 1 ? (diffs.shift() ?? "") : ""),
+        diff: async () => (calls++ % 2 === 1 ? (diffs.shift() ?? options.before ?? "") : (options.before ?? "")),
         discard: async (_worktree, to) => void log.push(`discard ${to}`),
         commitAll: async (_worktree, message) => (log.push(`commit ${message}`), options.changed ?? true)
       },
@@ -93,6 +95,17 @@ describe("fix", () => {
     const result = await attempt(setup({ diffs, results: [true] }), "wording");
     expect(result).toMatchObject({ ok: true, attempts: 2 });
     expect(prompts[1]).toContain("lib/a.js: only test expectations may change");
+  });
+
+  it("throws away a change to the dependencies, which only the upgrade may make", async () => {
+    const upgraded = change("package.json", '+  "qs": "~6.15.0"');
+    const pinnedBack = change("package.json", '+  "qs": "~6.7.0"');
+    const added = upgraded + change("package-lock.json", '+  "left-pad": {}');
+    const result = await attempt(setup({ before: upgraded, diffs: [pinnedBack, added, upgraded + change("lib/a.js", "+x")], results: [true] }));
+    expect(result).toMatchObject({ ok: true, attempts: 3 });
+    expect(prompts[1]).toContain("package.json: the dependencies are the crew's job");
+    expect(prompts[2]).toContain("package-lock.json: the dependencies are the crew's job");
+    expect(log).toEqual(["discard start", "discard start", "commit fix: adapt"]);
   });
 
   it("does not accept passing tests with no change", async () => {
