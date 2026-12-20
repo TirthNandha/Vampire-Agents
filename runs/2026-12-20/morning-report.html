@@ -1,18 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Shift handover 2026-12-20</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.25rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.25rem 1rem;color:#d8d3bf}.tagline{font-style:italic;color:#c9a227;font-size:1.1rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:2rem;color:#fff}.tile span{color:#9aa3b5;font-size:.85rem}</style></head><body>
+<title>Shift handover 2026-12-20</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.3rem;margin-top:1.75rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.4rem 1rem;color:#d8d3bf;background:#171b24;border-radius:0 .4rem .4rem 0}.tagline{font-style:italic;color:#c9a227;font-size:1.15rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:1.9rem;color:#fff}.tile span{color:#9aa3b5;font-size:.82rem}details.case-card{background:#161b26;border:1px solid #2b3242;border-radius:.45rem;padding:.55rem .8rem;margin:.5rem 0}details.case-card summary{cursor:pointer;font-weight:500}details.case-card ul{margin:.5rem 0 .2rem 1.2rem;color:#c8d0e0;font-size:.93rem}</style></head><body>
 <h1>Shift handover 2026-12-20</h1><p class="tagline">They patched 14 while you slept and saved you 7 of the juicy decisions. You're welcome.</p>
 <p><strong>14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.</strong></p>
-<div class="tiles"><div class="tile"><b>14</b><span>ready for you</span></div><div class="tile"><b>7</b><span>need your decision</span></div><div class="tile"><b>4</b><span>parked</span></div><div class="tile"><b>26</b><span>advisories in ready PRs</span></div><div class="tile"><b>$2.08</b><span>of $10.00 spent</span></div></div>
-<blockquote>In a night where 29 upgrades couldn't make it to sunrise and finalhandler broke itself on arrival, 7 calls—including 3 production threats—are waiting on your desk. Four pull requests remain parked while 14 somehow cleared the gate, carrying 26 advisories into your morning inbox. Nothing gets resolved without your signature, so grab a coffee and start judging.</blockquote>
+<div class="tiles"><div class="tile"><b>14</b><span>ready for you</span></div><div class="tile"><b>7</b><span>need your decision</span></div><div class="tile"><b>4</b><span>parked</span></div><div class="tile"><b>23</b><span>of 23 queued handled</span></div><div class="tile"><b>26</b><span>advisories in ready PRs</span></div><div class="tile"><b>$2.14</b><span>of $10.00 spent</span></div></div>
+<blockquote>Darling, 29 packages demanded major-version stunts we refused to perform, finalhandler tripped over its own upgrade before Tirion patched it up, and 7 decisions plus 4 parked dramas still await your morning close-up. Still, we handled all 23 queued contenders, cleared 14 pull requests with 26 advisories on the table, and charmed SonarQube into waving through all 19 with 0 crashes. Take a sip of coffee and claim your spotlight—nothing ships until you say action.</blockquote>
+<h2>While you were asleep (the 30-second brief)</h2>
+<ul>
+<li><strong>Shift window &amp; scope</strong>: 2026-12-20T14:54:16+05:30 -&gt; 2026-12-20T15:10:15+05:30 · scanned 52 packages, attempted 23, deferred 29 major/runtime jumps.</li>
+<li><strong>Packages updated &amp; ready</strong>: 14 pull requests cleared CI and SonarQube (handlebars, connect-redis, multiparty, morgan, +10 more).</li>
+<li><strong>Tirion code surgery</strong>: 1 broken upgrade repaired by Tirion (finalhandler) across 10 headless Tirion runs.</li>
+<li><strong>SonarQube quality gate</strong>: 19 pull requests analysed — 19 cleared, 0 blocked.</li>
+<li><strong>Crash &amp; resume log</strong>: ran start-to-finish with 0 crashes or interruptions.</li>
+<li><strong>Needs your attention</strong>: 5 draft PRs to review (express.json() error wording, body-parser, qs, serve-static, +1 more) + 2 shipped major upgrades to plan (cookie, send); 4 items parked.</li>
+</ul>
 <h2>Tonight's cast</h2>
 <ul>
-<li><strong>The Scout</strong> (a noir detective): &quot;52 suspects walked into my office tonight. 29 could not be upgraded safely before sunrise, so I let them walk.&quot;</li>
-<li><strong>Triage</strong> (a mob consigliere): &quot;3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse. 2 were above my pay grade; they are waiting on your desk.&quot;</li>
-<li><strong>The Tester</strong> (a cyborg from the future): &quot;I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
-<li><strong>Tirion, the Fixer</strong> (the cleaner who solves problems): &quot;I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged.&quot;</li>
-<li><strong>The Gatekeeper</strong> (a wizard on a bridge): &quot;19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side.&quot;</li>
-<li><strong>The Accountant</strong> (a sports agent): &quot;Show me the money? $2.08 of $10.00 went on models; the other $7.92 is still yours.&quot;</li>
+<li><strong>The Scout</strong> (Samuel L. Jackson — fed-up night-commander detective): &quot;Enough is enough! 52 suspects walked into my office tonight. 29 could not be upgraded before sunrise without a major-version stunt, so I let them walk.&quot;</li>
+<li><strong>Triage</strong> (Jenna Ortega — deadpan gothic analyst): &quot;I stared into your dependency graph without blinking. 3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse — eternal irrelevance. 2 were above my pay grade; they are waiting on your desk.&quot;</li>
+<li><strong>The Tester</strong> (Ryan Reynolds — sarcastic fourth-wall action hero): &quot;Maximum effort. I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
+<li><strong>Tirion, the Fixer</strong> (Robert Downey Jr. — smug genius mechanic): &quot;I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged — try not to smudge the craftsmanship.&quot;</li>
+<li><strong>The Gatekeeper</strong> (Meryl Streep — icy editor-in-chief on the bridge): &quot;19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side.&quot;</li>
+<li><strong>The Accountant</strong> (Margot Robbie — glamorous Wall-Street CFO): &quot;Show me the money, darling? $2.14 of $10.00 went on models; the other $7.86 is still yours.&quot;</li>
 </ul>
 <h2>Awards of the night</h2>
 <ul>
@@ -23,39 +32,221 @@
 <li><strong>Lifetime Achievement</strong>: the SonarQube quality gate, which judged 19 pull requests and found nothing to complain about. Suspicious, honestly.</li>
 </ul>
 <h2>Ready to merge</h2>
+<details class="case-card"><summary>handlebars 4.0.14 -&gt; 4.7.10 (critical, development only) <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></summary>
 <ul>
-<li>handlebars 4.0.14 -&gt; 4.7.10 (critical, development only) <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></li>
-<li>connect-redis 3.4.1 -&gt; 3.4.2 (high, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></li>
-<li>multiparty 4.2.1 -&gt; 4.3.1 (high, development only) <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></li>
-<li>morgan 1.9.1 -&gt; 1.12.1 (moderate, development only) <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></li>
-<li>cookie-session 1.3.3 -&gt; 1.4.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></li>
-<li>diff 3.5.0 -&gt; 3.5.1 (low, development only) <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></li>
-<li>express-session 1.16.1 -&gt; 1.19.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></li>
-<li>content-disposition 0.5.3 -&gt; 0.5.4 <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></li>
-<li>merge-descriptors 1.0.1 -&gt; 1.0.3 <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></li>
-<li>on-finished 2.3.0 -&gt; 2.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></li>
-<li>range-parser 1.2.1 -&gt; 1.3.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></li>
-<li>safe-buffer 5.1.2 -&gt; 5.2.1 <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></li>
-<li>setprototypeof 1.1.1 -&gt; 1.2.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></li>
-<li>supertest 3.3.0 -&gt; 3.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></li>
-</ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; hbs &gt; handlebars; express &gt; istanbul &gt; handlebars</li>
+<li><strong>Advisory (high)</strong>: Arbitrary Code Execution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: Prototype Pollution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-g9r4-xpmj-mj65">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: Denial of Service in handlebars (affects &gt;=4.0.0 &lt;4.4.5) — <a href="https://github.com/advisories/GHSA-f52g-6jhx-586p">view advisory</a></li>
+<li><strong>Advisory (critical)</strong>: Remote code execution in handlebars when compiling templates (affects &lt;4.7.7) — <a href="https://github.com/advisories/GHSA-f2jv-r9rf-7988">view advisory</a></li>
+<li><strong>More advisories</strong>: +15 additional advisories fixed by 4.7.10</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>connect-redis 3.4.1 -&gt; 3.4.2 (high, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; connect-redis</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>multiparty 4.2.1 -&gt; 4.3.1 (high, development only) <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; multiparty</li>
+<li><strong>Advisory (high)</strong>: multiparty vulnerable to ReDoS via filename parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: multiparty: Denial of Service via Prototype Pollution leads to Uncaught Exception (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-qxch-whhj-8956">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: multiparty vulnerable to Denial of Service via Uncaught Exception in filename* parameter parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-xh3c-6gcq-g4rv">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>morgan 1.9.1 -&gt; 1.12.1 (moderate, development only) <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; morgan</li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unneutralized control characters in :remote-user (affects &gt;=1.2.0 &lt;=1.10.1) — <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unescaped Unicode line separators (affects &lt;1.12.0) — <a href="https://github.com/advisories/GHSA-jxfw-x594-9x9m">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Injection via unescaped double quote in quoted log fields (affects &lt;1.12.1) — <a href="https://github.com/advisories/GHSA-9f6g-j8ch-79g4">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>cookie-session 1.3.3 -&gt; 1.4.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; cookie-session</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>diff 3.5.0 -&gt; 3.5.1 (low, development only) <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; mocha &gt; diff</li>
+<li><strong>Advisory (low)</strong>: jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch (affects &lt;3.5.1) — <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>express-session 1.16.1 -&gt; 1.19.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; express-session</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>content-disposition 0.5.3 -&gt; 0.5.4 <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>merge-descriptors 1.0.1 -&gt; 1.0.3 <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; merge-descriptors</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>on-finished 2.3.0 -&gt; 2.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; on-finished; express &gt; finalhandler &gt; on-finished; express &gt; morgan &gt; on-finished</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>range-parser 1.2.1 -&gt; 1.3.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; range-parser; express &gt; send &gt; range-parser</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>safe-buffer 5.1.2 -&gt; 5.2.1 <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; string_decoder &gt; safe-buffer</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>setprototypeof 1.1.1 -&gt; 1.2.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; http-errors &gt; setprototypeof; express &gt; setprototypeof</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>supertest 3.3.0 -&gt; 3.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; supertest</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
+</ul></details>
 <h2>Needs you</h2>
+<details class="case-card" open><summary>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></summary>
 <ul>
-<li>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></li>
-<li>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></li>
-<li>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></li>
-<li>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
-<li>finalhandler 1.1.2 -&gt; 1.3.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a>: it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; <a href="https://github.com/TirthNandha/express-nightshift/pull/21/checks">CI passed and gate OK</a></li>
-<li>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand</li>
-<li>send 0.17.1 (low): no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.. Suggested: plan this upgrade by hand</li>
-</ul>
+<li><strong>Scope</strong>: Baseline test-expectation alignment</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1150/1150 passing, 0 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
+</ul></details>
+<details class="case-card" open><summary>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser</li>
+<li><strong>Advisory (high)</strong>: body-parser vulnerable to denial of service when url encoding is enabled (affects &lt;1.20.3) — <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">view advisory</a></li>
+<li><strong>Advisory (low)</strong>: body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement (affects &lt;1.20.6) — <a href="https://github.com/advisories/GHSA-v422-hmwv-36x6">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body (affects &lt;1.20.9) — <a href="https://github.com/advisories/GHSA-27r3-jxmh-p828">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: reachable: Express directly exposes body-parser's json, raw, text, and urlencoded parsers without wrapping or restricting options, leaving all three DoS paths reachable.</li>
+<li><strong>Test suite vs. baseline</strong>: 1152/1156 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
+</ul></details>
+<details class="case-card" open><summary>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; qs; express &gt; qs; express &gt; supertest &gt; superagent &gt; qs</li>
+<li><strong>Advisory (high)</strong>: qs vulnerable to Prototype Pollution (affects &gt;=6.7.0 &lt;6.7.3) — <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">view advisory</a></li>
+<li><strong>Advisory (low)</strong>: qs's arrayLimit bypass in comma parsing allows denial of service (affects &gt;=6.7.0 &lt;=6.14.1) — <a href="https://github.com/advisories/GHSA-w7fw-mjwx-w883">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: qs's arrayLimit bypass in its bracket notation allows DoS via memory exhaustion (affects &lt;6.14.1) — <a href="https://github.com/advisories/GHSA-6rw7-vpxm-498p">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: qs: Denial of Service via Attacker Controlled isBuffer (affects &gt;=2.2.5 &lt;6.16.0) — <a href="https://github.com/advisories/GHSA-4mjr-xmp4-gh2g">view advisory</a></li>
+<li><strong>More advisories</strong>: +1 additional advisories fixed by 6.17.2</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: reachable: Express's default extended query parser and body-parser's urlencoded middleware call qs.parse on untrusted request query strings and bodies with allowPrototypes enabled, making the prototype pollution and bracket-notation arrayLimit bypass advisories reachable.</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: review the new code, or close the PR and upgrade by hand</li>
+</ul></details>
+<details class="case-card" open><summary>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; serve-static</li>
+<li><strong>Advisory (low)</strong>: serve-static vulnerable to template injection that can lead to XSS (affects &lt;1.16.0) — <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: reachable: Express directly exposes serve-static via express.static without wrapping or disabling its default directory redirect behavior, making the vulnerable redirect HTML generation path reachable.</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
+</ul></details>
+<details class="case-card" open><summary>finalhandler 1.1.2 -&gt; 1.3.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a>: it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; <a href="https://github.com/TirthNandha/express-nightshift/pull/21/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; finalhandler</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1149/1153 passing, 4 failing</li>
+<li><strong>Tirion Fixer</strong>: repaired the break in 1 attempt</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/21/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: review the new code, or close the PR and upgrade by hand</li>
+</ul></details>
+<details class="case-card" open><summary>cookie 0.3.1 (low): no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand</summary>
+<ul>
+<li><strong>Why it waited for morning</strong>: no fix for 0.4.0, 0.3.1 without a new major version; Triage: RISKY: cookie 0.3.1 cannot be upgraded overnight without a new major version.</li>
+<li><strong>Your move</strong>: plan this major/runtime upgrade manually on a dedicated branch.</li>
+</ul></details>
+<details class="case-card" open><summary>send 0.17.1 (low): no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.. Suggested: plan this upgrade by hand</summary>
+<ul>
+<li><strong>Why it waited for morning</strong>: no fix for 0.17.1 without a new major version; Triage: send 0.17.1 cannot be upgraded overnight: no fix for 0.17.1 without a new major version.</li>
+<li><strong>Your move</strong>: plan this major/runtime upgrade manually on a dedicated branch.</li>
+</ul></details>
 <h2>Tried and failed</h2>
+<details class="case-card"><summary>mkdirp 0.5.1 -&gt; 0.5.6 (critical, development only): a fresh install already gets the fixed version, so there is nothing to change</summary>
 <ul>
-<li>mkdirp 0.5.1 -&gt; 0.5.6 (critical, development only): a fresh install already gets the fixed version, so there is nothing to change</li>
-<li>minimatch 3.0.4 -&gt; 3.1.5 (high, development only) <a href="https://github.com/advisories/GHSA-f8q6-p94x-37v3">advisory</a>: still vulnerable after an override: 3.0.4</li>
-<li>rimraf 2.6.3 -&gt; 2.7.1 (moderate, development only): npm did not install rimraf 2.7.1</li>
-<li>on-headers 1.0.2 -&gt; 1.1.0 (low, development only) <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">advisory</a>: still vulnerable after an override: 1.0.2, 1.0.2</li>
-</ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; eslint &gt; file-entry-cache &gt; flat-cache &gt; write &gt; mkdirp; express &gt; eslint &gt; mkdirp; express &gt; istanbul &gt; mkdirp</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (a fresh install already gets the fixed version, so there is nothing to change).</li>
+</ul></details>
+<details class="case-card"><summary>minimatch 3.0.4 -&gt; 3.1.5 (high, development only) <a href="https://github.com/advisories/GHSA-f8q6-p94x-37v3">advisory</a>: still vulnerable after an override: 3.0.4</summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; eslint &gt; glob &gt; minimatch; express &gt; istanbul &gt; glob &gt; minimatch; express &gt; mocha &gt; glob &gt; minimatch</li>
+<li><strong>Advisory (high)</strong>: minimatch ReDoS vulnerability (affects &lt;3.0.5) — <a href="https://github.com/advisories/GHSA-f8q6-p94x-37v3">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern (affects &lt;3.1.3) — <a href="https://github.com/advisories/GHSA-3ppc-4f35-3m26">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments (affects &lt;3.1.3) — <a href="https://github.com/advisories/GHSA-7r86-cg39-jmmj">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions (affects &lt;3.1.4) — <a href="https://github.com/advisories/GHSA-23c5-xmqv-rm74">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (still vulnerable after an override: 3.0.4).</li>
+</ul></details>
+<details class="case-card"><summary>rimraf 2.6.3 -&gt; 2.7.1 (moderate, development only): npm did not install rimraf 2.7.1</summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; eslint &gt; file-entry-cache &gt; flat-cache &gt; rimraf</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (npm did not install rimraf 2.7.1).</li>
+</ul></details>
+<details class="case-card"><summary>on-headers 1.0.2 -&gt; 1.1.0 (low, development only) <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">advisory</a>: still vulnerable after an override: 1.0.2, 1.0.2</summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; cookie-session &gt; on-headers; express &gt; express-session &gt; on-headers; express &gt; morgan &gt; on-headers</li>
+<li><strong>Advisory (low)</strong>: on-headers is vulnerable to http response header manipulation (affects &lt;1.1.0) — <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (still vulnerable after an override: 1.0.2, 1.0.2).</li>
+</ul></details>
 <h2>Not urgent</h2>
 <ul>
 <li>ajv 4.11.8 (moderate): no fix for 4.11.8 without a new major version (never ships)</li>
@@ -90,7 +281,7 @@
 <ul>
 <li>From 2026-12-20T14:54:16+05:30 to 2026-12-20T15:10:15+05:30</li>
 <li>23 items handled of 23 queued</li>
-<li>10 Tirion runs, $2.08 of $10.00 spent</li>
+<li>10 Tirion runs, $2.14 of $10.00 spent</li>
 <li>0 restarts survived, 0 items picked up again after being cut off</li>
 </ul>
 </body></html>

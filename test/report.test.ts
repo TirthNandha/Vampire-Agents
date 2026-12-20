@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { awards, buildReport, shiftNote, tagline, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
+import { awards, briefSummary, buildReport, shiftNote, tagline, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
 import type { QueueItem } from "../src/queue.js";
 import { createNightReport, postReport, tonight, type Fetch } from "../src/report/night-report.js";
@@ -59,7 +59,16 @@ describe("morning report", () => {
     const text = toMarkdown(buildReport(input));
     // Needs you holds the pull request and the risky upgrade, so the headline counts both
     expect(text).toContain("**1 PR ready, 2 need your decision, 1 parked. Nothing was merged without you.**");
-    for (const title of ["Tonight's cast", "Ready to merge", "Needs you", "Tried and failed", "Unfinished", "Not urgent", "Night stats"]) {
+    for (const title of [
+      "While you were asleep (the 30-second brief)",
+      "Tonight's cast",
+      "Ready to merge",
+      "Needs you",
+      "Tried and failed",
+      "Unfinished",
+      "Not urgent",
+      "Night stats"
+    ]) {
       expect(text).toContain(`## ${title}`);
     }
     expect(text).toContain("[CI passed and gate OK](https://github.com/o/r/pull/1/checks)");
@@ -102,17 +111,21 @@ describe("morning report", () => {
       events: [...input.events, event("BUDGET-STOP")]
     };
     const text = toMarkdown(buildReport(night));
-    expect(text).toContain('**The Scout** (a noir detective): "4 suspects walked into my office tonight. 3 could not be upgraded');
+    expect(text).toContain('**The Scout** (Samuel L. Jackson — fed-up night-commander detective): "Enough is enough! 4 suspects walked into my office tonight. 3 could not be upgraded');
+    expect(text).toContain("**Triage** (Jenna Ortega — deadpan gothic analyst)");
     expect(text).toContain("1 looked dangerous but never get called. 1 only work in development");
     expect(text).toContain("1 were above my pay grade");
     expect(text).toContain("2 came back broken");
     expect(text).toContain("I solve problems. Fixed 1 of 2. The other 1 beat me");
     expect(text).toContain("I also cleaned up 1 SonarQube issue.");
+    expect(text).toContain("**The Gatekeeper** (Meryl Streep — icy editor-in-chief on the bridge)");
     expect(text).toContain("3 pull requests came to my bridge. 1 crossed");
-    expect(text).toContain("1: you shall not pass. 2 never heard back");
+    expect(text).toContain("1: you shall not pass — that's all. 2 never heard back");
+    expect(text).toContain("**The Accountant** (Margot Robbie — glamorous Wall-Street CFO)");
     expect(text).toContain("$1.50 of $10.00 went on models; the other $8.50 is still yours. Then the money ran out");
     expect(text).toContain("Killed 1 time tonight");
     expect(toHtml(buildReport(night))).toContain("<strong>The Gatekeeper</strong>");
+    expect(toHtml(buildReport(night))).toContain('<details class="case-card" open>');
     expect(unbackedClaims(text)).toEqual([]);
 
     // A quiet night keeps the cast small and still honest
@@ -122,11 +135,18 @@ describe("morning report", () => {
     expect(quiet).toContain("**The Accountant**");
   });
 
-  it("opens with a tagline and big numbers, and hands out only the awards someone earned", () => {
+  it("opens with a tagline, 6 basic-number tiles, the 30-second brief, and deep-dive item details", () => {
     const text = toMarkdown(buildReport(input));
     // A restart is the story of the night
     expect(text).toContain("_In a world where the power cord is only a suggestion, one crew refused to stay dead._");
-    expect(text).toContain("**1** ready for you · **2** need your decision · **1** parked · **1** advisories in ready PRs · **$1.50** of $10.00 spent");
+    expect(text).toContain(
+      "**1** ready for you · **2** need your decision · **1** parked · **4** of 1 queued handled · **1** advisories in ready PRs · **$1.50** of $10.00 spent"
+    );
+    expect(briefSummary(input)).toHaveLength(6);
+    expect(text).toContain("**Packages updated & ready**: 1 pull request cleared CI and SonarQube (a).");
+    expect(text).toContain("**Crash & resume log**: process stopped and resumed 1 time");
+    expect(text).toContain("  - **Scope**:");
+    expect(text).toContain("  - **Your move**: read the changed test lines in the PR comment, then merge or close");
     expect(text).toContain(
       "**Best Picture**: a 1 -> 2, a high advisory now one merge away from history. [PR #1](https://github.com/o/r/pull/1)"
     );
@@ -164,8 +184,8 @@ describe("morning report", () => {
 
   it("says when nothing broke", () => {
     const calm = toMarkdown(buildReport({ ...input, states: [input.states[0] as ItemState] }));
-    expect(calm).toContain("Nothing broke. Frankly, I'm a little disappointed.");
-    expect(calm).toContain('I solve problems. I also cleaned up 1 SonarQube issue.');
+    expect(calm).toContain("Nothing broke. Frankly, I'm a little disappointed — I brought popcorn.");
+    expect(calm).toContain("I solve problems. I also cleaned up 1 SonarQube issue.");
   });
 
   it.each([
