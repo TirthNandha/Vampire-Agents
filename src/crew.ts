@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeReport } from "./agents/reporter.js";
-import { triageItem, type TriageDeps, type TriageResult } from "./agents/triage.js";
-import { buildQueue, rankQueue, type Queue, type QueueItem } from "./queue.js";
+import { explainParked, triageItem, type TriageDeps, type TriageResult } from "./agents/triage.js";
+import { buildQueue, itemId, rankQueue, type ParkedItem, type Queue, type QueueItem } from "./queue.js";
 import { writeJsonAtomic } from "./state/atomic.js";
 import { nodeEngineOf, scout } from "./tools/audit.js";
 import type { Baseline } from "./tools/baseline.js";
@@ -74,6 +74,40 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
 }
 
 export type ItemRunDeps = Pick<OneItemDeps, "item" | "triage" | "log" | "stateDir">;
+
+/**
+ * Shipped advisories that cannot be fixed overnight go down the Triage agent's approval route,
+ * which nobody approves at night, so they stay parked for the morning. Each answer is saved, so a
+ * restart does not pay for it twice. Returns the queue with the hand-off reasons added.
+ */
+export async function explainRisky(
+  queue: Queue,
+  deps: Pick<ItemRunDeps, "triage" | "log" | "stateDir">,
+  explain: (entry: ParkedItem) => Promise<string> = (entry) => explainParked(entry, deps.triage)
+): Promise<Queue> {
+  const parked: ParkedItem[] = [];
+  for (const entry of queue.parked) {
+    if (!entry.shipped || entry.severity === undefined) {
+      parked.push(entry);
+      continue;
+    }
+    const file = join(deps.stateDir, "triage", `parked-${itemId(entry.name, entry.from)}.json`);
+    let handoff = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as { handoff: string }).handoff : undefined;
+    if (handoff === undefined) {
+      handoff = await explain(entry);
+      writeJsonAtomic(file, { handoff });
+      deps.log.write({
+        kind: "PARK",
+        message:
+          handoff === entry.reason
+            ? `${entry.name} ${entry.from}: needs a person: ${entry.reason}`
+            : `${entry.name} ${entry.from}: Triage handed it to a person, approval needed: ${handoff}`
+      });
+    }
+    parked.push(handoff === entry.reason ? entry : { ...entry, reason: `${entry.reason}; Triage: ${handoff}` });
+  }
+  return { ...queue, parked };
+}
 
 /** Triage, then the item workflow. The verdict is saved, so a restart does not pay for it twice. */
 export async function runQueueItem(item: QueueItem, about: LogItem, deps: ItemRunDeps): Promise<ItemState> {

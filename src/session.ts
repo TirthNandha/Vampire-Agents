@@ -2,7 +2,7 @@ import { join, resolve } from "node:path";
 import { createNightReport } from "./report/night-report.js";
 import type { Budget } from "./budget.js";
 import type { Env } from "./config.js";
-import { planQueue, runQueueItem, type ItemRunDeps, type PlanDeps } from "./crew.js";
+import { explainRisky, planQueue, runQueueItem, type ItemRunDeps, type PlanDeps } from "./crew.js";
 import { acquireLock, finishNight, openNight, type Night } from "./state/night.js";
 import { createRunLog, timestamp, type RunLog } from "./tools/log.js";
 import { stopMatching, stopRecorded } from "./tools/processes.js";
@@ -72,7 +72,7 @@ export async function runSession(options: {
       plan: () => planQueue(planDeps),
       runItem: (item, about) => runQueueItem(item, about, items),
       canStartItem: () => budget.canStartItem(),
-      report,
+      report: async (done, queue) => report(done, await explainRisky(queue, items)),
       log,
       ...(maxItems === undefined ? {} : { maxItems })
     });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeReport } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
-import { describeQueue, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
+import { describeQueue, explainRisky, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
 import type { Baseline } from "../src/tools/baseline.js";
 import type { Run } from "../src/tools/exec.js";
 import { createRunLog } from "../src/tools/log.js";
@@ -102,6 +102,34 @@ describe("crew", () => {
     const d = deps(1);
     d.item.budget.recordTirion("other", 1);
     await expect(runOne("express-json-wording", d)).rejects.toThrow("budget is used up");
+  });
+
+  it("sends risky parked upgrades down the approval route once, and leaves the others alone", async () => {
+    const d = deps();
+    const risky = { name: "send", from: "0.17.1", shipped: true, severity: "low", reason: "needs a new major" };
+    const plain = { name: "cookie", from: "0.3.1", shipped: true, severity: "low", reason: "needs a new major" };
+    const dev = { name: "ejs", from: "2.6.1", shipped: false, severity: "critical", reason: "major" };
+    const outdated = { name: "vary", from: "1.1.2", shipped: true, reason: "only a new major version is newer" };
+    const queue = { items: [], parked: [risky, plain, dev, outdated] };
+    const explain = vi.fn(async (entry: { name: string; reason: string }) =>
+      entry.name === "send" ? "send 1.x drops Node 0.10" : entry.reason
+    );
+
+    const explained = await explainRisky(queue, d, explain);
+    expect(explained.parked).toEqual([
+      { ...risky, reason: "needs a new major; Triage: send 1.x drops Node 0.10" },
+      plain,
+      dev,
+      outdated
+    ]);
+    expect(explain).toHaveBeenCalledTimes(2);
+    const log = readFileSync(d.log.textFile, "utf8");
+    expect(log).toContain("send 0.17.1: Triage handed it to a person, approval needed: send 1.x drops Node 0.10");
+    expect(log).toContain("cookie 0.3.1: needs a person: needs a new major");
+
+    // A restart reads the saved answers and asks nothing again
+    await expect(explainRisky(queue, d, explain)).resolves.toEqual(explained);
+    expect(explain).toHaveBeenCalledTimes(2);
   });
 
   it("links the pull request in the report", () => {
