@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NightshiftConfig } from "../src/config.js";
 import { openParents, preflight, type PreflightOptions } from "../src/preflight.js";
-import { run, type Run } from "../src/tools/exec.js";
+import type { Run } from "../src/tools/exec.js";
 
 let dir: string;
 beforeEach(() => {
@@ -25,7 +25,7 @@ describe("preflight", () => {
     writeFileSync(join(target, ".github", "workflows", "ci.yml"), "x");
     writeFileSync(join(dir, "baseline.json"), '{"revision":"abc"}');
     const exec: Run = async (command, args) => ({
-      stdout: command === "tirion" ? "tirion 1\n" : args[0] === "rev-parse" ? "abc\n" : "",
+      stdout: command === "tirion" ? "tirion 1\n" : command === "npm" ? "10.9.0\n" : args[0] === "rev-parse" ? "abc\n" : "",
       stderr: "",
       status: 0,
       timedOut: false
@@ -49,7 +49,7 @@ describe("preflight", () => {
   it("passes a ready machine", async () => {
     const checks = await preflight(options());
     expect(checks.filter((check) => !check.ok)).toEqual([]);
-    expect(checks).toHaveLength(13);
+    expect(checks).toHaveLength(14);
   });
 
   it("names everything that is not ready", async () => {
@@ -76,6 +76,7 @@ describe("preflight", () => {
       "Node",
       "Normal terminal",
       "Keys",
+      "npm",
       "Private state",
       "Disk space",
       "Target clone",
@@ -89,7 +90,8 @@ describe("preflight", () => {
 
   it("uses the real disk and the default Omega home", async () => {
     vi.stubEnv("HOME", dir);
-    const rest: PreflightOptions = { ...options(), exec: run };
+    // Commands stay faked: this test is about the real disk and Omega home only
+    const rest: PreflightOptions = { ...options() };
     delete rest.omegaHome;
     delete rest.freeBytes;
     const checks = await preflight(rest);

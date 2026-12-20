@@ -81,6 +81,12 @@ export async function preflight(options: PreflightOptions): Promise<Check[]> {
     return missing.length === 0 ? "all set" : fail(`missing in .env: ${missing.join(", ")}`);
   });
   await check("Tirion", async () => (await mustRun(exec, "tirion", ["--version"], { cwd: "." })).trim());
+  await check("npm", async () => {
+    const version = (await mustRun(exec, "npm", ["--version"], { cwd: "." })).trim();
+    return semver.valid(version) && semver.gte(version, "10.0.0")
+      ? version
+      : fail(`npm ${version || "unknown"} cannot resolve "$name" overrides; use the npm that ships with Node 22 (nvm use)`);
+  });
   await check("Private state", () => {
     const open = openParents(options.stateDir);
     return open.length === 0

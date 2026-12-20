@@ -36,7 +36,7 @@ Only APIs from Omega's cookbook recipes 09, 39, 41, 45 and 52 are used (AGENTS.m
 | A command or service hangs | Every command has a time limit; network calls retry with backoff; the gate wait ends after 20 minutes |
 | The crash repeats on restart | `scripts/night.sh` restarts at most 5 times per target, and never after a person stops it |
 | Money runs out | The item is parked over $1; no new item starts over $10, and the log says `BUDGET-STOP` |
-| The machine is not ready | `npm run preflight` checks 13 things before the night, including keys, Tirion, the baseline, and that Tirion's home folder is private |
+| The machine is not ready | `npm run preflight` checks 14 things before the night, including keys, Tirion, npm 10 or newer, the baseline, and that Tirion's home folder is private |
 | The machine sleeps | `caffeinate` on macOS, `systemd-inhibit` on Linux |
 
 ## Checking the work without a person
