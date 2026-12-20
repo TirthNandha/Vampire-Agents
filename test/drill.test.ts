@@ -37,6 +37,15 @@ describe("drill", () => {
     expect(() => takeSnapshot(dir)).toThrow("ended before the kill");
   });
 
+  it("reads another target's state folder", () => {
+    const state = join(dir, "state-o__r");
+    writeJsonAtomic(join(state, "current-night.json"), { date: "2026-12-19", key: "1", finished: false });
+    writeJsonAtomic(join(state, "queue-1.json"), { items: [{ id: "a", name: "qs" }] });
+    writeJsonAtomic(join(state, "items", "a.json"), { status: "parked" });
+    expect(() => takeSnapshot(dir)).toThrow("no unfinished night");
+    expect(takeSnapshot(dir, state)).toMatchObject({ finished: ["qs"] });
+  });
+
   const pr = (headRefName: string, state = "OPEN") => ({ headRefName, state });
 
   it("passes a clean resume", () => {

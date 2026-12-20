@@ -16,8 +16,8 @@ function readJson<T>(file: string): T | undefined {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : undefined;
 }
 
-export function takeSnapshot(runsDir: string): Snapshot {
-  const stateDir = join(runsDir, "state");
+/** `stateDir` is runs/state for the main target and runs/state-<owner>__<name> for the others. */
+export function takeSnapshot(runsDir: string, stateDir = join(runsDir, "state")): Snapshot {
   const night = readJson<Night & { finished: boolean }>(join(stateDir, "current-night.json"));
   if (!night || night.finished) throw new Error("no unfinished night: the crew ended before the kill");
   const jsonlFile = join(runsDir, night.date, "events.jsonl");

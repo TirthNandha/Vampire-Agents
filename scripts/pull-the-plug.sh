@@ -23,7 +23,14 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/pull-the-plug.XXXXXX") || exit 2
 if [ -z "${SKIP_BUILD:-}" ]; then
   npm run build >"$OUT/build.log" 2>&1 || { echo "build failed: $OUT/build.log"; exit 2; }
 fi
-REPO=$(node -p 'require("./nightshift.config.json").target.repo') || exit 2
+CONFIG=${NIGHTSHIFT_CONFIG:-nightshift.config.json}
+REPO=$(node -p 'require(require("path").resolve(process.argv[1])).target.repo' "$CONFIG") || exit 2
+# Each target keeps its own state folder (src/config.ts stateDirFor)
+STATE=$(node --input-type=module -e '
+  const { loadConfig, stateDirFor } = await import("./dist/config.js");
+  const file = process.argv[1];
+  console.log(stateDirFor(file, loadConfig(file).target.repo));
+' "$CONFIG") || exit 2
 # The demo has 60 slow steps; paced so that the night outlasts the latest kill by about a third
 STEP_MS=$((MAX * 1300 / 60))
 
@@ -47,11 +54,13 @@ drill() {
   if [ -n "$DEMO" ]; then
     WORK="$OUT/demo-$1"
     RUNS_DIR="$WORK/runs"
+    STATE_DIR="$RUNS_DIR/state"
   else
     WORK=$PWD
     RUNS_DIR=runs
+    STATE_DIR="$WORK/$STATE"
   fi
-  if grep -q '"finished": false' "$RUNS_DIR/state/current-night.json" 2>/dev/null; then
+  if grep -q '"finished": false' "$STATE_DIR/current-night.json" 2>/dev/null; then
     echo "FAIL: a night is already unfinished; run npm run nightshift first"
     return 1
   fi
@@ -67,9 +76,9 @@ drill() {
   fi
   wait "$pid" 2>/dev/null
   printf 'killed after %ss; ' "$wait_s"
-  node dist/drill-cli.js snapshot "$RUNS_DIR" >"$OUT/snapshot-$1.json" || return 1
+  node dist/drill-cli.js snapshot "$RUNS_DIR" "$STATE_DIR" >"$OUT/snapshot-$1.json" || return 1
   (crew) >>"$log" 2>&1 || { echo "FAIL: the restart exited $? (see $log)"; return 1; }
-  if ps -axo command= | grep -F "$WORK/runs/state/tirion-results" | grep -vq grep; then
+  if ps -axo command= | grep -F "$STATE_DIR/tirion-results" | grep -vq grep; then
     echo "FAIL: a Tirion process is still running"
     return 1
   fi
