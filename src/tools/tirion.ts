@@ -7,7 +7,7 @@ import {
   type SubagentSessionStatus
 } from "@future-agi/omega-core";
 import { randomUUID } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { Env } from "../config.js";
@@ -156,6 +156,15 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
     const [program, ...prefix] = command;
     const rustupHome = env["RUSTUP_HOME"] ?? join(homedir(), ".rustup");
     const cargoHome = env["CARGO_HOME"] ?? join(homedir(), ".cargo");
+    const toolchainsDir = join(rustupHome, "toolchains");
+    const rustBins = existsSync(toolchainsDir)
+      ? readdirSync(toolchainsDir).map((tc) => join(toolchainsDir, tc, "bin")).filter((b) => existsSync(b))
+      : [];
+    const extraPath = [
+      ...rustBins,
+      ...(existsSync(join(cargoHome, "bin")) ? [join(cargoHome, "bin")] : []),
+      ...(env["PATH"] ? [env["PATH"]] : [])
+    ].join(":");
     const profile = createShellSubagentProfile({
       id: "tirion-fixer",
       name: "Tirion",
@@ -169,7 +178,7 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
         "--mode", task.mode,
         "--access", "workspace",
         "--shell-sandbox", "required",
-        "--allow-network=github.com,registry.npmjs.org,crates.io,index.crates.io,static.crates.io",
+        "--allow-network",
         "--build-base-model", model,
         "--timeout", String(timeoutSeconds),
         "--result-file", resultFile
@@ -180,6 +189,7 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
         TIRION_HOME: home,
         // Tirion never reads the user's own home: no personal settings, caches or credentials
         HOME: home,
+        ...(extraPath ? { PATH: extraPath } : {}),
         ...(existsSync(rustupHome) ? { RUSTUP_HOME: rustupHome } : {}),
         ...(existsSync(cargoHome) ? { CARGO_HOME: cargoHome } : {}),
         ...(env["SONAR_TOKEN"] ? { SONAR_TOKEN: env["SONAR_TOKEN"], SONAR_ORG: env["SONAR_ORG"] ?? "" } : {})

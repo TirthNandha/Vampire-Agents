@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { SpendEntry } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor, type Env } from "./config.js";
 import type { Queue } from "./queue.js";
@@ -66,12 +66,21 @@ const DEFAULT_FI_PROJECT = "Vampires-Agents-NightShift";
  * name when unset. When `FI_API_KEY` and `FI_SECRET_KEY` are present, `@future-agi/omega-core`
  * automatically streams `AGENT`, `LLM`, `TOOL` and `CHAIN` traceAI spans to Future AGI Cloud.
  */
+/** Ensures `<stateDir>/omega-traces.json` exists as a valid JSON array so `omega trace list` never hits ENOENT. */
+export function ensureTraceFile(traceFile: string): void {
+  if (existsSync(traceFile)) return;
+  mkdirSync(dirname(traceFile), { recursive: true });
+  writeFileSync(traceFile, "[]\n");
+}
+
 export function configureOmegaTracing(
   targetEnv: Record<string, string | undefined>,
   stateDir: string
 ): FutureAgiStatus {
   targetEnv["FI_PROJECT_NAME"] ||= DEFAULT_FI_PROJECT;
-  targetEnv["OMEGA_TRACE_FILE"] ||= join(stateDir, "omega-traces.json");
+  const traceFile = targetEnv["OMEGA_TRACE_FILE"] || join(stateDir, "omega-traces.json");
+  targetEnv["OMEGA_TRACE_FILE"] = traceFile;
+  ensureTraceFile(traceFile);
   return describeFutureAgi(targetEnv);
 }
 

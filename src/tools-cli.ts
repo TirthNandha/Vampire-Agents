@@ -1,7 +1,8 @@
 // Thin entry point for `npm run reset` and `npm run init-target`.
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { loadConfig, runsDirFor, stateDirFor } from "./config.js";
+import { ensureTraceFile } from "./dashboard.js";
 import { initTarget } from "./init-target.js";
 import { preflight } from "./preflight.js";
 import { reset } from "./reset.js";
@@ -22,9 +23,11 @@ if (command === "preflight") {
 } else if (command === "status") {
   const show = (file: string) => {
     const { target } = loadConfig(file, env);
+    const stateDir = stateDirFor(file, target.repo);
+    if (existsSync(stateDir)) ensureTraceFile(join(stateDir, "omega-traces.json"));
     return nightStatus({
       runsDir: runsDirFor(file, target.repo),
-      stateDir: stateDirFor(file, target.repo),
+      stateDir,
       repo: target.repo,
       configFile: basename(file)
     });
