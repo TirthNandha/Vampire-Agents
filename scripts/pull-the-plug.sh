@@ -26,7 +26,7 @@ fi
 CONFIG=${NIGHTSHIFT_CONFIG:-nightshift.config.json}
 REPO=$(node -p 'require(require("path").resolve(process.argv[1])).target.repo' "$CONFIG") || exit 2
 # Each target keeps its own logs and state folders (src/config.ts runsDirFor, stateDirFor)
-RUNS=$(node --input-type=module -e '
+TARGET_RUNS=$(node --input-type=module -e '
   const { loadConfig, runsDirFor } = await import("./dist/config.js");
   const file = process.argv[1];
   console.log(runsDirFor(file, loadConfig(file).target.repo));
@@ -62,7 +62,7 @@ drill() {
     STATE_DIR="$RUNS_DIR/state"
   else
     WORK=$PWD
-    RUNS_DIR="$WORK/$RUNS"
+    RUNS_DIR="$WORK/$TARGET_RUNS"
     STATE_DIR="$WORK/$STATE"
   fi
   if grep -q '"finished": false' "$STATE_DIR/current-night.json" 2>/dev/null; then
