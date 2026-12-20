@@ -19,8 +19,17 @@ export function workspaceManifests(dir: string): string[] {
   const roots = new Set<string>(["apps", "packages"]);
   const wsFile = join(dir, "pnpm-workspace.yaml");
   if (existsSync(wsFile)) {
-    for (const match of readFileSync(wsFile, "utf8").matchAll(/^\s*-\s*["']?([^"'*\s]+)\/\*/gm)) {
-      if (match[1]) roots.add(match[1]);
+    for (const rawLine of readFileSync(wsFile, "utf8").split("\n")) {
+      const item = rawLine.trim();
+      if (!item.startsWith("-")) continue;
+      let cleaned = item.slice(1).trim();
+      if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+        cleaned = cleaned.slice(1, -1);
+      }
+      if (cleaned.endsWith("/*")) {
+        const group = cleaned.slice(0, -2).trim();
+        if (group && !group.includes("*")) roots.add(group);
+      }
     }
   }
   for (const group of roots) {

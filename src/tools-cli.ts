@@ -36,7 +36,7 @@ if (command === "preflight") {
   if (!env["NIGHTSHIFT_CONFIG"]) {
     const others = readdirSync(".")
       .filter((name) => /^nightshift\..+\.config\.json$/.test(name) && name !== basename(configFile))
-      .sort();
+      .sort((a, b) => a.localeCompare(b));
     for (const other of others) {
       try {
         blocks.push(show(other));
