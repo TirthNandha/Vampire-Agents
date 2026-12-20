@@ -63,6 +63,31 @@ describe("createSonar", () => {
     ]);
   });
 
+  it("lists uncovered and duplicated new lines by file when a gate fails on coverage or duplication", async () => {
+    const { api } = sonar({
+      "measures/component_tree": {
+        components: [
+          {
+            key: "o_r:lib/a.js",
+            path: "lib/a.js",
+            measures: [
+              { metric: "new_uncovered_lines", period: { value: "6" } },
+              { metric: "new_duplicated_lines", period: { value: "0" } }
+            ]
+          },
+          {
+            key: "o_r:lib/b.js",
+            measures: [{ metric: "new_duplicated_lines", value: "14" }]
+          }
+        ]
+      }
+    });
+    await expect(api.qualityGaps?.(7)).resolves.toEqual([
+      "lib/a.js: 6 uncovered new line(s)",
+      "lib/b.js: 14 duplicated new line(s)"
+    ]);
+  });
+
   it("retries and then fails on an error answer", async () => {
     const server = fake({}, 500);
     const api = createSonar({ projectKey: "o_r", fetch: server.fetch, retries: { attempts: 2, backoffMs: 1 } });

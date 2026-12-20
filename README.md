@@ -116,7 +116,7 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 
 ## Results so far
 
-- [Pull-the-plug drills](notes/pull-the-plug-results.md): 10 of 10 passed on the keyless demo.
+- [Pull-the-plug drills](notes/pull-the-plug-results.md): 10 of 10 passed on the keyless demo, plus a live `kill -9` mid-edit on a real headless Tirion `--mode build` run (`stopped 1 left-over process(es), 1 Tirion run(s) cut off`, 0 duplicate PRs).
 - Real pull requests on the Express target: [express-nightshift pulls](https://github.com/TirthNandha/express-nightshift/pulls).
 - SonarQube Cloud: [this repo](https://sonarcloud.io/summary/overall?id=TirthNandha_Vampires-Agents), [the target](https://sonarcloud.io/summary/overall?id=TirthNandha_express-nightshift).
 - Six-hour unattended run: **not done yet**. Link its log here afterwards.
@@ -125,8 +125,7 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 
 - npm projects on GitHub only. No yarn, pnpm or workspaces.
 - Major upgrades and runtime jumps are not attempted.
-- The test guard catches deleted, skipped and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
-- A real Tirion run has not been killed midway on purpose; the drills use a stand-in for Tirion.
+- The test guard catches deleted, skipped, commented-out and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
 - With the `command` test runner the whole suite is one result, so any failure counts as new.
 - Real items took about 1 to 7 minutes and $0.17 to $1.07 each. A small queue will not fill six hours.
 

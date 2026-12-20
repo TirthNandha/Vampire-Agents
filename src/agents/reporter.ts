@@ -298,6 +298,10 @@ export function buildReport(input: ReportInput): Report {
     { title: "Tried and failed", bullets: failed },
     { title: "Unfinished", bullets: of(states, "running").map((s) => subject(s, item(s))) },
     { title: "Not urgent", bullets: quiet.map((e) => [...parkedLine(e), e.shipped ? "" : " (never ships)"]) },
+    {
+      title: "Runtime health",
+      bullets: (queue.runtimeHealth ?? []).map((line) => [line, " (", { text: "endoflife.date", url: "https://endoflife.date/nodejs" }, ")"])
+    },
     { title: "Night stats", bullets: stats(input) }
   ];
   return {
@@ -308,7 +312,9 @@ export function buildReport(input: ReportInput): Report {
     tiles: tiles(input),
     // Empty optional sections stay off the page; the required ones say "Nothing."
     sections: sections.filter(
-      (section) => !(section.title === "Unfinished" || section.title === "Awards of the night") || section.bullets.length > 0
+      (section) =>
+        !(section.title === "Unfinished" || section.title === "Awards of the night" || section.title === "Runtime health") ||
+        section.bullets.length > 0
     )
   };
 }

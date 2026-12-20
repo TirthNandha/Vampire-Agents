@@ -12,6 +12,8 @@ export interface TriageDeps {
   /** The installed target checkout Tirion reads in ask mode. */
   targetDir: string;
   tasksDir: string;
+  /** Level-3 dynamic runtime evidence from V8 / `c8 --exclude-node-modules=false` coverage. */
+  runtime?: (packageName: string) => Promise<string | undefined>;
 }
 
 export interface TriageResult {
@@ -84,18 +86,21 @@ export async function triageItem(item: QueueItem, deps: TriageDeps): Promise<Tri
   const unknown = (why: string): TriageResult => ({ verdict: "reachable", reason: `not checked (${why})` });
   if (deps.budget.remainingUsd(item.id) <= 0) return unknown("no budget left");
 
-  const prompt = renderTask(join(deps.tasksDir, "reachability.md"), {
-    name: item.name,
-    from: item.from,
-    chains: item.chains.join("; "),
-    advisories: item.advisories.map((a) => `- ${a.severity}: ${a.title} (${a.url}, affects ${a.range})`).join("\n")
-  });
+  const runtimeEvidence = deps.runtime ? await deps.runtime(item.name).catch(() => undefined) : undefined;
+  const runtimeNote = runtimeEvidence ? `\nDynamic runtime coverage (Level 3): ${runtimeEvidence}` : "";
+  const prompt =
+    renderTask(join(deps.tasksDir, "reachability.md"), {
+      name: item.name,
+      from: item.from,
+      chains: item.chains.join("; "),
+      advisories: item.advisories.map((a) => `- ${a.severity}: ${a.title} (${a.url}, affects ${a.range})`).join("\n")
+    }) + runtimeNote;
   const run = await deps.tirion.run({ itemId: item.id, prompt, mode: "ask" }, deps.targetDir);
   deps.budget.recordTirion(item.id, run.costUsd);
   if (!run.ok) return unknown(run.error ?? `Tirion ${run.status}`);
 
   try {
-    const answer = await askAgent(item.id, `${facts(item)}\n\nFindings:\n${run.finalText}`, deps);
+    const answer = await askAgent(item.id, `${facts(item)}${runtimeNote}\n\nFindings:\n${run.finalText}`, deps);
     if (answer.blocked) {
       const why = answer.handoffReason ?? "Triage asked for a person";
       return { verdict: "reachable", reason: why, park: why };

@@ -17,20 +17,27 @@ export interface PlanDeps {
   stateDir: string;
   /** Unset leaves the failing tests alone; only new failures count. */
   baselineFix?: { id: string; name: string } | undefined;
+  /** Optional runtime end-of-life check against endoflife.date. */
+  checkEol?: () => Promise<string[]>;
 }
 
 const queueFile = (stateDir: string) => join(stateDir, "queue.json");
 
 /** Scout, then the ranked queue. It costs nothing: no model is called. */
 export async function planQueue(deps: PlanDeps): Promise<Queue> {
-  const { targetDir, baseline, exec, stateDir, baselineFix } = deps;
+  const { targetDir, baseline, exec, stateDir, baselineFix, checkEol } = deps;
   const report = await scout({ dir: targetDir, exec });
   const queue = await buildQueue(report, {
     node: baseline.node,
     ...(baselineFix ? { baselineFix, baselineFailures: baseline.tests.failing } : {}),
     engineOf: (name, version) => nodeEngineOf({ dir: targetDir, exec, name, version })
   });
-  const ranked = { items: rankQueue(queue.items), parked: queue.parked };
+  const runtimeHealth = checkEol ? await checkEol() : undefined;
+  const ranked: Queue = {
+    items: rankQueue(queue.items),
+    parked: queue.parked,
+    ...(runtimeHealth && runtimeHealth.length > 0 ? { runtimeHealth } : {})
+  };
   writeJsonAtomic(queueFile(stateDir), ranked);
   return ranked;
 }
@@ -39,7 +46,8 @@ export function describeQueue(queue: Queue): string {
   return [
     `${queue.items.length} items to attempt, ${queue.parked.length} parked`,
     ...queue.items.map((item) => `  ${item.id}: ${item.from} -> ${item.to} (${item.severity ?? item.kind})`),
-    ...queue.parked.map((item) => `  parked ${item.name} ${item.from}: ${item.reason}`)
+    ...queue.parked.map((item) => `  parked ${item.name} ${item.from}: ${item.reason}`),
+    ...(queue.runtimeHealth ?? []).map((line) => `  runtime ${line}`)
   ].join("\n");
 }
 

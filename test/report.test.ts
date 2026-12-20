@@ -73,7 +73,18 @@ describe("morning report", () => {
     expect(text).toContain("4 Tirion runs, $1.50 of $10.00 spent");
     // A claim with no link is reworded
     expect(text).toContain("lint reported ok");
+    expect(text).not.toContain("## Runtime health");
     expect(unbackedClaims(text)).toEqual([]);
+
+    const withEol = toMarkdown(
+      buildReport({
+        ...input,
+        queue: { ...input.queue, runtimeHealth: ["package.json#engines.node includes Node >= 0.10.0 (Node 0.10 reached end-of-life)"] }
+      })
+    );
+    expect(withEol).toContain("## Runtime health");
+    expect(withEol).toContain("[endoflife.date](https://endoflife.date/nodejs)");
+    expect(unbackedClaims(withEol)).toEqual([]);
   });
 
   it("casts each role from the night's facts only", () => {

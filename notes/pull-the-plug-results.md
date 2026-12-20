@@ -23,5 +23,4 @@ Every run logged a `RESUME` line, skipped the finished items, finished all 12 an
 | --- | --- |
 | Killed after 308 s, waiting for CI | PASS. It exposed a chance test failure and repeated steps, both since fixed. |
 | Planned kill at 429 s | FAIL: the night finished its new items after 318 s, so nothing was interrupted. |
-
-Not yet tried on the real crew: a kill during a real Tirion run.
+| Killed after 195 s during a **real** headless Tirion `--mode build` (`gemini-4-neon`) fix on `body-parser 1.19.0 -> 1.20.9` (20 Dec 2026) | **PASS.** Confirmed detached `tirion` (PID 488292) outlived `SIGKILL` of the crew (PID 483546). On restart, the crew logged `RESUME unfinished night found; stopped 1 left-over process(es), 1 Tirion run(s) cut off`, skipped finished item 1 (`express.json() error wording`), skipped already-finished `triage` and `test` steps on item 2, re-ran `fix` cleanly (`1151/1155 passing`), opened 1 PR per branch (0 duplicates), and left 0 lingering Tirion processes. |

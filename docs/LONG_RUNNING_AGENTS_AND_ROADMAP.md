@@ -76,12 +76,12 @@ flowchart LR
 | **8. Earlier same-day reliability & rule fixes** | `src/workflows/night.ts`, `src/tools/tirion.ts`, `src/tools/fixer.ts`, `src/preflight.ts`, `src/crew.ts`, `scripts/night.sh`, `src/status.ts` | Off-recipe Omega APIs, dependency tampering by Fixer, shared user `HOME` in Tirion sandbox, npm < 10 `$name` override failures, Linux sleep inhibition, risky approval handoffs, and live observability. | Rewritten to cookbook-only Omega APIs; Fixer blocks `package.json`/lockfile edits; isolated `0700` `HOME`; bundled `npm` 10; `systemd-inhibit`; `explainRisky`; `npm run status`. |
 | **9. Transitive range overrides & lockfile-heavy fixer diffs (F2, F3)** | `src/tools/git.ts`, `src/workflows/item.ts`, `test/tools/git.test.ts`, `test/workflows/item.test.ts` | Exact `pkg@ver` overrides missed parent range specs (`~1.0.1`, `2 \|\| 3`), leaving `minimatch`, `on-headers` and `rimraf` stuck; 8 KB raw diff slices hid `lib/` behind `package-lock.json`. | `majorRange` escalates stuck transitive overrides to `pkg@^major.0.0` and overrides transitive `outdated` packages; `relevantDiff` strips lockfile sections before slicing to 8,000 chars. |
 | **10. Cross-night transient parks, 6-hour watch & report parity (F1, F5)** | `src/watch.ts`, `src/workflows/night.ts`, `src/session.ts`, `src/agents/reporter.ts`, `src/report/validate.ts`, `src/crew.ts`, `src/main.ts` | Transiently parked items stayed skipped on new nights; single small targets ended in ~30 min; `nightshift report` omitted saved risky handoffs and dropped trailer notes on first guardrail slip. | `isTransientPark` retries transient parks on fresh nights; `NIGHTSHIFT_MIN_HOURS` runs `runWatch` patrol across 6+ hours; `applySavedRisky` & 2-try `shiftNote` keep rebuilt reports complete. |
+| **11. Coverage/duplication Sonar fixes, Level-3 V8 reachability, Node EOL & Ubuntu `runs/` permissions (F4, F6, F7)** | `src/tools/sonar.ts`, `src/workflows/item.ts`, `src/tools/reachability.ts`, `src/agents/triage.ts`, `src/tools/eol.ts`, `src/tools/tirion.ts` | Coverage-only / duplication-only gate failures returned 0 rule issues and skipped `sonar-fix`; Triage lacked dynamic `node_modules` execution evidence; EOL target Node versions were unreported; Ubuntu `umask 0002` created group-writable `runs/` folders. | `sonar.qualityGaps` queries `measures/component_tree` for uncovered/duplicated new lines; `collectRuntimeCoverage` captures V8 / `c8 --exclude-node-modules=false` execution per package; `checkNodeEol` checks `endoflife.date` and renders `Runtime health`; `createTirionRunner` strips `go-w` on `dirname(stateDir)`. |
 
 ### 2.2 Remaining Known Limits
 
-1. **Coverage-only / duplication-only Sonar gate failures (`src/workflows/item.ts`):** `sonar-fix` exits early when `sonar.issues(pr.number)` returns `0` issues, even when `state.gate.failed` reports `new_coverage < 80%` or `new_duplicated_lines_density > 3%` (see **F4**).
-2. **Assertion weakening inside added lines & `command` runner granularity:** `checkIntegrity` cannot prove semantically whether an added helper line weakens an assertion (mitigated by holding any modified existing test file as a `needs_human` draft), and the generic `command` test runner treats the entire test command as 1 pass/fail unit.
-3. **Optional dynamic coverage & EOL telemetry:** Level-3 `c8` dynamic `node_modules` execution reachability and `endoflife.date` runtime EOL warnings remain optional stretch enhancements (**F6**, **F7**).
+1. **Assertion weakening inside added lines & `command` runner granularity:** `checkIntegrity` cannot prove semantically whether an added helper line weakens an assertion (mitigated by holding any modified existing test file as a `needs_human` draft), and the generic `command` test runner treats the entire test command as 1 pass/fail unit.
+2. **Ecosystem scope:** npm projects on GitHub only (no yarn, pnpm, or monorepo workspaces), and major-version upgrades remain intentionally parked for human planning.
 
 ---
 
@@ -138,13 +138,15 @@ flowchart LR
 - [x] Flush state writes to disk with `fsyncSync` before atomic rename (`src/state/atomic.ts`).
 - [x] Isolate Tirion in a `0700` private `HOME` / `TIRION_HOME` without `GITHUB_TOKEN`, bundle `npm` 10, inhibit sleep on macOS & Linux, and expose `npm run status`.
 
-### B. Features Introduced & Remaining Optional Stretch Items
+### B. Features Introduced & Stretch Items Completed
 - [x] **F1:** Opt-in continuous Night-Watch / PR Babysitter patrol loop (`NIGHTSHIFT_MIN_HOURS` / `NIGHTSHIFT_WATCH_MINUTES` in `src/watch.ts`) — promotes late-finishing CI/SonarQube PRs, detects base-branch moves & newly unlocked items, and retries transient parks across **6+ continuous hours** without fake `sleep` padding.
 - [x] **F2:** Major-floor transitive npm `overrides` escalation & transitive `outdated` override support (`majorRange` in `src/tools/git.ts` for `minimatch`, `on-headers`, `rimraf`).
 - [x] **F3:** Lockfile-filtered diff preview (`relevantDiff` in `src/workflows/item.ts`) stripping `package-lock.json` / `npm-shrinkwrap.json` from the 8,000-char Fixer prompt window.
+- [x] **F4:** Coverage-only / duplication-only quality-gate fixes (`sonar.qualityGaps` via `api/measures/component_tree` in `src/tools/sonar.ts` + `sonar-fix` in `src/workflows/item.ts`).
 - [x] **F5:** Cross-night auto-retry for transient-parked items (`isTransientPark` in `src/workflows/night.ts`) when starting a fresh night, plus standalone report rebuild parity (`applySavedRisky` + 2-try self-correcting `shiftNote`).
-- [ ] **F4:** Support coverage-only / duplication-only quality-gate fixes in `sonar-fix` when `sonar.issues` returns `0` issues.
-- [ ] **F6 / F7:** Add `c8` dynamic runtime reachability (Level 3) and `endoflife.date` Node EOL checks.
+- [x] **F6:** Level-3 dynamic runtime reachability (`collectRuntimeCoverage` via `c8 --exclude-node-modules=false` / Node V8 coverage in `src/tools/reachability.ts`, cached per revision and fed into `triageItem`).
+- [x] **F7:** Node.js end-of-life (EOL) check against `endoflife.date` (`src/tools/eol.ts`), reading `package.json`, `.nvmrc`, `.travis.yml`, `appveyor.yml`, and `.github/workflows/*.yml`, and rendering `## Runtime health` in the morning report.
+- [x] **Live Real-Tirion `kill -9` Drill:** Executed against real headless Tirion `--mode build` (`gemini-4-neon`) mid-edit on `body-parser`; verified detached Tirion orphan cleanup, session charge, finished-step skipping, and 0 duplicate PRs (`notes/pull-the-plug-results.md`).
 
 ### C. Pre-Flight & Official 6-Hour Unattended Overnight Run Checklist
 - [ ] Ensure enough work is queued for **6+ continuous hours** (either reset Express via `npm run reset -- --close-prs` + add additional old-release forks with `docs/OTHER_REPO.md`, or enable F1 watch mode).

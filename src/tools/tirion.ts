@@ -7,8 +7,8 @@ import {
   type SubagentSessionStatus
 } from "@future-agi/omega-core";
 import { randomUUID } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import type { Env } from "../config.js";
 import { writeJsonAtomic } from "../state/atomic.js";
 
@@ -129,6 +129,15 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   }
   // Private: it holds Tirion's raw results, which may include unredacted output
   const stateDir = resolve(options.stateDir);
+  // Ubuntu's default umask creates `runs/` group-writable (0775); strip go-w so Tirion accepts a home below it
+  const parent = dirname(stateDir);
+  if (existsSync(parent) && (statSync(parent).mode & 0o1000) === 0) {
+    try {
+      chmodSync(parent, statSync(parent).mode & ~0o022);
+    } catch {
+      // owned by another account; preflight reports it
+    }
+  }
   const results = join(stateDir, "tirion-results");
   // Tirion gets its own home, so the crew never depends on the user's personal settings
   const home = join(stateDir, "tirion-home");

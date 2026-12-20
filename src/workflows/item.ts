@@ -222,8 +222,13 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
       const pr = state.pr as PullRequest;
       if (!(await done(state, SONAR_SUBJECT))) {
         const issues = await sonar.issues(pr.number);
-        if (issues.length === 0) return;
         const describe = (i: SonarIssue) => `${i.rule} ${i.file}:${i.line ?? "?"} ${i.message}`;
+        const targets = issues.map(describe);
+        if (targets.length === 0 && sonar.qualityGaps && state.gate.failed.some((c) => /coverage|duplicated/i.test(c))) {
+          const gaps = await sonar.qualityGaps(pr.number);
+          targets.push(...(gaps.length > 0 ? gaps : state.gate.failed));
+        }
+        if (targets.length === 0) return;
         const conditions = state.gate.failed.join("\n");
         const result = await fix({
           item,
@@ -236,14 +241,14 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
               from: item.from,
               to: item.to,
               conditions,
-              issues: issues.map((i) => `- ${describe(i)}`).join("\n"),
+              issues: targets.map((t) => `- ${t}`).join("\n"),
               note
             }),
           deps: fixDeps
         });
         if (!result.ok) return log("sonar-fix", `no fix: ${result.reason}`);
-        state.sonarFixed = issues.map(describe);
-        log("sonar-fix", `fixed ${issues.length} issue(s)`);
+        state.sonarFixed = targets;
+        log("sonar-fix", `fixed ${targets.length} issue(s)`);
       }
       await github.push(worktree, item.branch);
       await waitForGate(state);

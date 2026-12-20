@@ -1,12 +1,13 @@
 // Stands in for the Tirion CLI in tests. The prompt on stdin picks the behaviour.
 /* global setInterval */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { Buffer } from "node:buffer";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 
 const args = process.argv.slice(2);
 const resultFile = args[args.indexOf("--result-file") + 1];
-const prompt = readFileSync(0, "utf8");
+const prompt = Buffer.concat(await Array.fromAsync(process.stdin)).toString("utf8");
 
 function finish(result, code) {
   writeFileSync(resultFile, JSON.stringify(result));

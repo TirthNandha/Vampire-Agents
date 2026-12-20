@@ -87,6 +87,16 @@ describe("triage", () => {
     expect(d.budget.itemUsd(item.id)).toBeGreaterThanOrEqual(0.1);
   });
 
+  it("passes Level-3 dynamic runtime coverage evidence to both Tirion and the Triage agent", async () => {
+    const d = {
+      ...deps('{"verdict":"reachable","reason":"executed at runtime"}'),
+      runtime: async (name: string) => `${name} executed in lib/parse.js (functions called: parse)`
+    };
+    await expect(triageItem(item, d)).resolves.toEqual({ verdict: "reachable", reason: "executed at runtime" });
+    expect(tasks[0]?.prompt).toContain("Dynamic runtime coverage (Level 3): qs executed in lib/parse.js");
+    expect(JSON.stringify(requests[0]?.messages)).toContain("Dynamic runtime coverage (Level 3): qs executed in lib/parse.js");
+  });
+
   it("parks an item the agent hands to a person, without waiting for one", async () => {
     const result = await triageItem(item, deps({ handoff: "changes parsing" }));
     expect(result).toEqual({ verdict: "reachable", reason: "changes parsing", park: "changes parsing" });

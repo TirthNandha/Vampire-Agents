@@ -10,11 +10,13 @@ import type { Queue } from "./queue.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
 import { acquireLock, type Night } from "./state/night.js";
 import type { Baseline } from "./tools/baseline.js";
+import { checkNodeEol } from "./tools/eol.js";
 import { mustRun, run } from "./tools/exec.js";
 import { createRepo } from "./tools/git.js";
 import { createGitHub } from "./tools/github.js";
 import { createRunLog, redact, secretsFrom, timestamp, type RunLog } from "./tools/log.js";
 import { stopRecorded, trackedRun } from "./tools/processes.js";
+import { collectRuntimeCoverage, describeRuntimeCoverage, type RuntimePackageCoverage } from "./tools/reachability.js";
 import { createSonar } from "./tools/sonar.js";
 import { runTests } from "./tools/tests.js";
 import { createTirionRunner } from "./tools/tirion.js";
@@ -33,7 +35,12 @@ function setup() {
   const baseline = JSON.parse(readFileSync(config.baselineFile as string, "utf8")) as Baseline;
   const exec = trackedRun(join(stateDir, "children"), run);
   const { path: targetDir, baselineFix } = config.target;
-  return { config, baseline, exec, planDeps: { targetDir, baseline, exec, stateDir, baselineFix } };
+  return {
+    config,
+    baseline,
+    exec,
+    planDeps: { targetDir, baseline, exec, stateDir, baselineFix, checkEol: () => checkNodeEol({ dir: targetDir }) }
+  };
 }
 
 function endOnCrash(log: RunLog) {
@@ -83,6 +90,19 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
   };
   await fetchBase();
 
+  let runtimePromise: Promise<Record<string, RuntimePackageCoverage>> | undefined;
+  const runtime = async (packageName: string) => {
+    runtimePromise ??= collectRuntimeCoverage({
+      dir: target.path,
+      exec,
+      ...(target.tests ? { runner: target.tests } : {}),
+      stateDir,
+      revision: baseline.revision
+    });
+    const map = await runtimePromise;
+    return describeRuntimeCoverage(packageName, map[packageName]);
+  };
+
   const items = {
     log,
     stateDir,
@@ -91,7 +111,8 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
       budget,
       agent: createAgentModel({ apiKey: env["GEMINI_API_KEY"] }),
       targetDir: target.path,
-      tasksDir
+      tasksDir,
+      runtime
     },
     item: {
       repo,

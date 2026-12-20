@@ -178,6 +178,14 @@ describe("runItem", () => {
     expect(calls.filter((call) => call === "push")).toHaveLength(2);
   });
 
+  it("gives coverage or duplication gaps to Tirion when the gate failed with zero rule issues", async () => {
+    const d = deps({ gates: [ERROR, OK], issues: 0 });
+    d.sonar.qualityGaps = async () => ["lib/a.js: 8 uncovered new line(s)"];
+    const state = await runItem(item, triage, d);
+    expect(state).toMatchObject({ status: "ready", sonarFixed: ["lib/a.js: 8 uncovered new line(s)"] });
+    expect(calls.filter((call) => call === "push")).toHaveLength(2);
+  });
+
   it.each([
     [{ gates: [ERROR] }, "quality gate failed: new_coverage"],
     [{ gates: [ERROR], issues: 0 }, "quality gate failed"],

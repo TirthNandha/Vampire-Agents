@@ -36,6 +36,8 @@ export interface ParkedItem {
 export interface Queue {
   items: QueueItem[];
   parked: ParkedItem[];
+  /** End-of-life Node.js runtime findings from endoflife.date. */
+  runtimeHealth?: string[];
 }
 
 export type Verdict = "reachable" | "not_reachable";

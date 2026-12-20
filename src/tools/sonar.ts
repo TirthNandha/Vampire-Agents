@@ -22,6 +22,8 @@ export interface Sonar {
   /** Undefined until SonarQube has analysed this exact commit of the pull request. */
   gate(pullRequest: number, sha: string): Promise<Gate | undefined>;
   issues(pullRequest: number): Promise<SonarIssue[]>;
+  /** Files with uncovered or duplicated new lines on a pull request, when the gate failed without rule issues. */
+  qualityGaps?(pullRequest: number): Promise<string[]>;
 }
 
 export type Fetch = (url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => Promise<Response>;
@@ -84,6 +86,34 @@ export function createSonar(options: {
         line,
         severity
       }));
+    },
+
+    async qualityGaps(pullRequest) {
+      const { components = [] } = await get<{
+        components?: {
+          key: string;
+          path?: string;
+          measures?: { metric: string; value?: string; period?: { value?: string } }[];
+        }[];
+      }>("measures/component_tree", {
+        component: projectKey,
+        pullRequest: String(pullRequest),
+        metricKeys: "new_uncovered_lines,new_duplicated_lines",
+        strategy: "leaves",
+        ps: "100"
+      });
+      const gaps: string[] = [];
+      for (const entry of components) {
+        const file = entry.path ?? entry.key.slice(entry.key.indexOf(":") + 1);
+        for (const measure of entry.measures ?? []) {
+          const count = Number(measure.period?.value ?? measure.value ?? 0);
+          if (count > 0) {
+            const kind = measure.metric === "new_uncovered_lines" ? "uncovered new line(s)" : "duplicated new line(s)";
+            gaps.push(`${file}: ${count} ${kind}`);
+          }
+        }
+      }
+      return gaps;
     }
   };
 }
