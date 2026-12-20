@@ -27,6 +27,7 @@ if (prompt === "hang") {
     prompt,
     cwd: process.cwd(),
     home: process.env.TIRION_HOME,
+    userHome: process.env.HOME,
     sonarOrg: process.env.SONAR_ORG,
     hasKey: Boolean(process.env.GEMINI_API_KEY),
     sawParentSecret: Boolean(process.env.PARENT_SECRET)

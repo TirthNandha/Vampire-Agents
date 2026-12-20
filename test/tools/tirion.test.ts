@@ -56,6 +56,8 @@ describe("createTirionRunner", () => {
       prompt: "fix the tests",
       cwd: dir,
       home: join(dir, "state", "tirion-home"),
+      // Not the user's home: Tirion sees none of their settings, caches or credentials
+      userHome: join(dir, "state", "tirion-home"),
       hasKey: true,
       sawParentSecret: false
     });

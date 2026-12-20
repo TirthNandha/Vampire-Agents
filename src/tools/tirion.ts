@@ -155,6 +155,8 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
         env: {
           GEMINI_API_KEY: key,
           TIRION_HOME: home,
+          // Tirion never reads the user's own home: no personal settings, caches or credentials
+          HOME: home,
           ...(env["SONAR_TOKEN"] ? { SONAR_TOKEN: env["SONAR_TOKEN"], SONAR_ORG: env["SONAR_ORG"] ?? "" } : {})
         },
         timeoutMs: (timeoutSeconds + graceSeconds) * 1000
