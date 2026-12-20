@@ -251,6 +251,23 @@ describe("runItem", () => {
     expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("1 tests still fail") });
   });
 
+  it("survives a transient error while polling the gate and releases the worktree at the end", async () => {
+    const d = deps({ gates: [OK] });
+    let released: string | undefined;
+    d.repo.release = (worktree) => {
+      released = worktree;
+    };
+    let gateChecks = 0;
+    d.sonar.gate = async () => {
+      if (++gateChecks === 1) throw new Error("SonarQube 503");
+      return OK;
+    };
+    const state = await runItem(item, triage, d);
+    expect(state.status).toBe("ready");
+    expect(logs).toContainEqual(expect.stringContaining("waiting after a check error: SonarQube 503"));
+    expect(released).toBe(dir);
+  });
+
   it("parks the item, not the night, when a step throws", async () => {
     const state = await runItem(item, triage, deps({ pushFails: true }));
     expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("push refused") });

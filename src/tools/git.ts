@@ -20,6 +20,8 @@ export interface Repo {
   subjects(worktree: string): Promise<string[]>;
   /** Throws away changes in a night-shift worktree since `to`, left by a crash or a rejected fix. */
   discard(worktree: string, to?: string): Promise<void>;
+  /** Frees node_modules once an item finishes, so dozens of worktrees cannot fill the disk overnight. */
+  release?(worktree: string): Promise<void> | void;
 }
 
 export function createRepo(options: {
@@ -92,7 +94,14 @@ export function createRepo(options: {
     subjects: async (worktree) =>
       (await git(worktree, "log", "--format=%s", `${baseRef}..HEAD`)).split("\n").filter(Boolean),
 
-    discard
+    discard,
+
+    release(worktree) {
+      if (!worktree.startsWith(worktreesDir)) {
+        throw new UpgradeError(`refusing to clean outside ${worktreesDir}`);
+      }
+      rmSync(join(worktree, "node_modules"), { recursive: true, force: true });
+    }
   };
 }
 

@@ -48,6 +48,9 @@ export interface TirionRunnerOptions {
   timeoutSeconds: number;
   /** Extra time for Tirion to write its result after its own timeout, before it is killed. */
   graceSeconds?: number;
+  /** Retries when Tirion exits 75 because the provider connection dropped. */
+  connectionRetries?: number;
+  retryBackoffMs?: number;
   command?: readonly [string, ...string[]];
   model?: string;
 }
@@ -111,7 +114,15 @@ function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): 
 
 /** Runs Tirion headless and records every run as an Omega subagent session. */
 export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
-  const { env, timeoutSeconds, graceSeconds = 30, command = ["tirion"], model = FIXER_MODEL } = options;
+  const {
+    env,
+    timeoutSeconds,
+    graceSeconds = 30,
+    connectionRetries = 2,
+    retryBackoffMs = 2000,
+    command = ["tirion"],
+    model = FIXER_MODEL
+  } = options;
   const key = env["GEMINI_API_KEY"];
   if (!key) {
     throw new Error("GEMINI_API_KEY is not set");
@@ -130,46 +141,58 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   // Sessions a dead crew left open that were already charged, so a second restart does not charge them again
   const sweptFile = join(stateDir, "swept-sessions.json");
 
+  const runOnce = async (task: TirionTask, worktree: string): Promise<TirionRun> => {
+    const resultFile = join(results, `${task.itemId.replaceAll(/[^\w.-]/g, "_")}-${randomUUID()}.json`);
+    const [program, ...prefix] = command;
+    const profile = createShellSubagentProfile({
+      id: "tirion-fixer",
+      name: "Tirion",
+      command: program,
+      // The prompt goes to stdin ("--prompt -"), so it never shows up in the process list
+      args: [
+        ...prefix,
+        "--prompt", "-",
+        "--format", "result-json",
+        "--prompt-permission-mode", "fail-on-ask",
+        "--mode", task.mode,
+        "--access", "workspace",
+        "--shell-sandbox", "required",
+        "--build-base-model", model,
+        "--timeout", String(timeoutSeconds),
+        "--result-file", resultFile
+      ],
+      // The SonarQube pair is for Tirion's read-only SonarQube tools; no other secret is passed
+      env: {
+        GEMINI_API_KEY: key,
+        TIRION_HOME: home,
+        // Tirion never reads the user's own home: no personal settings, caches or credentials
+        HOME: home,
+        ...(env["SONAR_TOKEN"] ? { SONAR_TOKEN: env["SONAR_TOKEN"], SONAR_ORG: env["SONAR_ORG"] ?? "" } : {})
+      },
+      timeoutMs: (timeoutSeconds + graceSeconds) * 1000
+    });
+    // inheritEnv false: the GitHub token never reaches Tirion
+    const sandbox = new LocalSandbox({ mode: "local", root: worktree, inheritEnv: false });
+    const started = await supervisor.start({ task: task.prompt, profile, sandbox, metadata: { itemId: task.itemId } });
+    active.add(started.id);
+    try {
+      const session = await supervisor.wait(started.id);
+      return toRun(session, readResult(resultFile));
+    } finally {
+      active.delete(started.id);
+    }
+  };
+
   return {
     async run(task, worktree) {
-      const resultFile = join(results, `${task.itemId.replaceAll(/[^\w.-]/g, "_")}-${randomUUID()}.json`);
-      const [program, ...prefix] = command;
-      const profile = createShellSubagentProfile({
-        id: "tirion-fixer",
-        name: "Tirion",
-        command: program,
-        // The prompt goes to stdin ("--prompt -"), so it never shows up in the process list
-        args: [
-          ...prefix,
-          "--prompt", "-",
-          "--format", "result-json",
-          "--prompt-permission-mode", "fail-on-ask",
-          "--mode", task.mode,
-          "--access", "workspace",
-          "--shell-sandbox", "required",
-          "--build-base-model", model,
-          "--timeout", String(timeoutSeconds),
-          "--result-file", resultFile
-        ],
-        // The SonarQube pair is for Tirion's read-only SonarQube tools; no other secret is passed
-        env: {
-          GEMINI_API_KEY: key,
-          TIRION_HOME: home,
-          // Tirion never reads the user's own home: no personal settings, caches or credentials
-          HOME: home,
-          ...(env["SONAR_TOKEN"] ? { SONAR_TOKEN: env["SONAR_TOKEN"], SONAR_ORG: env["SONAR_ORG"] ?? "" } : {})
-        },
-        timeoutMs: (timeoutSeconds + graceSeconds) * 1000
-      });
-      // inheritEnv false: the GitHub token never reaches Tirion
-      const sandbox = new LocalSandbox({ mode: "local", root: worktree, inheritEnv: false });
-      const started = await supervisor.start({ task: task.prompt, profile, sandbox, metadata: { itemId: task.itemId } });
-      active.add(started.id);
-      try {
-        const session = await supervisor.wait(started.id);
-        return toRun(session, readResult(resultFile));
-      } finally {
-        active.delete(started.id);
+      let knownCost: number | undefined;
+      for (let attempt = 0; ; attempt += 1) {
+        const current = await runOnce(task, worktree);
+        if (current.costUsd !== undefined) knownCost = (knownCost ?? 0) + current.costUsd;
+        if (!current.retryable || attempt >= connectionRetries) {
+          return knownCost === undefined ? current : { ...current, costUsd: knownCost };
+        }
+        await new Promise((resolve) => setTimeout(resolve, retryBackoffMs * (attempt + 1)));
       }
     },
 

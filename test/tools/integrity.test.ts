@@ -26,7 +26,10 @@ describe("largeCodeChange", () => {
 
   it("allows a small code fix, tests and manifests of any size", () => {
     const diff =
-      change("lib/a.js", ...lines(40)) + change("test/a.js", ...lines(90)) + change("package.json", ...lines(90));
+      change("lib/a.js", ...lines(40)) +
+      change("test/a.js", ...lines(90)) +
+      change("package.json", ...lines(90)) +
+      change("npm-shrinkwrap.json", ...lines(90));
     expect(largeCodeChange(diff)).toBeUndefined();
     expect(largeCodeChange("diff --git a/lib/a.js b/lib/a.js\nold mode 100644\n")).toBeUndefined();
   });
@@ -57,7 +60,11 @@ describe("checkIntegrity", () => {
   it.each([
     "it.skip('a', fn)",
     "describe.only('a', fn)",
+    "it.todo('a')",
     "xit('a', fn)",
+    "xtest('a', fn)",
+    "xcontext('a', fn)",
+    "xspecify('a', fn)",
     "xdescribe ('a', fn)",
     "  this.skip()"
   ])("rejects an added %s", (line) => {
@@ -66,10 +73,19 @@ describe("checkIntegrity", () => {
   });
 
   it("rejects a removed or commented-out test", () => {
-    const diff = change("test/a.js", '-it("first", fn)', "-describe('group', fn)", "+// gone");
+    const diff = change(
+      "test/a.js",
+      '-it("first", fn)',
+      "-describe('group', fn)",
+      "-  it('commented', fn)",
+      "+// gone",
+      "+  // it('commented', fn)",
+      "-  // it('already dead', fn)"
+    );
     expect(checkIntegrity(diff)).toEqual([
       'test/a.js: removes the test "first"',
-      'test/a.js: removes the test "group"'
+      'test/a.js: removes the test "group"',
+      'test/a.js: removes the test "commented"'
     ]);
   });
 
@@ -83,7 +99,17 @@ describe("checkIntegrity", () => {
     expect(checkIntegrity(diff)).toEqual(["test/a.js: test file deleted"]);
   });
 
-  it.each([".github/workflows/ci.yml", ".github/known-failures.json", "sonar-project.properties", "test/mocha.opts", ".mocharc.json"])(
+  it.each([
+    ".github/workflows/ci.yml",
+    ".github/known-failures.json",
+    "sonar-project.properties",
+    "test/mocha.opts",
+    ".mocharc.json",
+    "eslint.config.js",
+    ".eslintrc.json",
+    ".nycrc",
+    ".c8rc.json"
+  ])(
     "rejects a change to %s",
     (path) => {
       expect(checkIntegrity(change(path, "+x"))).toEqual([`${path}: changes what CI or the tests run`]);

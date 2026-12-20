@@ -108,7 +108,11 @@ export function createGitHub(options: {
       const out = await ghRetried(["run", "list", "--repo", repo, "--commit", sha, "--json", "status,conclusion"]);
       const runs = JSON.parse(out) as { status: string; conclusion: string }[];
       if (runs.length === 0 || runs.some((run) => run.status !== "completed")) return undefined;
-      return runs.every((run) => run.conclusion === "success") ? "success" : "failure";
+      // Secondary workflows (such as release or path-filtered jobs) may end skipped or neutral; at least one real run must succeed
+      const ok =
+        runs.some((run) => run.conclusion === "success") &&
+        runs.every((run) => run.conclusion === "success" || run.conclusion === "skipped" || run.conclusion === "neutral");
+      return ok ? "success" : "failure";
     }
   };
 }

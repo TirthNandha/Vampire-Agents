@@ -94,4 +94,27 @@ describe("poll", () => {
     let calls = 0;
     await expect(poll(async () => (++calls === 2 ? 1 : undefined), { timeoutMs: 1000, intervalMs: 1 })).resolves.toBe(1);
   });
+
+  it("keeps polling through transient check errors when onError is given", async () => {
+    const errors: string[] = [];
+    let calls = 0;
+    const answer = await poll(
+      async () => {
+        calls += 1;
+        if (calls === 1) throw new Error("socket hang up");
+        return calls === 3 ? "recovered" : undefined;
+      },
+      { timeoutMs: 100_000, onError: (err) => errors.push((err as Error).message), ...clock() }
+    );
+    expect(answer).toBe("recovered");
+    expect(errors).toEqual(["socket hang up"]);
+    await expect(
+      poll(
+        async () => {
+          throw new Error("fatal");
+        },
+        { timeoutMs: 1000, ...clock() }
+      )
+    ).rejects.toThrow("fatal");
+  });
 });

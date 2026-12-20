@@ -5,13 +5,16 @@
  */
 
 const TEST_FILE = /((^|\/)(tests?|__tests__)\/)|(\.(test|spec)\.[cm]?[jt]sx?$)/;
-/** Files that decide what CI and mocha run. An upgrade has no reason to change them. */
-const PROTECTED = /^\.github\/|^sonar-project\.properties$|^test\/mocha\.opts$|^\.mocharc|^jest\.config|^vitest\.config/;
+/** Files that decide what CI, linters, coverage and mocha run. An upgrade has no reason to change them. */
+const PROTECTED =
+  /^\.github\/|^sonar-project\.properties$|^test\/mocha\.opts$|^\.mocharc|^(?:jest|vitest|eslint)\.config|^\.eslintrc|^\.(?:nycrc|c8rc)/;
 const TITLE = /\b(?:it|describe|context|test|specify)(?:\.\w+)?\s*\(\s*(["'`])(.*?)\1/;
-const DISABLES = /\b(?:it|describe|context|test|specify)\.(?:skip|only)\b|\bx(?:it|describe)\s*\(|\bthis\.skip\s*\(/;
+const DISABLES = /\b(?:it|describe|context|test|specify)\.(?:skip|only|todo)\b|\bx(?:it|describe|context|test|specify)\s*\(|\bthis\.skip\s*\(/;
+const COMMENTED = /^\s*(?:\/\/|\*|\/\*)/;
 
 function removedTitles(removed: readonly string[], added: readonly string[]): string[] {
-  const titles = (lines: readonly string[]) => lines.flatMap((line) => TITLE.exec(line)?.[2] ?? []);
+  const titles = (lines: readonly string[]) =>
+    lines.filter((line) => !COMMENTED.test(line)).flatMap((line) => TITLE.exec(line)?.[2] ?? []);
   const kept = titles(added);
   return titles(removed).filter((title) => {
     const at = kept.indexOf(title);
@@ -53,7 +56,7 @@ export function changedTestLines(diff: string): string[] {
 /** The most lines of library code a fix may add before a person has to look. */
 export const MAX_CODE_LINES = 40;
 
-const NOT_CODE = /(^|\/)package(-lock)?\.json$|\.md$/;
+const NOT_CODE = /(^|\/)(?:package(?:-lock)?|npm-shrinkwrap)\.json$|\.md$/;
 
 /**
  * Why the code a fix wrote is too much to go unreviewed, or undefined. Tests and the quality gate

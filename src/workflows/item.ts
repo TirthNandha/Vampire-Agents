@@ -132,7 +132,11 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
         if (!gate && ci === "success") return undefined;
         return { ci, gate };
       },
-      { timeoutMs: limits.gateTimeoutMinutes * 60_000, ...deps.poll }
+      {
+        timeoutMs: limits.gateTimeoutMinutes * 60_000,
+        onError: (error) => log("gate", `waiting after a check error: ${(error as Error).message}`),
+        ...deps.poll
+      }
     );
     delete state.ci;
     delete state.gate;
@@ -333,6 +337,9 @@ export async function runItem(item: QueueItem, triage: TriageResult, deps: ItemD
     // Best effort: the failure may be GitHub itself
     if (state.pr) await deps.github.setLabel(state.pr, LABELS.needsHuman).catch(() => undefined);
     save();
+  }
+  if (state.status !== "running" && state.worktree) {
+    await deps.repo.release?.(state.worktree);
   }
   return state;
 }

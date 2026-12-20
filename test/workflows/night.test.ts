@@ -109,10 +109,25 @@ describe("runNight", () => {
     expect(log()).toContain("boom");
   });
 
-  it("parks an item that was cut off twice", async () => {
+  it("parks an item that was cut off twice, keeping any open pull request as needs_human", async () => {
     writeJsonAtomic(join(dir, "starts", "a.json"), { starts: 2 });
-    await runNight(deps());
-    expect(ran).toEqual(["b"]);
+    writeJsonAtomic(join(dir, "starts", "b.json"), { starts: 2 });
+    writeJsonAtomic(stateFile(dir, "b"), {
+      id: "b",
+      name: "b",
+      from: "1",
+      to: "2",
+      status: "running",
+      pr: { number: 12, url: "https://example/pull/12", isDraft: true }
+    });
+    const states = await runNight(deps());
+    expect(ran).toEqual([]);
+    expect(states[0]).toMatchObject({ id: "a", status: "parked" });
+    expect(states[1]).toMatchObject({
+      id: "b",
+      status: "needs_human",
+      pr: { number: 12, url: "https://example/pull/12", isDraft: true }
+    });
     expect(log()).toContain("cut off 2 times");
   });
 

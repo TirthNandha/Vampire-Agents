@@ -30,6 +30,7 @@ describe("createTirionRunner", () => {
       settingsFile: join(dir, "settings.toml"),
       env: { GEMINI_API_KEY: KEY },
       timeoutSeconds: 20,
+      retryBackoffMs: 1,
       command: [process.execPath, fake],
       ...overrides
     });
@@ -109,6 +110,13 @@ describe("createTirionRunner", () => {
   it("marks a dropped provider connection as retryable", async () => {
     const run = await create().run({ itemId: "qs", prompt: "drop", mode: "build" }, dir);
     expect(run).toMatchObject({ ok: false, exitCode: 75, retryable: true, finalText: "" });
+  });
+
+  it("retries a transient exit-75 connection drop and succeeds without losing the item", async () => {
+    const run = await create().run({ itemId: "qs", prompt: "drop-once", mode: "ask" }, dir);
+    expect(run).toMatchObject({ ok: true, exitCode: 0, retryable: false, finalText: "recovered" });
+    expect(run.costUsd).toBeCloseTo(0.012);
+    expect(await sessions().list()).toHaveLength(2);
   });
 
   it("kills a run that overstays its timeout", async () => {

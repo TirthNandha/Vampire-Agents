@@ -121,6 +121,23 @@ describe("fix", () => {
     expect(result.reason).toBe(reason);
   });
 
+  it("wipes half-written edits from a timed-out Tirion attempt before the next try", async () => {
+    let tries = 0;
+    const base = setup({ results: [false, true] });
+    const deps: FixDeps = {
+      ...base,
+      tirion: {
+        run: async () =>
+          ++tries === 1
+            ? ({ ok: false, status: "timed_out", costUsd: 0.1, error: "timed out" } as TirionRun)
+            : ({ ok: true, status: "succeeded", costUsd: 0.1, error: undefined } as TirionRun)
+      }
+    };
+    const result = await attempt(deps);
+    expect(result).toMatchObject({ ok: true, attempts: 2 });
+    expect(log).toEqual(["discard start", "commit fix: adapt"]);
+  });
+
   it("stops when the item's money is spent", async () => {
     const result = await attempt(setup({ results: [], run: { costUsd: 1 } }));
     expect(result).toMatchObject({ ok: false, attempts: 1, reason: "the item's budget is used up" });

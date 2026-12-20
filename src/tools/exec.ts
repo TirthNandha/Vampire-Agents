@@ -46,16 +46,24 @@ export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {}, on
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
+    let settled = false;
+    const stopGroup = () => {
+      if (child.pid === undefined) return;
       try {
-        process.kill(-(child.pid as number), "SIGKILL");
+        process.kill(-child.pid, "SIGKILL");
       } catch {
         // already gone
       }
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      stopGroup();
     }, timeoutMs);
     const settle = (status: number | null, error = "") => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      stopGroup();
       resolve({
         stdout: Buffer.concat(out).toString("utf8"),
         stderr: Buffer.concat(err).toString("utf8") || error,
@@ -66,6 +74,8 @@ export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {}, on
     child.stdout.on("data", (chunk: Buffer) => out.push(chunk));
     child.stderr.on("data", (chunk: Buffer) => err.push(chunk));
     child.on("error", (error) => settle(null, error.message));
+    // Kill lingering grandchildren in the process group so open stdio pipes cannot hang close
+    child.on("exit", () => stopGroup());
     child.on("close", (status) => settle(status));
   });
 

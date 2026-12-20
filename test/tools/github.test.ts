@@ -117,6 +117,15 @@ describe("createGitHub", () => {
     [[], undefined],
     [[{ status: "in_progress", conclusion: "" }], undefined],
     [[{ status: "completed", conclusion: "success" }], "success"],
+    [
+      [
+        { status: "completed", conclusion: "success" },
+        { status: "completed", conclusion: "skipped" },
+        { status: "completed", conclusion: "neutral" }
+      ],
+      "success"
+    ],
+    [[{ status: "completed", conclusion: "skipped" }], "failure"],
     [[{ status: "completed", conclusion: "failure" }], "failure"]
   ])("reads CI runs %j", async (runs, expected) => {
     const { github } = fakeGh({ runs });

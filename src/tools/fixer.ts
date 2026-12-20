@@ -71,6 +71,7 @@ export async function fix(options: {
 }): Promise<FixResult> {
   const { item, worktree, attempts, message, brief, deps } = options;
   const start = await deps.repo.head(worktree);
+  const upgradeDiff = await deps.repo.diff(worktree);
   let tests = options.tests;
   let note = "";
   let used = 0;
@@ -82,11 +83,11 @@ export async function fix(options: {
       break;
     }
     used += 1;
-    const before = await deps.repo.diff(worktree);
+    const before = used === 1 ? upgradeDiff : await deps.repo.diff(worktree);
     const run = await deps.tirion.run({ itemId: item.id, prompt: brief(tests, before, note), mode: "build" }, worktree);
     deps.budget.recordTirion(item.id, run.costUsd);
 
-    const problems = rejections(await deps.repo.diff(worktree), item, before);
+    const problems = rejections(await deps.repo.diff(worktree), item, upgradeDiff);
     if (problems.length > 0) {
       reason = `rejected: ${problems.join("; ")}`;
       note = `Your last attempt was thrown away: ${problems.join("; ")}.`;
@@ -102,6 +103,11 @@ export async function fix(options: {
       reason = "Tirion changed nothing";
     } else {
       reason = run.ok ? tests.summary : (run.error ?? `Tirion ${run.status}`);
+      // A timed-out or crashed Tirion run may leave half-written files behind; wipe them before the next try
+      if (!run.ok && used < attempts) {
+        await deps.repo.discard(worktree, start);
+        tests = options.tests;
+      }
     }
   }
 

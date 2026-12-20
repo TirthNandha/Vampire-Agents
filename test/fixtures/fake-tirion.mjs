@@ -1,6 +1,7 @@
 // Stands in for the Tirion CLI in tests. The prompt on stdin picks the behaviour.
 /* global setInterval */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import process from "node:process";
 
 const args = process.argv.slice(2);
@@ -16,6 +17,13 @@ if (prompt === "hang") {
   setInterval(() => {}, 1000);
 } else if (prompt === "drop") {
   process.exit(75);
+} else if (prompt === "drop-once") {
+  const marker = join(process.env.TIRION_HOME, "dropped-once");
+  if (!existsSync(marker)) {
+    writeFileSync(marker, "1");
+    process.exit(75);
+  }
+  finish({ outcome: { status: "completed" }, final_text: "recovered", usage: { session: { estimated_usd_micros: 12000 } } }, 0);
 } else if (prompt === "ask") {
   const error = "non-interactive prompt requested permission; use --prompt-permission-mode allow-and-record";
   finish({ outcome: { status: "failed" }, exit_classification: "permission_fail", permissions: { denied: 2 }, error }, 1);

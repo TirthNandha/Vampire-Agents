@@ -27,6 +27,20 @@ describe("run", () => {
     expect(result).toMatchObject({ timedOut: true, status: null });
   });
 
+  it("cleans up lingering grandchildren when the main command finishes, without hanging on open pipes", async () => {
+    const script =
+      "const child = require('child_process').spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], {stdio: 'inherit'});" +
+      "process.stdout.write(String(child.pid)); process.exit(0)";
+    const result = await node(script, 5000);
+    expect(result.timedOut).toBe(false);
+    expect(result.status).toBe(0);
+    const grandchildPid = Number(result.stdout);
+    expect(grandchildPid).toBeGreaterThan(1);
+    await vi.waitFor(() => {
+      expect(() => process.kill(grandchildPid, 0)).toThrow();
+    });
+  });
+
   it("reports a command that cannot start", async () => {
     const result = await run("no-such-command-here", [], { cwd: "." });
     expect(result.status).toBeNull();

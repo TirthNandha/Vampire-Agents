@@ -73,7 +73,9 @@ async function drain(queue: Queue, deps: NightDeps): Promise<void> {
     const starts = join(stateDir, "starts", `${id}.json`);
     const crashes = readJson<{ starts: number }>(starts)?.starts ?? 0;
     const park = (reason: string) => {
-      const state: ItemState = { id, name: item.name, from: item.from, to: item.to, status: "parked", reason };
+      // Never orphan an already-opened pull request when an item hits the crash cap or throws
+      const status = saved?.pr ? "needs_human" : "parked";
+      const state: ItemState = { id, name: item.name, from: item.from, to: item.to, ...saved, status, reason };
       writeJsonAtomic(stateFile(stateDir, id), state);
       log.write({ kind: "PARK", item: about, message: reason });
       return { status: state.status };

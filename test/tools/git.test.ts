@@ -221,6 +221,16 @@ describe("repo and upgrade", () => {
     expect(existsSync(lock)).toBe(false);
   });
 
+  it("releases node_modules from a finished worktree and refuses paths outside worktrees", async () => {
+    const r = repo(exec());
+    const worktree = await r.prepare(item);
+    mkdirSync(join(worktree, "node_modules", "qs"), { recursive: true });
+    writeFileSync(join(worktree, "node_modules", "qs", "index.js"), "");
+    await r.release?.(worktree);
+    expect(existsSync(join(worktree, "node_modules"))).toBe(false);
+    expect(() => r.release?.(repoDir)).toThrow("refusing to clean");
+  });
+
   it("refuses other branches and other folders", async () => {
     const r = repo(exec());
     await expect(r.prepare({ id: "x", branch: "baseline" })).rejects.toThrow("not a night-shift branch");
