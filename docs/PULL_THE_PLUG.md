@@ -45,8 +45,8 @@ With `0 item(s) finished before the kill`, check 2 had nothing to test.
 
 ## How a restart works
 
-- `runs/state/night-<date>.json` holds the workflow's last checkpoint, and each item is a durable run in `runs/state/durable/`.
-- On start, the crew stops the processes the dead one left, and marks its open Tirion sessions as failed.
+- `runs/state/night-<date>.json` holds the night workflow's last checkpoint. Each item saves its finished steps in `runs/state/items/` and counts its starts in `runs/state/starts/`.
+- On start, the crew stops the processes the dead one left, and finds the Tirion sessions it left open in `runs/state/subagent-sessions.json`.
 - The cut-off item runs again. Each step first checks for its branch, commit or pull request.
 - An item cut off twice is parked for a person.
 - A cut-off Tirion run reports no cost, so up to $0.45 is charged to its item.

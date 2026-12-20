@@ -53,7 +53,7 @@ flowchart TD
 | Gatekeeper | tool steps | Draft PR, CI, SonarQube gate, ready or needs-human |
 | Reporter | Omega agent | Writes the morning report |
 
-**Omega** runs the night as a checkpointed workflow, each item as a durable run, and each Tirion call as a supervised session. **Tirion** fixes code, with read-only SonarQube tools. **SonarQube Cloud** gates every pull request.
+**Omega** runs the night as a checkpointed workflow, each item as a workflow of its own whose finished steps are saved, and each Tirion call as a supervised session. Only APIs from Omega's cookbook recipes 09, 39, 41, 45 and 52 are used. **Tirion** fixes code, with read-only SonarQube tools. **SonarQube Cloud** gates every pull request.
 
 A kill at any moment is safe: on restart the crew stops left-over processes, skips finished steps, and checks for the branch, commit and pull request before making them. An item that was cut off twice is left for a person.
 

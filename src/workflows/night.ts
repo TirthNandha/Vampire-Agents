@@ -1,17 +1,12 @@
 import {
   AgentWorkflowRunner,
-  DurableRunController,
-  DurableRunWorker,
-  FileDurableRunStore,
   OmegaRuntime,
-  ProviderRegistry,
   ToolRegistry,
   defineWorkflow,
   inputStep,
   outputStep,
   tool,
-  toolStep,
-  type ModelProvider
+  toolStep
 } from "@future-agi/omega-core";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,30 +30,7 @@ export interface NightDeps {
   report: (states: ItemState[], queue: Queue) => unknown;
   log: RunLog;
   maxItems?: number;
-  /** A running item with no heartbeat for this long was cut off. */
-  staleMs?: number;
 }
-
-/**
- * A durable run executes an agent, so this model stands in: it calls the item tool once and stops.
- * No model is asked and nothing is spent.
- */
-const standIn: ModelProvider = {
-  id: "night-shift:dispatch",
-  supports: ["text"],
-  async generate(request) {
-    if (request.messages.some((message) => message.role === "tool")) return { content: "done" };
-    return { content: "", toolCalls: [{ id: "dispatch", name: "run_item", arguments: {} }] };
-  }
-};
-
-export const itemAgent = {
-  id: "night-item",
-  name: "Night item",
-  instructions: "Run the queue item.",
-  model: standIn.id,
-  tools: ["run_item"]
-};
 
 function readJson<T>(file: string): T | undefined {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : undefined;
@@ -76,9 +48,12 @@ const logItem = (item: QueueItem, index: number, total: number): LogItem => ({
   to: item.to
 });
 
-/** Submits each item as a durable run and runs them one at a time, saving every step. */
+/**
+ * Runs the items one at a time. Each item saves its own state after every step, and counts its
+ * starts, so a restart skips finished items and runs the cut-off one again.
+ */
 async function drain(queue: Queue, deps: NightDeps): Promise<void> {
-  const { night, stateDir, log, staleMs = 3000 } = deps;
+  const { stateDir, log } = deps;
   const { items } = queue;
   // Finished items are not dispatched again, so say here that they are left alone
   items.forEach((item, index) => {
@@ -90,10 +65,8 @@ async function drain(queue: Queue, deps: NightDeps): Promise<void> {
   const total = items.length;
   let budgetStopped = false;
 
-  const runOne = async (id: string) => {
-    const index = items.findIndex((entry) => entry.id === id);
-    const item = items[index];
-    if (!item) return { status: "unknown" };
+  const runOne = async (item: QueueItem, index: number) => {
+    const { id } = item;
     const about = logItem(item, index, total);
     const saved = savedState(stateDir, id);
     if (saved && saved.status !== "running") return { status: saved.status };
@@ -125,39 +98,8 @@ async function drain(queue: Queue, deps: NightDeps): Promise<void> {
     }
   };
 
-  const tools = new ToolRegistry();
-  tools.register(
-    tool({
-      name: "run_item",
-      description: "Run one queue item",
-      inputSchema: {},
-      execute: async (_args, context) => runOne(String(context.metadata?.["itemId"]))
-    })
-  );
-  // The journal would refuse to run a cut-off tool again. Running it again is safe here, because
-  // every step checks what is already done.
-  const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(standIn), journal: false });
-  const store = new FileDurableRunStore(join(stateDir, "durable", `${night.key}.json`));
-  const controller = new DurableRunController({ runtime, store, heartbeatIntervalMs: Math.ceil(staleMs / 3) });
-  for (const { id } of items) {
-    await controller.submitIfAbsent(itemAgent, { input: id, metadata: { itemId: id } }, (runs) =>
-      [runs].flat().some((run) => run.input.metadata?.["itemId"] === id)
-    );
-  }
-  // Only this process holds the lock, so a run still marked running was cut off. Wait until it
-  // counts as stale, or the worker would pass it over.
-  if ((await store.list("running")).length > 0) {
-    await new Promise((resolve) => setTimeout(resolve, staleMs));
-  }
-  await new DurableRunWorker({ controller, recoverStaleAfterMs: staleMs }).run();
-
-  for (const run of await store.list()) {
-    if (run.status !== "succeeded") {
-      log.write({
-        kind: "PARK",
-        message: `${String(run.input.metadata?.["itemId"])}: run ${run.status}: ${run.error ?? "no reason"}`
-      });
-    }
+  for (const [index, item] of items.entries()) {
+    await runOne(item, index);
   }
 }
 

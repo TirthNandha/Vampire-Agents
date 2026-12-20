@@ -1,5 +1,4 @@
 import {
-  CommandSubagentRunner,
   FileSubagentSessionStore,
   LocalSandbox,
   SubagentSupervisor,
@@ -8,9 +7,10 @@ import {
   type SubagentSessionStatus
 } from "@future-agi/omega-core";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Env } from "../config.js";
+import { writeJsonAtomic } from "../state/atomic.js";
 
 /** The stronger model, for fixes. The agents' cheaper model is in src/models.ts. */
 export const FIXER_MODEL = "gemini-4-neon";
@@ -54,7 +54,7 @@ export interface TirionRunnerOptions {
 
 export interface TirionRunner {
   run(task: TirionTask, worktree: string): Promise<TirionRun>;
-  /** Marks the runs a dead crew left open as failed, and returns their items. */
+  /** Finds the runs a dead crew left open, once each, and returns their items. */
   sweep(): Promise<string[]>;
   /** Cancels every run in flight, so closing the crew does not leave Tirion working. */
   stop(reason: string): Promise<void>;
@@ -70,8 +70,14 @@ interface ResultJson {
   error?: string;
 }
 
-/** Fixed, so that a restarted crew recognises the sessions of the one before it. */
-export const SUPERVISOR_ID = "night-shift";
+/** A session in one of these states has not ended. */
+const OPEN: ReadonlySet<SubagentSessionStatus> = new Set(["queued", "running", "cancel_requested"]);
+
+/** Makes a folder only its owner can use. Tirion refuses a home that other accounts could replace. */
+function privateDir(dir: string): void {
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  chmodSync(dir, 0o700);
+}
 
 function readResult(file: string): ResultJson | undefined {
   try {
@@ -106,21 +112,19 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   if (!key) {
     throw new Error("GEMINI_API_KEY is not set");
   }
+  // Private: it holds Tirion's raw results, which may include unredacted output
   const stateDir = resolve(options.stateDir);
   const results = join(stateDir, "tirion-results");
-  mkdirSync(results, { recursive: true });
   // Tirion gets its own home, so the crew never depends on the user's personal settings
   const home = join(stateDir, "tirion-home");
-  mkdirSync(join(home, "config"), { recursive: true });
+  for (const dir of [stateDir, results, home, join(home, "config")]) privateDir(dir);
   copyFileSync(options.settingsFile, join(home, "config", "user-settings.toml"));
 
   const store = new FileSubagentSessionStore(join(stateDir, "subagent-sessions.json"));
-  const supervisor = new SubagentSupervisor({
-    store,
-    runner: new CommandSubagentRunner(),
-    supervisorId: SUPERVISOR_ID
-  });
+  const supervisor = new SubagentSupervisor({ store });
   const active = new Set<string>();
+  // Sessions a dead crew left open that were already charged, so a second restart does not charge them again
+  const sweptFile = join(stateDir, "swept-sessions.json");
 
   return {
     async run(task, worktree) {
@@ -164,8 +168,15 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
     },
 
     async sweep() {
-      const swept = await supervisor.sweepStaleSessions("the crew was restarted while this run was open");
-      const items = swept.map((record) => record.metadata?.["itemId"]);
+      // Only the crew holding the lock runs Tirion, and it sweeps before its first run, so a session
+      // the store still shows as open was cut off with the crew that started it
+      const swept = existsSync(sweptFile) ? (JSON.parse(readFileSync(sweptFile, "utf8")) as { ids: string[] }).ids : [];
+      const cutOff = (await store.list()).filter(
+        (record) => OPEN.has(record.status) && !active.has(record.id) && !swept.includes(record.id)
+      );
+      if (cutOff.length === 0) return [];
+      writeJsonAtomic(sweptFile, { ids: [...swept, ...cutOff.map((record) => record.id)] });
+      const items = cutOff.map((record) => record.metadata?.["itemId"]);
       return [...new Set(items.filter((itemId): itemId is string => typeof itemId === "string"))];
     },
 

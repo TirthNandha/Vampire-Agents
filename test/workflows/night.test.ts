@@ -1,5 +1,4 @@
-import { FileDurableRunStore } from "@future-agi/omega-core";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +6,7 @@ import type { Queue, QueueItem } from "../../src/queue.js";
 import { writeJsonAtomic } from "../../src/state/atomic.js";
 import { createRunLog } from "../../src/tools/log.js";
 import { stateFile, type ItemState } from "../../src/workflows/item.js";
-import { itemAgent, runNight, type NightDeps } from "../../src/workflows/night.js";
+import { runNight, type NightDeps } from "../../src/workflows/night.js";
 
 const item = (id: string) => ({ id, name: id, from: "1", to: "2" }) as QueueItem;
 const night = { date: "2026-12-19", key: "1" };
@@ -47,32 +46,32 @@ describe("runNight", () => {
     canStartItem: () => true,
     report: (states) => void reports.push(states),
     log: createRunLog({ runsDir: join(dir, "runs"), night: night.date }),
-    staleMs: 60,
     ...over
   });
 
   const log = () => readFileSync(join(dir, "runs", night.date, "night-shift.log"), "utf8");
-  const store = () => new FileDurableRunStore(join(dir, "durable", `${night.key}.json`));
   const checkpoint = () => JSON.parse(readFileSync(join(dir, `night-${night.date}.json`), "utf8"));
 
-  it("scouts, runs each item once as a durable run, reports, and saves checkpoints", async () => {
+  it("scouts, runs each item once, reports, and saves checkpoints", async () => {
     const states = await runNight(deps());
     expect(ran).toEqual(["a", "b"]);
     expect(states.map((state) => state.status)).toEqual(["ready", "ready"]);
     expect(reports).toHaveLength(1);
     expect(checkpoint().key).toBe(night.key);
-    expect((await store().list()).map((run) => run.status)).toEqual(["succeeded", "succeeded"]);
+    expect(JSON.parse(readFileSync(join(dir, "starts", "b.json"), "utf8"))).toEqual({ starts: 1 });
+    // No Omega API outside the cookbook recipes keeps a store of its own
+    expect(existsSync(join(dir, "durable"))).toBe(false);
     await runNight(deps());
     expect(ran).toEqual(["a", "b"]);
     expect(plans).toBe(1);
   });
 
   it("runs a cut-off item again, skips finished ones and does not scout twice", async () => {
-    // As a process killed inside item b leaves it: a finished, b's run still marked running
+    // As a process killed inside item b leaves it: a finished, b started once and still running
     writeJsonAtomic(join(dir, `queue-${night.key}.json`), { items: [item("a"), item("b")], parked: [] });
     done(item("a"));
     writeJsonAtomic(join(dir, "starts", "b.json"), { starts: 1 });
-    await store().create({ agent: itemAgent, input: { input: "b", metadata: { itemId: "b" } }, status: "running" });
+    writeJsonAtomic(stateFile(dir, "b"), { id: "b", name: "b", from: "1", to: "2", status: "running", done: ["upgrade"] });
     await runNight(deps());
     expect(ran).toEqual(["b"]);
     expect(plans).toBe(0);
@@ -129,11 +128,12 @@ describe("runNight", () => {
         maxItems: 1,
         runItem: async (entry) => {
           ran.push(entry.id);
-          // Returns nothing usable, so the run itself fails
+          // Returns nothing usable, so the item fails and is parked
           return undefined as unknown as ItemState;
         }
       })
     );
     expect(ran).toEqual(["a"]);
+    expect(log()).toContain("PARK");
   });
 });
