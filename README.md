@@ -55,6 +55,8 @@ flowchart TD
 
 **Omega** runs the night as a checkpointed workflow, each item as a workflow of its own whose finished steps are saved, and each Tirion call as a supervised session. Only APIs from Omega's cookbook recipes 09, 39, 41, 45 and 52 are used. **Tirion** fixes code, with read-only SonarQube tools. **SonarQube Cloud** gates every pull request.
 
+What each role may and may not do, how the work is checked with nobody watching, and where a person comes in: [docs/CREW.md](docs/CREW.md).
+
 A kill at any moment is safe: on restart the crew stops left-over processes, skips finished steps, and checks for the branch, commit and pull request before making them. An item that was cut off twice is left for a person.
 
 ## Run it for real
