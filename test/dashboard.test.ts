@@ -102,14 +102,17 @@ describe("Future AGI tracing, Omega Studio entries & Mission Control dashboard",
         { at: "t", itemId: "a", source: "agent", usd: 0.05 }
       ]
     });
-    writeJsonAtomic(join(stateDir, "omega-traces.json"), [{ id: "1" }, { id: "2" }]);
+    writeJsonAtomic(join(stateDir, "omega-traces.json"), [
+      { traceId: "tr_1", kind: "run.started", timestamp: "2026-12-20T10:00:00.000Z", data: { agentName: "Reporter" } },
+      { traceId: "tr_1", kind: "model.responded", timestamp: "2026-12-20T10:00:02.500Z" }
+    ]);
     mkdirSync(join(stateDir, "tirion-results"), { recursive: true });
     writeJsonAtomic(join(stateDir, "tirion-results", "a-1.json"), {
       effective_model: "gemini-4-neon",
       outcome: { status: "completed" },
       tools: { calls: 6 },
       usage: { session: { estimated_usd_micros: 200_000 } },
-      final_text: "Fixed tests"
+      final_text: "Fixed tests with token ghp_1234567890123456789012345"
     });
     const log = createRunLog({ runsDir: join(dir, "runs"), night: "2026-12-20" });
     log.write({ kind: "START", message: "new night" });
@@ -124,15 +127,32 @@ describe("Future AGI tracing, Omega Studio entries & Mission Control dashboard",
       hasReport: true,
       counts: { queued: 2, parkedQueue: 1, ready: 1, running: 1 }
     });
+    expect(snap.projects[0]?.omegaTraces[0]).toMatchObject({
+      traceId: "tr_1",
+      name: "Reporter",
+      events: 2,
+      durationMs: 2500,
+      hasError: false
+    });
     expect(snap.projects[0]?.spend.totalUsd).toBeCloseTo(0.25);
     expect(snap.projects[0]?.tirionSessions[0]).toMatchObject({ outcome: "completed", toolCalls: 6 });
-    expect(snap.projects[1]).toMatchObject({ repo: "himanshu-systems/nats-studio", status: "idle" });
+    expect(snap.projects[0]?.tirionSessions[0]?.detail).toContain("[redacted]");
+    expect(snap.projects[0]?.tirionSessions[0]?.detail).not.toContain("ghp_");
+    expect(snap.projects[1]).toMatchObject({
+      repo: "himanshu-systems/nats-studio",
+      status: "idle",
+      commands: { startNight: "npm run night -- nightshift.nats-studio.config.json" }
+    });
 
     const srv = await startDashboardServer({ cwd: dir, env: {}, port: 0 });
     try {
       const uiRes = await fetch(srv.url);
       expect(uiRes.status).toBe(200);
-      expect(await uiRes.text()).toContain("Omega &amp; Future AGI Mission Control");
+      const html = await uiRes.text();
+      expect(html).toContain("Omega &amp; Future AGI Mission Control");
+      expect(html).toContain("Pipeline &amp; Queue");
+      expect(html).toContain("Omega Traces &amp; Tirion");
+      expect(html).toContain("Live Console");
 
       const apiRes = await fetch(`${srv.url}/api/dashboard`);
       const apiJson = (await apiRes.json()) as { projects: { repo: string }[] };
