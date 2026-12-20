@@ -55,7 +55,7 @@ flowchart TD
 
 **Omega** runs the night as a checkpointed workflow, each item as a workflow of its own whose finished steps are saved, and each Tirion call as a supervised session. Only APIs from Omega's cookbook recipes 09, 39, 41, 45 and 52 are used. **Tirion** fixes code, with read-only SonarQube tools. **SonarQube Cloud** gates every pull request.
 
-What each role may and may not do, how the work is checked with nobody watching, and where a person comes in: [docs/CREW.md](docs/CREW.md).
+What each role may and may not do, how the work is checked with nobody watching, and where a person comes in: [docs/CREW.md](docs/CREW.md). Long-running failure modes, fixes, feature roadmap and the full run/submission checklist: [docs/LONG_RUNNING_AGENTS_AND_ROADMAP.md](docs/LONG_RUNNING_AGENTS_AND_ROADMAP.md).
 
 A kill at any moment is safe: on restart the crew stops left-over processes, skips finished steps, and checks for the branch, commit and pull request before making them. An item that was cut off twice is left for a person.
 
@@ -98,7 +98,7 @@ Run these from a normal terminal, not from inside a Tirion session, whose sandbo
 npm ci && npm run preflight          # every line must say ok
 nohup npm run night > runs/night.out 2>&1 &   # keeps going when the terminal closes
 npm run status                       # any time, from any terminal
-tail -f runs/$(date +%F)/night-shift.log
+tail -f "$(ls -t runs/*/night-shift.log | head -1)"
 ```
 
 Keep the machine on mains power with the lid open. `npm run night` holds off idle sleep itself (`caffeinate` or `systemd-inhibit`); a closed lid can still suspend a laptop. A crash restarts the crew, which carries on where it stopped. In the morning, open `runs/<date>/morning-report.html`.
