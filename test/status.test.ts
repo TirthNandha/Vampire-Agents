@@ -22,8 +22,16 @@ describe("nightStatus", () => {
   const item = (id: string) => ({ id, name: id, from: "1", to: "2" });
   const at = Date.parse("2026-12-20T23:00:00Z");
 
-  it("says when no night has started", () => {
+  it("says when no night has started, naming the project and its start command", () => {
     expect(nightStatus({ runsDir, stateDir })).toContain("No night has started yet");
+    const other = nightStatus({
+      runsDir: "runs/himanshu-systems__nats-studio",
+      stateDir: "runs/state-himanshu-systems__nats-studio",
+      repo: "himanshu-systems/nats-studio",
+      configFile: "nightshift.nats-studio.config.json"
+    });
+    expect(other).toContain("Project: himanshu-systems/nats-studio (nightshift.nats-studio.config.json) · logs: runs/himanshu-systems__nats-studio/");
+    expect(other).toContain("Start one with: npm run night -- nightshift.nats-studio.config.json");
   });
 
   it("shows progress, the item in flight, spend and the last log line of a running night", () => {

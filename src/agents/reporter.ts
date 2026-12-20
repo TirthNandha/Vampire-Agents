@@ -8,6 +8,8 @@ import type { LogEvent } from "../tools/log.js";
 import type { ItemState } from "../workflows/item.js";
 
 export interface ReportInput {
+  /** Target repository (owner/name), shown in the report title when given. */
+  repo?: string | undefined;
   states: readonly ItemState[];
   queue: Queue;
   /** Tonight's log events. */
@@ -452,7 +454,7 @@ export function buildReport(input: ReportInput): Report {
     { title: "Night stats", bullets: plain(stats(input)) }
   ];
   return {
-    title: `Shift handover ${events[0]?.at.slice(0, 10) ?? ""}`.trim(),
+    title: `Shift handover${input.repo ? ` · ${input.repo}` : ""} ${events[0]?.at.slice(0, 10) ?? ""}`.trim(),
     headline: headline(states, queue),
     note: input.note,
     tagline: tagline(input),

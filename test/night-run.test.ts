@@ -149,6 +149,14 @@ describe("scripts/night.sh", () => {
     expect(log).not.toContain("RESTART");
   });
 
+  it("does not loop restarting a target that is already running elsewhere", () => {
+    const locked = night([73, 0], {}, ["a.json", "b.json"]);
+    expect(locked.status).toBe(0);
+    expect(locked.log).toContain("ALREADY RUNNING a.json");
+    expect(locked.log).not.toContain("RESTART");
+    expect(locked.log).toContain("DONE b.json");
+  });
+
   it("gives up after the restart cap", () => {
     const { status, log } = night([1, 1, 1], { MAX_RESTARTS: "2" });
     expect(status).toBe(1);

@@ -28,12 +28,21 @@ function describeEvent(event: LogEvent): string {
  * What a night is doing, read only from what the crew saved. Nothing is changed and nothing is
  * asked, so it is safe to run at any time, also while the crew works.
  */
-export function nightStatus(options: { runsDir: string; stateDir: string; now?: number; alive?: (pid: number) => boolean }): string {
-  const { runsDir, stateDir, now = Date.now(), alive = isAlive } = options;
+export function nightStatus(options: {
+  runsDir: string;
+  stateDir: string;
+  repo?: string;
+  configFile?: string;
+  now?: number;
+  alive?: (pid: number) => boolean;
+}): string {
+  const { runsDir, stateDir, repo, configFile, now = Date.now(), alive = isAlive } = options;
+  const header = repo ? [`Project: ${repo}${configFile ? ` (${configFile})` : ""} · logs: ${runsDir}/`] : [];
+  const startCmd = configFile && configFile !== "nightshift.config.json" ? `npm run night -- ${configFile}` : "npm run night";
   const night = readJson<Night & { finished: boolean }>(join(stateDir, "current-night.json"));
-  if (!night) return `No night has started yet in ${stateDir}. Start one with: npm run night`;
+  if (!night) return [...header, `No night has started yet in ${stateDir}. Start one with: ${startCmd}`].join("\n");
 
-  const lines: string[] = [];
+  const lines: string[] = [...header];
   const pid = Number(readJson<number>(join(stateDir, "crew.lock")) ?? Number.NaN);
   const running = Number.isInteger(pid) && alive(pid);
   const state = night.finished ? "finished" : running ? `running (process ${pid})` : "stopped before it finished; the next start resumes it";
@@ -66,7 +75,7 @@ export function nightStatus(options: { runsDir: string; stateDir: string; now?: 
     const quiet = now - Date.parse(last.at);
     lines.push(`Last log line, ${minutes(quiet)} ago: ${describeEvent(last).slice(0, 200)}`);
     if (!night.finished && running && quiet > QUIET_MS) {
-      lines.push(`Warning: nothing logged for ${minutes(quiet)}; look at runs/${night.date}/night-shift.log`);
+      lines.push(`Warning: nothing logged for ${minutes(quiet)}; look at ${join(runsDir, night.date, "night-shift.log")}`);
     }
   }
   const restarts = events.filter((event) => event.kind === "RESUME").length;

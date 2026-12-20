@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { createNightReport } from "./report/night-report.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
-import { loadConfig, stateDirFor } from "./config.js";
+import { loadConfig, runsDirFor, stateDirFor } from "./config.js";
 import { applySavedRisky, describeQueue, planQueue, runOne } from "./crew.js";
 import type { Queue } from "./queue.js";
 import { chargeInterrupted, runSession, stopOrphans, type SessionTools } from "./session.js";
-import { acquireLock, type Night } from "./state/night.js";
+import { acquireLock, LockedError, type Night } from "./state/night.js";
 import type { Baseline } from "./tools/baseline.js";
 import { checkNodeEol } from "./tools/eol.js";
 import { mustRun, run } from "./tools/exec.js";
@@ -25,9 +25,10 @@ import { savedState } from "./workflows/night.js";
 
 const env = process.env;
 const [command, id] = process.argv.slice(2);
-const runsDir = "runs";
 const configFile = env["NIGHTSHIFT_CONFIG"] || "nightshift.config.json";
-const stateDir = stateDirFor(configFile, loadConfig(configFile, env).target.repo);
+const targetRepo = loadConfig(configFile, env).target.repo;
+const runsDir = runsDirFor(configFile, targetRepo);
+const stateDir = stateDirFor(configFile, targetRepo);
 const disposers: (() => void)[] = [];
 
 /** Scout and the baseline, which every command needs. */
@@ -148,6 +149,7 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
   const report = createNightReport({
     runsDir,
     date: night.date,
+    repo: target.repo,
     budget,
     log,
     agent: items.triage.agent,
@@ -190,11 +192,11 @@ async function main(): Promise<number> {
       JSON.parse(readFileSync(join(stateDir, `queue-${key}.json`), "utf8")) as Queue,
       stateDir
     );
-    const { budgets } = loadConfig(configFile, env);
+    const { budgets, target } = loadConfig(configFile, env);
     const budget = openBudget({ file: join(stateDir, `budget-${date}.json`), caps: budgets });
     const log = createRunLog({ runsDir, night: date, env });
     const agent = env["GEMINI_API_KEY"] ? createAgentModel({ apiKey: env["GEMINI_API_KEY"] }) : undefined;
-    const report = createNightReport({ runsDir, date, budget, log, ...(agent ? { agent } : {}) });
+    const report = createNightReport({ runsDir, date, repo: target.repo, budget, log, ...(agent ? { agent } : {}) });
     console.log(await report(queue.items.flatMap((item) => savedState(stateDir, item.id) ?? []), queue));
     return 0;
   }
@@ -220,6 +222,13 @@ async function main(): Promise<number> {
 
 try {
   process.exitCode = await main();
+} catch (error) {
+  if (error instanceof LockedError) {
+    console.error(`already running on ${targetRepo}: ${error.message}. Check progress with: npm run status`);
+    process.exitCode = 73;
+  } else {
+    throw error;
+  }
 } finally {
   disposers.forEach((dispose) => dispose());
 }

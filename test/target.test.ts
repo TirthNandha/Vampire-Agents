@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadConfig, parseConfig, stateDirFor } from "../src/config.js";
+import { loadConfig, parseConfig, runsDirFor, stateDirFor } from "../src/config.js";
 import { detectRunner, initTarget, parseRemote } from "../src/init-target.js";
 import { reset } from "../src/reset.js";
 import { run, type Run } from "../src/tools/exec.js";
@@ -139,8 +139,10 @@ describe("target settings", () => {
     expect(() => parseConfig({ ...base, target: { ...base.target, ...extra } })).toThrow(message);
   });
 
-  it("keeps each target's state apart", () => {
+  it("keeps each target's state, logs and reports apart", () => {
     expect(stateDirFor("nightshift.config.json", "o/r")).toBe("runs/state");
     expect(stateDirFor("nightshift.lib.config.json", "o/r")).toBe("runs/state-o__r");
+    expect(runsDirFor("nightshift.config.json", "o/r")).toBe("runs");
+    expect(runsDirFor("nightshift.lib.config.json", "o/r")).toBe("runs/o__r");
   });
 });

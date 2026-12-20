@@ -1,6 +1,7 @@
 // Thin entry point for `npm run reset` and `npm run init-target`.
-import { join } from "node:path";
-import { loadConfig, stateDirFor } from "./config.js";
+import { readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import { loadConfig, runsDirFor, stateDirFor } from "./config.js";
 import { initTarget } from "./init-target.js";
 import { preflight } from "./preflight.js";
 import { reset } from "./reset.js";
@@ -19,8 +20,29 @@ if (command === "preflight") {
   for (const { name, ok, detail } of checks) console.log(`${ok ? "ok  " : "FAIL"}  ${name}: ${detail}`);
   process.exitCode = checks.every((check) => check.ok) ? 0 : 1;
 } else if (command === "status") {
-  const { target } = loadConfig(configFile, env);
-  console.log(nightStatus({ runsDir: "runs", stateDir: stateDirFor(configFile, target.repo) }));
+  const show = (file: string) => {
+    const { target } = loadConfig(file, env);
+    return nightStatus({
+      runsDir: runsDirFor(file, target.repo),
+      stateDir: stateDirFor(file, target.repo),
+      repo: target.repo,
+      configFile: basename(file)
+    });
+  };
+  const blocks = [show(configFile)];
+  if (!env["NIGHTSHIFT_CONFIG"]) {
+    const others = readdirSync(".")
+      .filter((name) => /^nightshift\..+\.config\.json$/.test(name) && name !== basename(configFile))
+      .sort();
+    for (const other of others) {
+      try {
+        blocks.push(show(other));
+      } catch {
+        // ignore unreadable extra config files
+      }
+    }
+  }
+  console.log(blocks.join("\n\n"));
 } else if (command === "reset") {
   const { target } = loadConfig(configFile, env);
   const token = env["GITHUB_TOKEN"];

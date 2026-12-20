@@ -74,11 +74,15 @@ export async function runSession(options: {
     );
     const writeFullReport = async (done: ItemState[], queue: Parameters<typeof report>[1]) =>
       report(done, await explainRisky(queue, items));
+    let ranItems = 0;
     let states = await runNight({
       night,
       stateDir,
       plan: () => planQueue(planDeps),
-      runItem: (item, about) => runQueueItem(item, about, items),
+      runItem: (item, about) => {
+        ranItems += 1;
+        return runQueueItem(item, about, items);
+      },
       canStartItem: () => budget.canStartItem(),
       report: writeFullReport,
       log,
@@ -95,14 +99,21 @@ export async function runSession(options: {
         github: items.item.github,
         sonar: items.item.sonar,
         plan: () => planQueue(planDeps),
-        runItem: (item, about) => runQueueItem(item, about, items),
+        runItem: (item, about) => {
+          ranItems += 1;
+          return runQueueItem(item, about, items);
+        },
         report: writeFullReport,
         log,
         ...(opened.fetchBase ? { fetchBase: opened.fetchBase } : {})
       });
     }
     finishNight(stateDir, night);
-    log.write({ kind: "END", message: `night finished: ${states.length} items, $${budget.nightUsd().toFixed(2)} spent` });
+    const note =
+      ranItems === 0 && states.length > 0
+        ? " (all items were already completed earlier — run \"npm run reset\" to re-run them)"
+        : "";
+    log.write({ kind: "END", message: `night finished: ${states.length} items${note}, $${budget.nightUsd().toFixed(2)} spent` });
     return states;
   } finally {
     release();

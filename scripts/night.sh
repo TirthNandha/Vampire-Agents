@@ -52,6 +52,11 @@ for config in "$@"; do
       say "DONE $config"
       break
     fi
+    # Already running in another terminal: do not loop trying to start a second copy
+    if [ "$status" -eq 73 ]; then
+      say "ALREADY RUNNING $config (check with: npm run status)"
+      break
+    fi
     # Stopped by a person: do not start again
     if [ "$status" -eq 130 ] || [ "$status" -eq 143 ]; then
       say "STOPPED $config"

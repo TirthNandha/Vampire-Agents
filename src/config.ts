@@ -85,6 +85,11 @@ export function stateDirFor(configFile: string, repo: string): string {
   return basename(configFile) === "nightshift.config.json" ? "runs/state" : `runs/state-${repo.replace("/", "__")}`;
 }
 
+/** Each target also keeps its own logs and morning reports, so two projects never write into one folder. */
+export function runsDirFor(configFile: string, repo: string): string {
+  return basename(configFile) === "nightshift.config.json" ? "runs" : `runs/${repo.replace("/", "__")}`;
+}
+
 /** Checks the parsed JSON. TARGET_REPO_PATH, when set, replaces target.path. */
 export function parseConfig(raw: unknown, env: Env = {}): NightshiftConfig {
   const root = section(raw, "config");

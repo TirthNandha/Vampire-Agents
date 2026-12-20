@@ -31,6 +31,7 @@ export interface NightReportOptions {
   date: string;
   budget: Budget;
   log: RunLog;
+  repo?: string | undefined;
   agent?: Parameters<Budget["spendOnAgent"]>[1];
   webhookUrl?: string | undefined;
   post?: typeof postReport;
@@ -38,9 +39,10 @@ export interface NightReportOptions {
 
 /** The night's last step: write the report, then post it if there is somewhere to post it. */
 export function createNightReport(options: NightReportOptions) {
-  const { runsDir, date, budget, log, agent, webhookUrl, post = postReport } = options;
+  const { runsDir, date, budget, log, repo, agent, webhookUrl, post = postReport } = options;
   return async (states: readonly ItemState[], queue: Queue): Promise<string> => {
     const input: ReportInput = {
+      ...(repo ? { repo } : {}),
       states,
       queue,
       events: tonight(readEvents(log.jsonlFile)),
