@@ -7,6 +7,8 @@
 #   RESTART_DELAY  seconds (default 30)
 set -u
 cd "$(dirname "$0")/.." || exit 2
+# The project's own npm 10 and tools come first, as under npm run, even when this script is run directly
+export PATH="$PWD/node_modules/.bin:$PATH"
 
 # Keep the machine awake for as long as the night runs: caffeinate on macOS, systemd-inhibit on Linux
 if [ -z "${NIGHT_AWAKE:-}" ]; then
