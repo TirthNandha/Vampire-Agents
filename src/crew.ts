@@ -1,14 +1,16 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { writeReport } from "./agents/reporter.js";
 import { explainParked, triageItem, type TriageDeps, type TriageResult } from "./agents/triage.js";
 import { buildQueue, itemId, rankQueue, type ParkedItem, type Queue, type QueueItem } from "./queue.js";
+import { tonight } from "./report/night-report.js";
 import { writeJsonAtomic } from "./state/atomic.js";
 import { nodeEngineOf, scout } from "./tools/audit.js";
 import type { Baseline } from "./tools/baseline.js";
 import type { Run } from "./tools/exec.js";
-import type { LogItem, RunLog } from "./tools/log.js";
-import { runItem, type ItemDeps, type ItemState } from "./workflows/item.js";
+import { readEvents, type LogItem, type RunLog } from "./tools/log.js";
+import { runItem, stateFile, type ItemDeps, type ItemState } from "./workflows/item.js";
+import { clearItemAttempt, savedState } from "./workflows/night.js";
 
 export interface PlanDeps {
   targetDir: string;
@@ -68,12 +70,25 @@ export async function runOne(id: string, deps: OneItemDeps): Promise<ItemState> 
   if (!deps.item.budget.canStartItem()) throw new Error("the night's budget is used up");
 
   const about = { index: index + 1, total: queue.items.length, pkg: item.name, from: item.from, to: item.to };
+  // An explicit `item <id>` command re-attempts a parked item or a PR stuck on CI/gate failure
+  const prior = savedState(deps.stateDir, id);
+  if (prior?.status === "parked") {
+    rmSync(stateFile(deps.stateDir, id), { force: true });
+    clearItemAttempt(deps.stateDir, id);
+  } else if (prior?.status === "needs_human" && (prior.reason === "CI failed" || prior.reason?.startsWith("quality gate failed"))) {
+    writeJsonAtomic(stateFile(deps.stateDir, id), {
+      ...prior,
+      status: "running",
+      done: (prior.done ?? []).filter((s) => s !== "gate" && s !== "ci-fix" && s !== "sonar-fix" && s !== "publish")
+    });
+  }
   const state = await runQueueItem(item, about, deps);
   const { budget } = deps.item;
+  const allStates = queue.items.map((entry) => (entry.id === id ? state : savedState(deps.stateDir, entry.id))).filter((s): s is ItemState => s !== undefined);
   writeReport(deps.reportFile, {
-    states: [state],
-    queue: { items: [item], parked: [] },
-    events: [],
+    states: allStates,
+    queue: applySavedRisky(queue, deps.stateDir),
+    events: tonight(readEvents(deps.log.jsonlFile)),
     spentUsd: budget.nightUsd(),
     capUsd: budget.capUsd,
     tirionRuns: budget.tirionRuns()
@@ -134,10 +149,9 @@ export async function runQueueItem(item: QueueItem, about: LogItem, deps: ItemRu
   const { log } = deps;
   const file = join(deps.stateDir, "triage", `${item.id}.json`);
   log.write({ kind: "START", item: about, message: "triage" });
-  let triage: TriageResult;
-  if (existsSync(file)) {
-    triage = JSON.parse(readFileSync(file, "utf8")) as TriageResult;
-  } else {
+  let triage: TriageResult | undefined = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as TriageResult) : undefined;
+  // Re-run triage if an earlier attempt failed to check (e.g. a transient or permission error)
+  if (!triage || triage.reason.startsWith("not checked (")) {
     triage = await triageItem(item, deps.triage);
     writeJsonAtomic(file, triage);
   }

@@ -135,10 +135,10 @@ describe("createGitHub", () => {
 
   it("extracts per-job errors from multi-job failed CI logs while stripping ANSI codes and build noise", async () => {
     const raw = [
-      "cargo-deny\tcheck\t2026-12-20T13:39:16Z \x1b[31merror[yanked]\x1b[0m: detected yanked crate serde 1.0.229",
+      "cargo-deny\tcheck\t2026-12-20T13:39:16Z ^[[0m^[[1m^[[38;5;9merror[yanked]^[[0m^[[1m: detected yanked crate serde 1.0.229^[[0m",
       "cargo-deny\tcheck\t2026-12-20T13:39:17Z   try cargo update -p serde",
-      ...Array.from({ length: 120 }, (_, i) => `clippy\tlint\t2026-12-20T13:39:18Z    Compiling crate-${i} v1.0.0`),
-      "clippy\tlint\t2026-12-20T13:39:20Z error: use of deprecated function ring::default_provider",
+      ...Array.from({ length: 120 }, (_, i) => `clippy\tlint\t2026-12-20T13:39:18Z ^[[1m^[[92m   Compiling^[[0m crate-${i} v1.0.0`),
+      "clippy\tlint\t2026-12-20T13:39:20Z \x1b[91merror\x1b[0m: use of deprecated function ring::default_provider",
       "clippy\tlint\t2026-12-20T13:39:20Z  --> crates/ns-security/src/tls.rs:37:35"
     ].join("\n");
     const summary = summarizeCiLog(raw);

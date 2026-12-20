@@ -118,6 +118,9 @@ describe("createTirionRunner", () => {
     expect(run).toMatchObject({ ok: true, exitCode: 0, retryable: false, finalText: "recovered" });
     expect(run.costUsd).toBeCloseTo(0.012);
     expect(await sessions().list()).toHaveLength(2);
+
+    const pipeRun = await create().run({ itemId: "vite", prompt: "broken-pipe-once", mode: "build" }, dir);
+    expect(pipeRun).toMatchObject({ ok: true, exitCode: 0, retryable: false, finalText: "recovered from pipe" });
   });
 
   it("kills a run that overstays its timeout", async () => {

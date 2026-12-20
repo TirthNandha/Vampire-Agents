@@ -25,6 +25,13 @@ if (prompt === "hang") {
     process.exit(75);
   }
   finish({ outcome: { status: "completed" }, final_text: "recovered", usage: { session: { estimated_usd_micros: 12000 } } }, 0);
+} else if (prompt === "broken-pipe-once") {
+  const marker = join(process.env.TIRION_HOME, "pipe-once");
+  if (!existsSync(marker)) {
+    writeFileSync(marker, "1");
+    finish({ outcome: { status: "failed" }, tools: { calls: 0 }, error: "Broken pipe (os error 32)" }, 1);
+  }
+  finish({ outcome: { status: "completed" }, final_text: "recovered from pipe", usage: { session: { estimated_usd_micros: 8000 } } }, 0);
 } else if (prompt === "ask") {
   const error = "non-interactive prompt requested permission; use --prompt-permission-mode allow-and-record";
   finish({ outcome: { status: "failed" }, exit_classification: "permission_fail", permissions: { denied: 2 }, error }, 1);

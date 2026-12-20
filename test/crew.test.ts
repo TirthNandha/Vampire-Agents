@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeReport } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
 import { applySavedRisky, describeQueue, explainRisky, planQueue, runOne, type OneItemDeps } from "../src/crew.js";
+import { writeJsonAtomic } from "../src/state/atomic.js";
 import type { Baseline } from "../src/tools/baseline.js";
 import type { Run } from "../src/tools/exec.js";
 import { createRunLog } from "../src/tools/log.js";
@@ -133,6 +134,36 @@ describe("crew", () => {
     // Standalone report rebuilds attach the saved hand-offs without calling a model
     expect(applySavedRisky(queue, d.stateDir)).toEqual(explained);
     expect(applySavedRisky(explained, d.stateDir)).toEqual(explained);
+  });
+
+  it("runs one item without wiping sibling items from the morning report, and retries an unchecked triage", async () => {
+    const d = deps();
+    writeJsonAtomic(join(dir, "state", "queue.json"), {
+      items: [
+        { id: "express-json-wording", kind: "wording", name: "wording", from: "4", to: "0", branch: "nightshift/w", shipped: false, direct: false, advisories: [], through: [], chains: [], copies: [] },
+        { id: "qs-6.17.2", kind: "upgrade", name: "qs", from: "6.7.0", to: "6.17.2", branch: "nightshift/qs", shipped: true, direct: true, advisories: [], through: [], chains: [], copies: [] }
+      ],
+      parked: []
+    });
+    writeJsonAtomic(join(dir, "state", "items", "qs-6.17.2.json"), {
+      id: "qs-6.17.2",
+      name: "qs",
+      from: "6.7.0",
+      to: "6.17.2",
+      status: "ready",
+      pr: { number: 6, url: "https://example.com/pull/6", isDraft: false }
+    });
+    writeJsonAtomic(join(dir, "state", "triage", "express-json-wording.json"), {
+      verdict: "reachable",
+      reason: "not checked (transient error)"
+    });
+    const state = await runOne("express-json-wording", d);
+    expect(state.status).toBe("parked");
+    const report = readFileSync(d.reportFile, "utf8");
+    expect(report).toContain("qs 6.7.0 -> 6.17.2");
+    expect(report).toContain("[PR #6](https://example.com/pull/6)");
+    const refreshedTriage = JSON.parse(readFileSync(join(dir, "state", "triage", "express-json-wording.json"), "utf8"));
+    expect(refreshedTriage.reason).toBe("no advisory to triage");
   });
 
   it("links the pull request in the report", () => {

@@ -96,18 +96,20 @@ export async function fix(options: {
       continue;
     }
     tests = await deps.test(worktree);
-    if (tests.ok) {
+    if (!run.ok) {
+      reason = run.error ?? `Tirion ${run.status}`;
+      note = `Your last attempt stopped short (${reason}). Stay inside workspace files and local build/test commands; do not run gh.`;
+      if (used < attempts) {
+        await deps.repo.discard(worktree, start);
+        tests = options.tests;
+      }
+    } else if (tests.ok) {
       const changed = await deps.repo.commitAll(worktree, message);
       // Tirion may have committed by itself, so also compare with where this started
       if (changed || (await deps.repo.head(worktree)) !== start) return { ok: true, attempts: used, tests };
       reason = "Tirion changed nothing";
     } else {
-      reason = run.ok ? tests.summary : (run.error ?? `Tirion ${run.status}`);
-      // A timed-out or crashed Tirion run may leave half-written files behind; wipe them before the next try
-      if (!run.ok && used < attempts) {
-        await deps.repo.discard(worktree, start);
-        tests = options.tests;
-      }
+      reason = tests.summary;
     }
   }
 

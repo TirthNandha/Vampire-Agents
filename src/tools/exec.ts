@@ -1,5 +1,10 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { delimiter } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Env } from "../config.js";
+
+const CREW_BIN = fileURLToPath(new URL("../../node_modules/.bin", import.meta.url));
 
 export interface RunResult {
   stdout: string;
@@ -36,9 +41,13 @@ export function cleanEnv(env: Env): Record<string, string> {
 /** Runs one command with a time limit. A timeout kills the whole process group. */
 export const run: Run = (command, args, { cwd, timeoutMs = 120_000, env = {}, onStart }) =>
   new Promise((resolve) => {
+    const merged = { ...cleanEnv(process.env), ...env };
+    if (existsSync(CREW_BIN) && !(merged["PATH"] ?? "").split(delimiter).includes(CREW_BIN)) {
+      merged["PATH"] = merged["PATH"] ? `${CREW_BIN}${delimiter}${merged["PATH"]}` : CREW_BIN;
+    }
     const child = spawn(command, args, {
       cwd,
-      env: { ...cleanEnv(process.env), ...env },
+      env: merged,
       stdio: ["ignore", "pipe", "pipe"],
       detached: true
     });

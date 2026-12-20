@@ -119,7 +119,12 @@ export async function preflight(options: PreflightOptions): Promise<Check[]> {
     return baseline.revision === head ? head.slice(0, 8) : fail("the base branch moved; run npm run baseline");
   });
   await check("GitHub", async () => {
-    await inTarget("gh", ["repo", "view", target.repo, "--json", "name"], { GH_TOKEN: env["GITHUB_TOKEN"] ?? "" });
+    const tokenEnv = { GH_TOKEN: env["GITHUB_TOKEN"] ?? "" };
+    await inTarget("gh", ["repo", "view", target.repo, "--json", "name"], tokenEnv);
+    const pushPerm = (await inTarget("gh", ["api", `repos/${target.repo}`, "--jq", ".permissions.push"], tokenEnv)).trim();
+    if (pushPerm === "false") {
+      fail(`GITHUB_TOKEN has read-only access to ${target.repo}; grant Contents and Pull requests write access`);
+    }
     return target.repo;
   });
   await check("Gemini", async () => {

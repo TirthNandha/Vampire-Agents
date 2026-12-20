@@ -7,7 +7,7 @@ import {
   type SubagentSessionStatus
 } from "@future-agi/omega-core";
 import { randomUUID } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { Env } from "../config.js";
@@ -70,6 +70,7 @@ interface ResultJson {
   exit_classification?: string;
   final_text?: string;
   effective_model?: string;
+  tools?: { calls?: number };
   usage?: { session?: { estimated_usd_micros?: number } };
   permissions?: { denied?: number };
   error?: string;
@@ -96,11 +97,14 @@ function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): 
   const exitCode = session.result?.exitCode ?? -1;
   const outcome = result?.outcome?.status;
   const micros = result?.usage?.session?.estimated_usd_micros;
+  const startupDrop =
+    (result?.tools?.calls ?? 0) === 0 &&
+    /\bbroken pipe\b|\bconnection reset\b|\beconnreset\b|\betimedout\b/i.test(result?.error ?? "");
   return {
     ok: session.status === "succeeded" && outcome === "completed",
     status: session.status,
     exitCode,
-    retryable: exitCode === 75,
+    retryable: exitCode === 75 || startupDrop,
     outcome,
     finalText: result?.final_text ?? "",
     model: result?.effective_model,
@@ -143,7 +147,12 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
   // Tirion gets its own home, so the crew never depends on the user's personal settings
   const home = join(stateDir, "tirion-home");
   for (const dir of [stateDir, results, home, join(home, "config")]) privateDir(dir);
-  copyFileSync(options.settingsFile, join(home, "config", "user-settings.toml"));
+  const cargoRegistry = join(env["CARGO_HOME"] ?? join(homedir(), ".cargo"), "registry");
+  let settingsText = readFileSync(options.settingsFile, "utf8");
+  if (existsSync(cargoRegistry) && settingsText.includes("allow = [")) {
+    settingsText = settingsText.replace("allow = [", `allow = ["Read(${cargoRegistry.replaceAll("\\", "/")}/**)", `);
+  }
+  writeFileSync(join(home, "config", "user-settings.toml"), settingsText);
 
   const store = new FileSubagentSessionStore(join(stateDir, "subagent-sessions.json"));
   const supervisor = new SubagentSupervisor({ store });

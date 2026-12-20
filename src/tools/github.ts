@@ -31,6 +31,8 @@ export interface GitHub {
   ciFailureLogs?(sha: string): Promise<string>;
 }
 
+// `gh run view` converts ESC (0x1b) into the two literal ASCII chars `^[` when stdout is piped
+const PIPED_VT = /\^\[(?:\[[0-9;?]*[ -/]*[@-~]|[@-_])/g;
 const BUILD_NOISE = /^\s*(?:Compiling|Checking|Downloading|Downloaded)\s+\S+\s+v\d/;
 const ERROR_SIGNAL = /\berror(?:\[[^\]]+\])?:|##\[error\]|\bFAIL(?:ED)?\b|AssertionError|ERR_/i;
 
@@ -39,7 +41,7 @@ const ERROR_SIGNAL = /\berror(?:\[[^\]]+\])?:|##\[error\]|\bFAIL(?:ED)?\b|Assert
  * every job's actual compiler/linter/advisory errors instead of slicing only the head or tail.
  */
 export function summarizeCiLog(raw: string, maxChars = 10_000): string {
-  const cleaned = stripVTControlCharacters(raw);
+  const cleaned = stripVTControlCharacters(raw).replaceAll(PIPED_VT, "");
   const byJob = new Map<string, string[]>();
   for (const rawLine of cleaned.split("\n")) {
     if (!rawLine.trim()) continue;

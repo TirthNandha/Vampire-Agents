@@ -138,6 +138,22 @@ describe("fix", () => {
     expect(log).toEqual(["discard start", "commit fix: adapt"]);
   });
 
+  it("never accepts passing unit tests when Tirion itself failed (such as in ci-fix or sonar-fix)", async () => {
+    const result = await attempt(
+      setup({
+        results: [true, true, true],
+        changed: true,
+        run: { ok: false, error: "Tirion needed a permission that nobody grants at night" }
+      })
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      attempts: 3,
+      reason: "Tirion needed a permission that nobody grants at night"
+    });
+    expect(log).not.toContain("commit fix: adapt");
+  });
+
   it("stops when the item's money is spent", async () => {
     const result = await attempt(setup({ results: [], run: { costUsd: 1 } }));
     expect(result).toMatchObject({ ok: false, attempts: 1, reason: "the item's budget is used up" });

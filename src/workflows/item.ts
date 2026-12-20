@@ -142,13 +142,25 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
   const waitForGate = async (state: ItemState) => {
     const pr = state.pr as PullRequest;
     const sha = await repo.head(state.worktree as string);
+    let checks = 0;
     const answer = await poll(
       async () => {
+        checks += 1;
         const ci = await github.ciStatus(sha);
-        if (!ci) return undefined;
+        if (!ci) {
+          if (checks > 1 && checks % 4 === 1) {
+            log("gate", `waiting on GitHub Actions CI for PR #${pr.number} (poll #${checks})...`);
+          }
+          return undefined;
+        }
         const gate = await sonar.gate(pr.number, sha);
         // A failed CI run may never reach the scan, so do not wait for one
-        if (!gate && ci === "success") return undefined;
+        if (!gate && ci === "success") {
+          if (checks > 1 && checks % 4 === 1) {
+            log("gate", `CI passed on PR #${pr.number}; waiting on SonarQube Cloud analysis...`);
+          }
+          return undefined;
+        }
         return { ci, gate };
       },
       {

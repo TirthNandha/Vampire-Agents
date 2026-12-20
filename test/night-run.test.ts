@@ -46,10 +46,34 @@ describe("preflight", () => {
     };
   };
 
-  it("passes a ready machine", async () => {
+  it("passes a ready machine and rejects a read-only GitHub token", async () => {
     const checks = await preflight(options());
     expect(checks.filter((check) => !check.ok)).toEqual([]);
     expect(checks).toHaveLength(14);
+
+    const readOnly = await preflight(
+      options({
+        exec: async (command, args) => ({
+          stdout:
+            command === "tirion"
+              ? "tirion 1\n"
+              : command === "npm"
+                ? "10.9.0\n"
+                : args[0] === "rev-parse"
+                  ? "abc\n"
+                  : args[0] === "api"
+                    ? "false\n"
+                    : "",
+          stderr: "",
+          status: 0,
+          timedOut: false
+        })
+      })
+    );
+    expect(readOnly.find((c) => c.name === "GitHub")).toMatchObject({
+      ok: false,
+      detail: expect.stringContaining("read-only access")
+    });
   });
 
   it("names everything that is not ready", async () => {
