@@ -145,7 +145,8 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
       ...(target.baselineFix ? { wordingTask: target.baselineFix.task } : {}),
       tasksDir,
       stateDir,
-      limits
+      limits,
+      ...(baseline.ciFailingJobs ? { knownCiFailures: baseline.ciFailingJobs } : {})
     }
   };
   const report = createNightReport({

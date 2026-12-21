@@ -129,6 +129,7 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 - Major upgrades and runtime jumps are not attempted.
 - The test guard catches deleted, skipped, commented-out and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
 - With the `command` test runner the whole suite is one result, so any failure counts as new.
+- A CI job that already fails on the base branch is not counted on a PR, and the PR comment and report name it. `npm run baseline` records those jobs from the CI run on the base commit; with no such run, every failing check counts. A job that fails on the base and also gets a new failure from the PR is still not counted.
 - Real items took about 1 to 7 minutes and $0.17 to $1.07 each. A small queue will not fill six hours.
 
 ## AI tools used

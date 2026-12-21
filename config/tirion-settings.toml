@@ -22,4 +22,9 @@ env_http_headers = { SONARQUBE_ORG = "SONAR_ORG" }
 enabled_tools = ["get_project_quality_gate_status", "search_sonar_issues_in_projects", "show_rule", "get_component_measures", "get_file_coverage_details"]
 
 [permissions]
+# Nobody answers an approval at night, and under fail-on-ask one unanswered ask ends the whole run.
+# These commands are what made Tirion ask on real nights: writing to /tmp, deleting files, and
+# command substitution. A deny rule refuses them up front instead, so Tirion is told no and finds
+# another way, and the run carries on. Everything else is unchanged.
+deny = ["Bash(*/tmp/*)", "Bash(rm *)", "Bash(* rm *)", "Bash(*$(*)", "Bash(*`*)"]
 allow = ["MCP(mcp__sonarqube__get_project_quality_gate_status)", "MCP(mcp__sonarqube__search_sonar_issues_in_projects)", "MCP(mcp__sonarqube__show_rule)", "MCP(mcp__sonarqube__get_component_measures)", "MCP(mcp__sonarqube__get_file_coverage_details)"]

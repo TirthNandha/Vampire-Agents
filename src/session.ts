@@ -105,6 +105,7 @@ export async function runSession(options: {
         },
         report: writeFullReport,
         log,
+        ...(items.item.knownCiFailures ? { knownCiFailures: items.item.knownCiFailures } : {}),
         ...(opened.fetchBase ? { fetchBase: opened.fetchBase } : {})
       });
     }

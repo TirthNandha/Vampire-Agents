@@ -1,5 +1,7 @@
 Four `express.json()` tests in `test/express.json.js` fail only because this Node version words JSON parse errors differently from what the tests expect.
 
+Nobody can approve anything while you work, so keep shell commands simple and inside this project: do not write to `/tmp` or anywhere outside it, do not delete files with `rm`, and do not use `$(...)` or backticks. Such commands are refused. Read and search with your file tools.
+
 Update the expected wording so those four tests pass. Rules:
 
 - Change only how the expected message is built. Do not loosen any assertion: each test must still compare the whole message exactly.

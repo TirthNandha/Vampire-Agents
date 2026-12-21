@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { BaselineError, type TestResults } from "./baseline-types.js";
 import { cleanEnv } from "./exec.js";
+import { failedJobNames, failedRuns, type WorkflowRun } from "./github.js";
 import { groupPnpmAdvisories, isPnpm, type PnpmAuditAdvisory } from "./pnpm.js";
 import { DEFAULT_RUNNER, parseRun, testCommand, type TestRunner } from "./runner.js";
 
@@ -31,6 +32,8 @@ export interface Baseline {
   node: string;
   tests: TestResults;
   audit: { all: AuditSummary; production: AuditSummary };
+  /** CI jobs that already fail on this revision. Missing when that is unknown, and then no failing check is ever ignored. */
+  ciFailingJobs?: string[];
 }
 
 function parseJson(text: string, what: string): unknown {
@@ -73,6 +76,31 @@ export const spawnExec: Exec = (command, args, cwd) => {
 };
 
 /**
+ * The CI jobs that already fail on `revision`, read from its finished GitHub Actions runs through
+ * the user's `gh` login. Undefined when that cannot be known: gh fails, there is no run, a run is
+ * still going, or a run failed before any job started.
+ */
+export function recordCiFailures(exec: Exec, dir: string, repo: string, revision: string): string[] | undefined {
+  const list = exec("gh", ["run", "list", "--repo", repo, "--commit", revision, "--json", "databaseId,name,status,conclusion"], dir);
+  if (list.status !== 0) return undefined;
+  try {
+    const runs = JSON.parse(list.stdout) as WorkflowRun[];
+    if (!Array.isArray(runs) || runs.length === 0 || runs.some((run) => run.status !== "completed")) return undefined;
+    const names: string[] = [];
+    for (const run of failedRuns(runs)) {
+      const view = exec("gh", ["run", "view", String(run.databaseId), "--repo", repo, "--json", "jobs"], dir);
+      const jobs = view.status === 0 ? failedJobNames(view.stdout) : [];
+      if (jobs.length === 0) return undefined;
+      names.push(...jobs);
+    }
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+  } catch {
+    // Output gh did not mean as run JSON: unknown, never a guess
+    return undefined;
+  }
+}
+
+/**
  * Runs the target's tests and both audits. The target must be installed already, with a
  * package-lock.json. A non-zero exit is normal here: mocha and npm audit use it to report findings.
  */
@@ -94,6 +122,7 @@ export function recordBaseline(options: {
   const test = testCommand(runner);
   const testDir = runner.cwd ? join(dir, runner.cwd) : dir;
   const pnpm = isPnpm(dir);
+  const ciFailingJobs = recordCiFailures(exec, dir, repo, revision);
   return {
     recordedAt: now().toISOString(),
     repo,
@@ -103,6 +132,7 @@ export function recordBaseline(options: {
     audit: {
       all: parseAudit(output(pnpm ? "pnpm" : "npm", ["audit", "--json"])),
       production: parseAudit(output(pnpm ? "pnpm" : "npm", pnpm ? ["audit", "--prod", "--json"] : ["audit", "--omit=dev", "--json"]))
-    }
+    },
+    ...(ciFailingJobs ? { ciFailingJobs } : {})
   };
 }

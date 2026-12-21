@@ -66,6 +66,7 @@ export interface TirionRunner {
 }
 
 interface ResultJson {
+  session_id?: string;
   outcome?: { status?: string };
   exit_classification?: string;
   final_text?: string;
@@ -93,7 +94,30 @@ function readResult(file: string): ResultJson | undefined {
   }
 }
 
-function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): TirionRun {
+/**
+ * What a headless run asked a person for, from the session's own event log in Tirion's home, so a
+ * run that stopped on an approval says which command it wanted instead of only that it asked.
+ */
+export function askedFor(home: string, sessionId: string | undefined): string | undefined {
+  const workspaces = join(home, "workspaces");
+  if (!sessionId || !existsSync(workspaces)) return undefined;
+  for (const workspace of readdirSync(workspaces)) {
+    const events = join(workspaces, workspace, "state", "sessions", sessionId, "events.jsonl");
+    if (!existsSync(events)) continue;
+    for (const line of readFileSync(events, "utf8").split("\n")) {
+      if (!line.includes('"approval_requested"')) continue;
+      try {
+        const target = (JSON.parse(line) as { payload?: { permission?: { target?: unknown } } }).payload?.permission?.target;
+        if (typeof target === "string") return target.length > 200 ? `${target.slice(0, 200)}...` : target;
+      } catch {
+        // A line cut off by a crash says nothing
+      }
+    }
+  }
+  return undefined;
+}
+
+function toRun(session: SubagentSessionRecord, result: ResultJson | undefined, home: string): TirionRun {
   const exitCode = session.result?.exitCode ?? -1;
   const outcome = result?.outcome?.status;
   const micros = result?.usage?.session?.estimated_usd_micros;
@@ -110,11 +134,14 @@ function toRun(session: SubagentSessionRecord, result: ResultJson | undefined): 
     model: result?.effective_model,
     costUsd: micros === undefined ? undefined : micros / 1_000_000,
     denials: result?.permissions?.denied ?? 0,
-    error:
-      result?.exit_classification === "permission_fail"
-        ? `Tirion needed a permission that nobody grants at night (${(result.error ?? "no detail").split(";")[0]})`
-        : (result?.error ?? session.error)
+    error: result?.exit_classification === "permission_fail" ? permissionError(result, home) : (result?.error ?? session.error)
   };
+}
+
+function permissionError(result: ResultJson, home: string): string {
+  const asked = askedFor(home, result.session_id);
+  const why = asked ? `it asked to run \`${asked}\`` : (result.error ?? "no detail").split(";")[0];
+  return `Tirion needed a permission that nobody grants at night (${why})`;
 }
 
 /** Runs Tirion headless and records every run as an Omega subagent session. */
@@ -211,7 +238,7 @@ export function createTirionRunner(options: TirionRunnerOptions): TirionRunner {
     active.add(started.id);
     try {
       const session = await supervisor.wait(started.id);
-      return toRun(session, readResult(resultFile));
+      return toRun(session, readResult(resultFile), home);
     } finally {
       active.delete(started.id);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "../../src/tools/exec.js";
-import { createGitHub, LABELS, summarizeCiLog } from "../../src/tools/github.js";
+import { ciVerdict, createGitHub, failedJobNames, ignoredChecksComment, LABELS, summarizeCiLog } from "../../src/tools/github.js";
 
 interface Call {
   command: string;
@@ -133,6 +133,31 @@ describe("createGitHub", () => {
     await expect(github.ciStatus("abc")).resolves.toBe(expected);
   });
 
+  it("names the failed jobs of a commit, and a run that failed before any job as a whole", async () => {
+    const jobs = JSON.stringify({
+      jobs: [
+        { name: "cargo-deny", conclusion: "failure" },
+        { name: "Frontend", conclusion: "success" },
+        { name: "Build + test", conclusion: "skipped" }
+      ]
+    });
+    const { github } = fakeGh({
+      runs: [
+        { databaseId: 1, name: "CI", status: "completed", conclusion: "failure" },
+        { databaseId: 2, name: "Pages", status: "completed", conclusion: "success" }
+      ],
+      failedLog: jobs
+    });
+    await expect(github.failedJobs?.("abc")).resolves.toEqual(["cargo-deny"]);
+
+    const startup = fakeGh({
+      runs: [{ databaseId: 3, name: "CI", status: "completed", conclusion: "startup_failure" }],
+      failedLog: JSON.stringify({ jobs: [] })
+    });
+    await expect(startup.github.failedJobs?.("abc")).resolves.toEqual(['whole workflow "CI"']);
+    expect(failedJobNames("{}")).toEqual([]);
+  });
+
   it("extracts per-job errors from multi-job failed CI logs while stripping ANSI codes and build noise", async () => {
     const raw = [
       "cargo-deny\tcheck\t2026-12-20T13:39:16Z ^[[0m^[[1m^[[38;5;9merror[yanked]^[[0m^[[1m: detected yanked crate serde 1.0.229^[[0m",
@@ -159,5 +184,38 @@ describe("createGitHub", () => {
     const out = await github.ciFailureLogs?.("abc");
     expect(out).toContain("error[yanked]");
     expect(out).toContain("tls.rs:37:35");
+  });
+});
+
+describe("ciVerdict", () => {
+  const stub = (ci: "success" | "failure" | undefined, failed: string[]) => ({
+    ciStatus: async () => ci,
+    failedJobs: async () => failed
+  });
+
+  it("counts a failure made only of jobs that already fail on the base branch as passing, and names them", async () => {
+    await expect(ciVerdict(stub("failure", ["b", "a"]), "sha", ["a", "b", "c"])).resolves.toEqual({
+      ci: "success",
+      ignored: ["b", "a"]
+    });
+  });
+
+  it.each([
+    ["a new failing job", stub("failure", ["a", "new"]), ["a"]],
+    ["no known failures", stub("failure", ["a"]), []],
+    ["no job names", stub("failure", []), ["a"]],
+    ["a whole-workflow failure", stub("failure", ['whole workflow "CI"']), ["a"]]
+  ])("keeps the failure with %s", async (_name, github, known) => {
+    await expect(ciVerdict(github, "sha", known)).resolves.toEqual({ ci: "failure", ignored: [] });
+  });
+
+  it("passes success and pending through without asking for jobs", async () => {
+    const github = { ciStatus: async () => undefined, failedJobs: async () => { throw new Error("not called"); } };
+    await expect(ciVerdict(github, "sha", ["a"])).resolves.toEqual({ ci: undefined, ignored: [] });
+    await expect(ciVerdict({ ciStatus: async () => "failure" as const }, "sha", ["a"])).resolves.toEqual({ ci: "failure", ignored: [] });
+  });
+
+  it("writes a comment that names the ignored checks", () => {
+    expect(ignoredChecksComment(["cargo-deny", "fmt"])).toContain("not counted: cargo-deny, fmt.");
   });
 });

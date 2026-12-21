@@ -27,9 +27,52 @@ export interface GitHub {
   comment(pr: PullRequest, body: string): Promise<void>;
   /** Undefined while CI for the commit is missing or still running. */
   ciStatus(sha: string): Promise<CiStatus | undefined>;
+  /** Names of the CI jobs that failed on `sha`; see failedJobNames for a run that failed before any job. */
+  failedJobs?(sha: string): Promise<string[]>;
   /** Extracted error output from failed GitHub Actions runs on `sha`, for Tirion to fix. */
   ciFailureLogs?(sha: string): Promise<string>;
 }
+
+export interface WorkflowRun {
+  databaseId: number;
+  name: string;
+  status: string;
+  conclusion: string;
+}
+
+const PASSED: ReadonlySet<string> = new Set(["success", "skipped", "neutral"]);
+
+/** Finished runs that did not pass. */
+export const failedRuns = (runs: readonly WorkflowRun[]): WorkflowRun[] =>
+  runs.filter((run) => run.status === "completed" && !PASSED.has(run.conclusion));
+
+/** The failed jobs in `gh run view --json jobs` output; none for a run that failed before any job started. */
+export function failedJobNames(jobsJson: string): string[] {
+  const jobs = (JSON.parse(jobsJson) as { jobs?: { name: string; conclusion: string }[] }).jobs ?? [];
+  return jobs.filter((job) => !PASSED.has(job.conclusion)).map((job) => job.name);
+}
+
+/**
+ * The CI verdict for a pull request commit. CI that fails only in jobs that already fail on the base
+ * branch (recorded in the baseline) counts as passing, and those jobs are returned so the PR and
+ * the report say so. Any other failing job, or an unknown base, keeps the failure.
+ */
+export async function ciVerdict(
+  github: Pick<GitHub, "ciStatus" | "failedJobs">,
+  sha: string,
+  knownFailures: readonly string[] = []
+): Promise<{ ci: CiStatus | undefined; ignored: string[] }> {
+  const ci = await github.ciStatus(sha);
+  if (ci !== "failure" || knownFailures.length === 0 || !github.failedJobs) return { ci, ignored: [] };
+  const failed = await github.failedJobs(sha);
+  const excused = failed.length > 0 && failed.every((job) => knownFailures.includes(job));
+  return excused ? { ci: "success", ignored: failed } : { ci, ignored: [] };
+}
+
+/** The PR comment that names the checks a ready PR did not have to pass. */
+export const ignoredChecksComment = (ignored: readonly string[]): string =>
+  `CI: these checks also fail on the base branch without this change, so they were not counted: ${ignored.join(", ")}. ` +
+  "Jobs that depend on them may have been skipped; the crew ran the tests itself against the baseline.";
 
 // `gh run view` converts ESC (0x1b) into the two literal ASCII chars `^[` when stdout is piped
 const PIPED_VT = /\^\[(?:\[[0-9;?]*[ -/]*[@-~]|[@-_])/g;
@@ -157,13 +200,22 @@ export function createGitHub(options: {
       return ok ? "success" : "failure";
     },
 
+    async failedJobs(sha) {
+      const out = await ghRetried(["run", "list", "--repo", repo, "--commit", sha, "--json", "databaseId,name,status,conclusion"]);
+      const names: string[] = [];
+      for (const run of failedRuns(JSON.parse(out) as WorkflowRun[])) {
+        const jobs = failedJobNames(await ghRetried(["run", "view", String(run.databaseId), "--repo", repo, "--json", "jobs"]));
+        // A run that failed before any job (a startup failure) is named as a whole, so it never matches a known job
+        names.push(...(jobs.length > 0 ? jobs : [`whole workflow "${run.name}"`]));
+      }
+      return [...new Set(names)];
+    },
+
     async ciFailureLogs(sha) {
       const out = await ghRetried([
         "run", "list", "--repo", repo, "--commit", sha, "--json", "databaseId,name,status,conclusion"
       ]);
-      const runs = (JSON.parse(out) as { databaseId: number; name: string; status: string; conclusion: string }[]).filter(
-        (r) => r.status === "completed" && r.conclusion !== "success" && r.conclusion !== "skipped" && r.conclusion !== "neutral"
-      );
+      const runs = failedRuns(JSON.parse(out) as WorkflowRun[]);
       const chunks: string[] = [];
       for (const failedRun of runs.slice(0, 3)) {
         const res = await exec("gh", ["run", "view", String(failedRun.databaseId), "--repo", repo, "--log-failed"], {

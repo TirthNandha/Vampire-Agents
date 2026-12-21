@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTirionRunner, type TirionRunner, type TirionRunnerOptions } from "../../src/tools/tirion.js";
+import { askedFor, createTirionRunner, type TirionRunner, type TirionRunnerOptions } from "../../src/tools/tirion.js";
 
 const fake = fileURLToPath(new URL("../fixtures/fake-tirion.mjs", import.meta.url));
 const KEY = "fake-gemini-value";
@@ -106,6 +106,29 @@ describe("createTirionRunner", () => {
       denials: 2,
       error: "Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission)"
     });
+  });
+
+  it("names the command Tirion asked for, from its own session log", async () => {
+    const run = await create().run({ itemId: "qs", prompt: "ask-logged", mode: "ask" }, dir);
+    expect(run).toMatchObject({
+      ok: false,
+      error: "Tirion needed a permission that nobody grants at night (it asked to run `mocha > /tmp/out.json; rm -f /tmp/out.json`)"
+    });
+  });
+
+  it("finds nothing to name without a session, a log or an ask, and shortens a long command", () => {
+    const home = join(dir, "home");
+    expect(askedFor(home, "sess_x")).toBeUndefined();
+    expect(askedFor(home, undefined)).toBeUndefined();
+    const sessions = join(home, "workspaces", "ws", "state", "sessions");
+    mkdirSync(join(sessions, "quiet"), { recursive: true });
+    writeFileSync(join(sessions, "quiet", "events.jsonl"), '{"kind":"turn_started"}\n');
+    expect(askedFor(home, "quiet")).toBeUndefined();
+    expect(askedFor(home, "missing")).toBeUndefined();
+    mkdirSync(join(sessions, "long"), { recursive: true });
+    const target = "x".repeat(300);
+    writeFileSync(join(sessions, "long", "events.jsonl"), JSON.stringify({ kind: "approval_requested", payload: { permission: { target } } }));
+    expect(askedFor(home, "long")).toBe(`${"x".repeat(200)}...`);
   });
 
   it("marks a dropped provider connection as retryable", async () => {

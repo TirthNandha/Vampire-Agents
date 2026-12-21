@@ -1,5 +1,7 @@
 A dependency upgrade broke tests in this project. Make them pass.
 
+Nobody can approve anything while you work, so keep shell commands simple and inside this project: do not write to `/tmp` or anywhere outside it, do not delete files with `rm`, and do not use `$(...)` or backticks. Such commands are refused. Read and search with your file tools.
+
 Upgrade: {{name}} {{from}} -> {{to}}
 Advisories fixed by it:
 {{advisories}}

@@ -321,6 +321,31 @@ describe("runItem", () => {
     expect(calls).toContain("ready");
   });
 
+  it("does not count CI jobs that already fail on the base branch, says so on the PR, and marks it ready", async () => {
+    const d = deps({ ci: "failure" });
+    d.github.failedJobs = async () => ["cargo-deny", "Rust (fmt + clippy)"];
+    d.knownCiFailures = ["Rust (fmt + clippy)", "cargo-deny"];
+    const state = await runItem(item, triage, d);
+    expect(state).toMatchObject({ status: "ready", ci: "success", ciIgnored: ["cargo-deny", "Rust (fmt + clippy)"] });
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("these checks also fail on the base branch without this change, so they were not counted: cargo-deny, Rust (fmt + clippy)")
+      ])
+    );
+    expect(calls.slice(-2)).toEqual(["ready", "night-shift:ready"]);
+    expect(calls.some((call) => call.startsWith("tirion"))).toBe(false);
+    expect(logs).toContain("gate CI success (not counted, already failing on the base branch: cargo-deny, Rust (fmt + clippy)), SonarQube OK");
+  });
+
+  it("keeps CI failed when a job fails that does not already fail on the base branch", async () => {
+    const d = deps({ ci: "failure" });
+    d.github.failedJobs = async () => ["cargo-deny", "Frontend (typecheck + build)"];
+    d.knownCiFailures = ["cargo-deny"];
+    const state = await runItem(item, triage, d);
+    expect(state).toMatchObject({ status: "needs_human", reason: "CI failed", ci: "failure" });
+    expect(state.ciIgnored).toBeUndefined();
+  });
+
   it("parks the item, not the night, when a step throws", async () => {
     const state = await runItem(item, triage, deps({ pushFails: true }));
     expect(state).toMatchObject({ status: "parked", reason: expect.stringContaining("push refused") });

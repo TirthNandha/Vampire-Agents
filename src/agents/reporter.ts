@@ -337,7 +337,7 @@ function itemDetails(state: ItemState, item: QueueItem | undefined, nextStep?: s
   if (state.pr) {
     const checkText =
       state.ci === "success" && state.gate?.status === "OK"
-        ? "CI passed and gate OK"
+        ? passedText(state)
         : `CI: ${state.ci ?? "pending"}, SonarQube gate: ${state.gate?.status ?? "pending"}`;
     details.push([
       { strong: "Verification" },
@@ -352,6 +352,12 @@ function itemDetails(state: ItemState, item: QueueItem | undefined, nextStep?: s
   }
   return details;
 }
+
+/** Says which failing checks were not counted, because they already fail on the base branch. */
+const passedText = (state: ItemState): string =>
+  state.ciIgnored?.length
+    ? `CI passed and gate OK, not counting ${state.ciIgnored.length === 1 ? "a check" : `${state.ciIgnored.length} checks`} that already ${state.ciIgnored.length === 1 ? "fails" : "fail"} on the base branch (${state.ciIgnored.join(", ")})`
+    : "CI passed and gate OK";
 
 function advice(reason: string): string {
   if (reason.includes("existing tests")) return "read the changed test lines in the PR comment, then merge or close";
@@ -379,7 +385,7 @@ function evidence(state: ItemState): Part[] {
     parts.push(`; Tirion fixed the break in ${plural(state.fixAttempts, "attempt")}`);
   }
   if (state.pr && state.ci === "success" && state.gate?.status === "OK") {
-    parts.push("; ", { text: "CI passed and gate OK", url: `${state.pr.url}/checks` });
+    parts.push("; ", { text: passedText(state), url: `${state.pr.url}/checks` });
   }
   if (state.ciFixed) parts.push("; Tirion fixed the CI pipeline");
   if (state.sonarFixed?.length) parts.push(`; Tirion fixed ${plural(state.sonarFixed.length, "SonarQube issue")}`);

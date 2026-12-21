@@ -6,7 +6,7 @@ import { tonight } from "./report/night-report.js";
 import { writeJsonAtomic } from "./state/atomic.js";
 import type { Night } from "./state/night.js";
 import type { Repo } from "./tools/git.js";
-import { LABELS, type GitHub } from "./tools/github.js";
+import { ciVerdict, ignoredChecksComment, LABELS, type GitHub } from "./tools/github.js";
 import { changedTestLines, largeCodeChange } from "./tools/integrity.js";
 import { readEvents, type LogItem, type RunLog } from "./tools/log.js";
 import type { Sonar } from "./tools/sonar.js";
@@ -20,12 +20,14 @@ export interface WatchDeps {
   intervalMs?: number;
   budget: Budget;
   repo: Pick<Repo, "head" | "diff">;
-  github: Pick<GitHub, "ciStatus" | "markReady" | "setLabel">;
+  github: Pick<GitHub, "ciStatus" | "failedJobs" | "comment" | "markReady" | "setLabel">;
   sonar: Pick<Sonar, "gate">;
   plan: () => Promise<Queue>;
   runItem: (item: QueueItem, about: LogItem) => Promise<ItemState>;
   report: (states: ItemState[], queue: Queue) => Promise<unknown> | unknown;
   log: RunLog;
+  /** CI jobs that already fail on the base branch, from the baseline. */
+  knownCiFailures?: readonly string[];
   fetchBase?: () => Promise<string>;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -66,6 +68,7 @@ export async function runWatch(deps: WatchDeps): Promise<ItemState[]> {
     report,
     log,
     fetchBase,
+    knownCiFailures,
     now = Date.now,
     sleep = (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms))
   } = deps;
@@ -78,11 +81,17 @@ export async function runWatch(deps: WatchDeps): Promise<ItemState[]> {
   const deadline = startedAt + minHours * 3_600_000;
   let lastBase = fetchBase ? await fetchBase().catch(() => undefined) : undefined;
   let pass = 0;
+  let budgetStopLogged = false;
 
   while (now() < deadline) {
-    if (!budget.canStartItem()) {
-      log.write({ kind: "BUDGET-STOP", step: "watch", message: "night watch stopped: the night's budget is used up" });
-      break;
+    // Re-checking PRs and the base branch is free, so the watch keeps going; every paid step below checks the budget itself
+    if (!budgetStopLogged && !budget.canStartItem()) {
+      budgetStopLogged = true;
+      log.write({
+        kind: "BUDGET-STOP",
+        step: "watch",
+        message: "the night's budget is used up: no new paid work, still watching open PRs for free"
+      });
     }
     const waitMs = Math.min(intervalMs, deadline - now());
     if (waitMs > 0) await sleep(waitMs);
@@ -100,12 +109,13 @@ export async function runWatch(deps: WatchDeps): Promise<ItemState[]> {
       waitingChecked += 1;
       try {
         const sha = await repo.head(state.worktree);
-        const ci = await github.ciStatus(sha);
+        const { ci, ignored } = await ciVerdict(github, sha, knownCiFailures);
         if (!ci) continue;
         const gate = ci === "success" ? await sonar.gate(state.pr.number, sha) : undefined;
         if (ci === "success" && !gate) continue;
         state.ci = ci;
         if (gate) state.gate = gate;
+        if (ignored.length > 0) state.ciIgnored = ignored;
         if (ci === "success" && gate?.status === "OK") {
           const diff = await repo.diff(state.worktree);
           const changed = changedTestLines(diff);
@@ -115,6 +125,7 @@ export async function runWatch(deps: WatchDeps): Promise<ItemState[]> {
           } else if (rewrite) {
             state.reason = `${rewrite}, so a person must review the code`;
           } else {
+            if (state.ciIgnored) await github.comment(state.pr, ignoredChecksComment(state.ciIgnored));
             await github.markReady(state.pr);
             await github.setLabel(state.pr, LABELS.ready);
             state.status = "ready";

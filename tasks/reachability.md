@@ -1,5 +1,7 @@
 Decide whether this project actually uses the vulnerable part of a dependency. Read code only; change nothing.
 
+Nobody can approve anything while you work, so keep shell commands simple and inside this project: do not write to `/tmp` or anywhere outside it, do not delete files with `rm`, and do not use `$(...)` or backticks. Such commands are refused. Read and search with your file tools.
+
 Package: {{name}} {{from}}
 How the project reaches it: {{chains}}
 Advisories:

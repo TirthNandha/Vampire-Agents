@@ -188,6 +188,14 @@ describe("morning report", () => {
     expect(calm).toContain("I solve problems. I also cleaned up 1 SonarQube issue.");
   });
 
+  it("names the checks a ready PR did not count because they already fail on the base branch", () => {
+    const ready = input.states[0] as ItemState;
+    const one = toMarkdown(buildReport({ ...input, states: [{ ...ready, ciIgnored: ["cargo-deny"] }] }));
+    expect(one).toContain("CI passed and gate OK, not counting a check that already fails on the base branch (cargo-deny)");
+    const two = toMarkdown(buildReport({ ...input, states: [{ ...ready, ciIgnored: ["cargo-deny", "fmt"] }] }));
+    expect(two).toContain("not counting 2 checks that already fail on the base branch (cargo-deny, fmt)");
+  });
+
   it.each([
     ["the quality gate failed", "SonarQube issues"],
     ["CI failed", "open the CI run"],

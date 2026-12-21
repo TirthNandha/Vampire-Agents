@@ -6,7 +6,7 @@ import { openBudget } from "../src/budget.js";
 import type { Queue, QueueItem } from "../src/queue.js";
 import { runSession } from "../src/session.js";
 import { writeJsonAtomic } from "../src/state/atomic.js";
-import { LABELS, type GitHub } from "../src/tools/github.js";
+import { LABELS } from "../src/tools/github.js";
 import { createRunLog } from "../src/tools/log.js";
 import type { Gate } from "../src/tools/sonar.js";
 import { nightStartedAt, runWatch, type WatchDeps } from "../src/watch.js";
@@ -59,8 +59,9 @@ describe("runWatch", () => {
     const log = createRunLog({ runsDir, night: "2026-12-21", now: () => new Date(time) });
     log.write({ kind: "START", message: "new night" });
     const budget = openBudget({ file: join(stateDir, "budget.json"), caps: { maxNightUsd: 10, maxItemUsd: 1 } });
-    const github: Pick<GitHub, "ciStatus" | "markReady" | "setLabel"> = {
+    const github: WatchDeps["github"] = {
       ciStatus: async () => "success",
+      comment: async (pr, body) => void calls.push(`comment:${pr.number}:${body}`),
       markReady: async (pr) => void calls.push(`ready:${pr.number}`),
       setLabel: async (pr, label) => void calls.push(`label:${pr.number}:${label}`)
     };
@@ -140,6 +141,7 @@ describe("runWatch", () => {
       },
       github: {
         ciStatus: async (sha) => (sha.endsWith("failedci") ? "failure" : "success"),
+        comment: async () => undefined,
         markReady: async (pr) => void calls.push(`ready:${pr.number}`),
         setLabel: async (pr, label) => void calls.push(`label:${pr.number}:${label}`)
       }
@@ -161,6 +163,35 @@ describe("runWatch", () => {
     expect(reports.length).toBeGreaterThanOrEqual(1);
     expect(logText()).toContain("PR #1 finished late checks and is now ready");
     expect(logText()).toContain("broken: check error: worktree missing");
+  });
+
+  it("promotes a late PR whose only failing CI jobs already fail on the base branch, and says so on the PR", async () => {
+    const entry = makeItem("rusty");
+    writeJsonAtomic(join(stateDir, "queue-k1.json"), { items: [entry], parked: [] });
+    writeJsonAtomic(stateFile(stateDir, "rusty"), {
+      id: "rusty",
+      name: "rusty",
+      from: "1.0.0",
+      to: "1.1.0",
+      status: "needs_human",
+      worktree: "/w/rusty",
+      pr: { number: 9, url: "https://example/pull/9", isDraft: true },
+      reason: "CI or SonarQube gave no result in 20 minutes"
+    });
+    const calls: string[] = [];
+    const { deps } = makeDeps({
+      knownCiFailures: ["cargo-deny"],
+      github: {
+        ciStatus: async () => "failure",
+        failedJobs: async () => ["cargo-deny"],
+        comment: async (pr, body) => void calls.push(`comment:${pr.number}:${body.slice(0, 40)}`),
+        markReady: async (pr) => void calls.push(`ready:${pr.number}`),
+        setLabel: async (pr, label) => void calls.push(`label:${pr.number}:${label}`)
+      }
+    });
+    const [state] = await runWatch(deps);
+    expect(state).toMatchObject({ status: "ready", ci: "success", ciIgnored: ["cargo-deny"] });
+    expect(calls).toEqual(["comment:9:CI: these checks also fail on the base b", "ready:9", `label:9:${LABELS.ready}`]);
   });
 
   it("detects a moved base branch, runs newly unlocked items, and retries transient parks", async () => {
@@ -198,11 +229,45 @@ describe("runWatch", () => {
     expect(logText()).toContain("base base2222");
   });
 
-  it("stops watching immediately when the night budget is exhausted, and runs via runSession when minHours is set", async () => {
-    const { deps, logText } = makeDeps();
+  it("keeps watching for free until the deadline when the budget is used up, and runs via runSession when minHours is set", async () => {
+    const late = makeItem("late");
+    const transient = makeItem("transient");
+    writeJsonAtomic(join(stateDir, "queue-k1.json"), { items: [late, transient], parked: [] });
+    writeJsonAtomic(stateFile(stateDir, "late"), {
+      id: "late",
+      name: "late",
+      from: "1.0.0",
+      to: "1.1.0",
+      status: "needs_human",
+      worktree: "/w/late",
+      pr: { number: 7, url: "https://example/pull/7", isDraft: true },
+      reason: "CI or SonarQube gave no result in 20 minutes"
+    });
+    writeJsonAtomic(stateFile(stateDir, "transient"), {
+      id: "transient",
+      name: "transient",
+      from: "1.0.0",
+      to: "1.1.0",
+      status: "parked",
+      reason: "SonarQube answered 503"
+    });
+    const ran: string[] = [];
+    const startedAt = time;
+    const { deps, calls, logText } = makeDeps({
+      minHours: 2,
+      runItem: async (entry) => {
+        ran.push(entry.id);
+        return { id: entry.id, name: entry.name, from: entry.from, to: entry.to, status: "ready" };
+      }
+    });
     deps.budget.recordTirion("exhaust", 10);
     await runWatch(deps);
-    expect(logText()).toContain("BUDGET-STOP");
+    // The free re-check still promoted the late PR, the paid retry did not run, and the watch lasted until the deadline
+    expect(calls).toEqual(["ready:7", `label:7:${LABELS.ready}`]);
+    expect(ran).toEqual([]);
+    expect(time - startedAt).toBe(2 * 3_600_000);
+    expect(logText().match(/BUDGET-STOP/g)).toHaveLength(1);
+    expect(logText()).toContain("pass 4:");
 
     // End-to-end through runSession with minHours in the past so the watch loop exits cleanly
     writeFileSync(join(dir, "package.json"), "{}");

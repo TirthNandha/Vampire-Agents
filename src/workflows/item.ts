@@ -17,7 +17,7 @@ import { writeJsonAtomic } from "../state/atomic.js";
 import type { Run } from "../tools/exec.js";
 import { fix, type FixDeps } from "../tools/fixer.js";
 import { upgrade, upgradeSubject, type Repo } from "../tools/git.js";
-import { LABELS, type CiStatus, type GitHub, type PullRequest } from "../tools/github.js";
+import { ciVerdict, ignoredChecksComment, LABELS, type CiStatus, type GitHub, type PullRequest } from "../tools/github.js";
 import { changedTestLines, checkIntegrity, largeCodeChange } from "../tools/integrity.js";
 import { poll } from "../tools/poll.js";
 import type { Gate, Sonar, SonarIssue } from "../tools/sonar.js";
@@ -43,6 +43,8 @@ export interface ItemState {
   /** Steps that finished, so that a restart does not repeat them. */
   done?: Step[];
   ci?: CiStatus;
+  /** CI jobs that failed on the PR but already fail on the base branch, so they were not counted. */
+  ciIgnored?: string[];
   /** True when Tirion repaired a failing GitHub Actions CI pipeline on the pull request. */
   ciFixed?: boolean;
   gate?: Gate;
@@ -65,6 +67,8 @@ export interface ItemDeps {
   testCommand?: string;
   stateDir: string;
   limits: { fixAttempts: number; gateTimeoutMinutes: number };
+  /** CI jobs that already fail on the base branch, from the baseline. */
+  knownCiFailures?: readonly string[];
   log: (step: Step | "item", message: string) => void;
   poll?: { intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number };
 }
@@ -146,7 +150,7 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
     const answer = await poll(
       async () => {
         checks += 1;
-        const ci = await github.ciStatus(sha);
+        const { ci, ignored } = await ciVerdict(github, sha, deps.knownCiFailures);
         if (!ci) {
           if (checks > 1 && checks % 4 === 1) {
             log("gate", `waiting on GitHub Actions CI for PR #${pr.number} (poll #${checks})...`);
@@ -161,7 +165,7 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
           }
           return undefined;
         }
-        return { ci, gate };
+        return { ci, gate, ignored };
       },
       {
         timeoutMs: limits.gateTimeoutMinutes * 60_000,
@@ -171,9 +175,12 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
     );
     delete state.ci;
     delete state.gate;
+    delete state.ciIgnored;
     if (answer) state.ci = answer.ci;
+    if (answer?.ignored.length) state.ciIgnored = answer.ignored;
     if (answer?.gate) state.gate = answer.gate;
-    log("gate", `CI ${state.ci ?? "no result"}, SonarQube ${state.gate?.status ?? "no result"}`);
+    const ignoredNote = state.ciIgnored ? ` (not counted, already failing on the base branch: ${state.ciIgnored.join(", ")})` : "";
+    log("gate", `CI ${state.ci ?? "no result"}${ignoredNote}, SonarQube ${state.gate?.status ?? "no result"}`);
   };
 
   return {
@@ -333,6 +340,7 @@ function createSteps(item: QueueItem, deps: ItemDeps): Record<Step, (state: Item
         await github.setLabel(pr, LABELS.needsHuman);
         return end(state, "needs_human", reason);
       }
+      if (state.ciIgnored) await github.comment(pr, ignoredChecksComment(state.ciIgnored));
       await github.markReady(pr);
       await github.setLabel(pr, LABELS.ready);
       end(state, "ready", `PR #${pr.number} passed CI and the quality gate`);

@@ -4,6 +4,7 @@ import {
   parseAudit,
   parseMochaReport,
   recordBaseline,
+  recordCiFailures,
   spawnExec,
   type Exec
 } from "../../src/tools/baseline.js";
@@ -112,5 +113,40 @@ describe("spawnExec", () => {
 
   it("returns empty output for a command that cannot start", () => {
     expect(spawnExec("no-such-command-here", [], ".")).toEqual({ stdout: "", stderr: "", status: null });
+  });
+});
+
+describe("recordCiFailures", () => {
+  const gh =
+    (runs: unknown, jobs: Record<number, unknown>, listStatus = 0): Exec =>
+    (_command, args) => {
+      if (args[1] === "list") return { stdout: JSON.stringify(runs), stderr: "", status: listStatus };
+      const id = Number(args[2]);
+      return jobs[id] === undefined ? { stdout: "", stderr: "no run", status: 1 } : { stdout: JSON.stringify(jobs[id]), stderr: "", status: 0 };
+    };
+  const done = (databaseId: number, conclusion: string) => ({ databaseId, name: `run ${databaseId}`, status: "completed", conclusion });
+
+  it("lists the jobs that already fail on the revision, sorted and once each", () => {
+    const exec = gh([done(1, "failure"), done(2, "success"), done(3, "failure")], {
+      1: { jobs: [{ name: "fmt", conclusion: "failure" }, { name: "build", conclusion: "skipped" }] },
+      3: { jobs: [{ name: "deny", conclusion: "failure" }, { name: "fmt", conclusion: "failure" }] }
+    });
+    expect(recordCiFailures(exec, "/t", "o/r", "abc")).toEqual(["deny", "fmt"]);
+  });
+
+  it("returns an empty list when every run passed", () => {
+    expect(recordCiFailures(gh([done(1, "success")], {}), "/t", "o/r", "abc")).toEqual([]);
+  });
+
+  it.each([
+    ["gh fails", gh([], {}, 1)],
+    ["there is no run", gh([], {})],
+    ["a run is still going", gh([{ databaseId: 1, name: "CI", status: "in_progress", conclusion: "" }], {})],
+    ["a run failed before any job", gh([done(1, "startup_failure")], { 1: { jobs: [] } })],
+    ["a run's jobs cannot be read", gh([done(1, "failure")], {})],
+    ["gh prints something that is not a run list", gh({ message: "Not Found" }, {})],
+    ["gh prints something that is not JSON", (() => ({ stdout: "HTTP 502", stderr: "", status: 0 })) as Exec]
+  ])("does not guess when %s", (_why, exec) => {
+    expect(recordCiFailures(exec, "/t", "o/r", "abc")).toBeUndefined();
   });
 });
