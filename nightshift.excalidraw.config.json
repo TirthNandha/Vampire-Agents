@@ -1,0 +1,22 @@
+{
+  "target": {
+    "repo": "TirthNandha/excalidraw",
+    "path": "../excalidraw",
+    "baseBranch": "master",
+    "sonarProjectKey": "TirthNandha_excalidraw",
+    "tests": {
+      "runner": "vitest",
+      "args": []
+    }
+  },
+  "baselineFile": "nightshift.excalidraw.baseline.json",
+  "budgets": {
+    "maxNightUsd": 20,
+    "maxItemUsd": 1
+  },
+  "limits": {
+    "fixAttempts": 3,
+    "gateTimeoutMinutes": 20,
+    "tirionTimeoutSeconds": 1200
+  }
+}
