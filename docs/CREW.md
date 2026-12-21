@@ -21,7 +21,7 @@ Only APIs from Omega's cookbook recipes 09, 39, 41, 45 and 52 are used (AGENTS.m
 - **The night** (`src/workflows/night.ts`) is a recipe-39 workflow: `scout`, `drain`, `report`. Every `workflow.checkpointed` event is saved atomically to `runs/state/night-<date>.json`, and a restart resumes from it.
 - **Each item** (`src/workflows/item.ts`) is a workflow of seven tool steps: `upgrade`, `test`, `fix`, `draft-pr`, `gate`, `sonar-fix`, `publish`. Finished steps are saved in `runs/state/items/<id>.json` after every step, so a restart skips them. Each step checks first: whether the branch, the commit or the pull request already exists.
 - **Each Tirion run** is a supervised session (recipe 52): `createShellSubagentProfile`, a `LocalSandbox` that does not inherit the environment, and a `SubagentSupervisor` with a `FileSubagentSessionStore`. After a crash, sessions still open in the store were cut off: their items are charged an assumed cost and run again.
-- **Spend** goes through recipe 09's spend ledger, plus our own ledger for Tirion's reported cost, saved after every entry: $1 per item, $10 per night.
+- **Spend** goes through recipe 09's spend ledger, plus our own ledger for Tirion's reported cost, saved after every entry: $1 per item, $20 per night.
 - **Hand-offs** use recipe 45: the Triage agent can hand an item to the maintainer only through a route that requires approval.
 
 ## Keeping going with nobody there

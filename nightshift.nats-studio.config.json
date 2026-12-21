@@ -12,7 +12,7 @@
   },
   "baselineFile": "nightshift.nats-studio.baseline.json",
   "budgets": {
-    "maxNightUsd": 10,
+    "maxNightUsd": 20,
     "maxItemUsd": 1
   },
   "limits": {

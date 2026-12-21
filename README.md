@@ -112,7 +112,7 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 - Never pushes to the target's default branch, and has no way to merge.
 - Every PR starts as a draft. One that changes existing tests stays a draft.
 - Tirion never sees the GitHub token. The target's tests see no secrets.
-- $10 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start. The caps are checked between Tirion runs, so one long run can go a little over (the most seen: $1.07).
+- $20 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start. The caps are checked between Tirion runs, so one long run can go a little over (the most seen: $1.07).
 - A fix that adds a source file or more than 40 lines of library code also stays a draft.
 - Secrets are redacted from logs.
 
