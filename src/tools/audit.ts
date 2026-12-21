@@ -5,6 +5,7 @@ import {
   groupPnpmAdvisories,
   isPnpm,
   minimumReleaseAge,
+  outdatedByName,
   releasedBefore,
   workspaceManifests,
   type PnpmAuditAdvisory
@@ -172,9 +173,9 @@ export async function scout(options: {
         releases: await releasesOf(name)
       });
     }
-    for (const [name, raw] of Object.entries(outdated)) {
+    for (const [name, raw] of outdatedByName(outdated)) {
       if (all.has(name)) continue;
-      const entries = [raw].flat().filter((entry) => Boolean(entry.current));
+      const entries = raw.filter((entry) => Boolean(entry.current));
       if (entries.length === 0) continue;
       const copies: Copy[] = [];
       for (const entry of entries) {

@@ -15,6 +15,8 @@ import {
   installedPnpmCopies,
   isPnpm,
   minimumReleaseAge,
+  outdatedByName,
+  outdatedPackageName,
   releasedBefore,
   workspaceManifests,
   workspaceOverrides,
@@ -245,6 +247,48 @@ describe("pnpm workspace support", () => {
     expect(workspaceOverrides(dir)).toEqual({ a: "1" });
     writeFileSync(file, "overrides: { a: 1 }\n");
     expect(() => writeWorkspaceOverrides(dir, {})).toThrow("block-style");
+  });
+
+  it("reads package names from pnpm 9 and pnpm 11 outdated keys", async () => {
+    expect(outdatedPackageName("react")).toBe("react");
+    expect(outdatedPackageName("react@19.0.0")).toBe("react");
+    expect(outdatedPackageName("react@19.0.0 (dev)")).toBe("react");
+    expect(outdatedPackageName("@types/node")).toBe("@types/node");
+    expect(outdatedPackageName("@types/node@22.13.10 (dev)")).toBe("@types/node");
+    const grouped = outdatedByName({ "a@1.0.0": { v: 1 }, "a@1.0.0 (dev)": [{ v: 2 }], b: { v: 3 } });
+    expect([...grouped]).toEqual([
+      ["a", [{ v: 1 }, { v: 2 }]],
+      ["b", [{ v: 3 }]]
+    ]);
+
+    const repo = makeWorkspace();
+    mkdirSync(join(repo, "node_modules"), { recursive: true });
+    const exec: Run = async (cmd, args) => {
+      const line = `${cmd} ${args.join(" ")}`;
+      const ok = (stdout: string) => ({ stdout, stderr: "", status: 0, timedOut: false });
+      if (line.startsWith("pnpm audit")) return ok('{"advisories":{}}');
+      if (line.startsWith("pnpm outdated")) {
+        return ok(
+          JSON.stringify({
+            "zustand@5.0.14": { current: "5.0.14", dependencyType: "devDependencies" },
+            "zustand@5.0.10 (dev)": { current: "5.0.10", dependencyType: "devDependencies" }
+          })
+        );
+      }
+      if (line === "npm view zustand versions --json") return ok('["5.0.10","5.0.14","5.1.0"]');
+      return ok("");
+    };
+    const report = await scout({ dir: repo, exec });
+    expect(report.packages).toHaveLength(1);
+    expect(report.packages[0]).toMatchObject({
+      name: "zustand",
+      direct: true,
+      shipped: false,
+      copies: [
+        { path: "zustand@5.0.14", version: "5.0.14" },
+        { path: "zustand@5.0.10", version: "5.0.10" }
+      ]
+    });
   });
 
   it("reads minimumReleaseAge and keeps only releases older than it", async () => {

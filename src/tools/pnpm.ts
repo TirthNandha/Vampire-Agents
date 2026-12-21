@@ -101,6 +101,27 @@ export function writeWorkspaceOverrides(dir: string, overrides: Readonly<Record<
   writeFileSync(file, `${prefix}${rendered.join("\n")}\n`);
 }
 
+/**
+ * The package name in a `pnpm outdated --format json` key. pnpm 11 writes `name@version` or
+ * `name@version (dev)` when a package is outdated in more than one version or dependency type.
+ */
+export function outdatedPackageName(key: string): string {
+  const bare = key.replace(/\s+\([^)]*\)$/, "");
+  const at = bare.lastIndexOf("@");
+  return at > 0 ? bare.slice(0, at) : bare;
+}
+
+/** `pnpm outdated --format json` entries grouped by package name, whatever the pnpm version's keys look like. */
+export function outdatedByName<T>(outdated: Readonly<Record<string, T | T[]>>): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
+  for (const [key, raw] of Object.entries(outdated)) {
+    const name = outdatedPackageName(key);
+    const entries: T[] = Array.isArray(raw) ? raw : [raw];
+    grouped.set(name, [...(grouped.get(name) ?? []), ...entries]);
+  }
+  return grouped;
+}
+
 /** pnpm's `minimumReleaseAge` from pnpm-workspace.yaml, in minutes, or undefined when unset. */
 export function minimumReleaseAge(dir: string): number | undefined {
   const file = join(dir, WORKSPACE_FILE);
