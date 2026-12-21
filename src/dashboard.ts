@@ -5,6 +5,7 @@ import type { SpendEntry } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor, type Env } from "./config.js";
 import type { Queue } from "./queue.js";
 import { isAlive, type Night } from "./state/night.js";
+import { FONT_LINKS, THEME_CSS } from "./theme.js";
 import { readEvents, redact, secretsFrom, type LogEvent } from "./tools/log.js";
 import { STEPS, type ItemState } from "./workflows/item.js";
 import { savedState } from "./workflows/night.js";
@@ -338,116 +339,120 @@ export function dashboardHtml(): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Night Shift · Omega &amp; Future AGI Mission Control</title>
+<title>Vampire Agents</title>
+${FONT_LINKS}
 <style>
-  :root{
-    color-scheme:dark;
-    --bg:#090c12;--bg-elev:#0f141e;--panel:#131926;--panel-hover:#182032;
-    --border:#222c3f;--border-strong:#31405c;
-    --text:#e6edf7;--muted:#8b9ab3;--subtle:#5d6c87;
-    --blue:#4f8cff;--green:#2dd4bf;--emerald:#34d399;--amber:#f59e0b;--red:#f87171;--violet:#a78bfa;
-    --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
-    --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font:13.5px/1.5 var(--sans);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-  code,pre{font-family:var(--mono);font-size:12px}
-  button{font:inherit;cursor:pointer}
+${THEME_CSS}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  button{font:inherit;color:inherit;cursor:pointer}
 
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1.25rem;background:var(--bg-elev);border-bottom:1px solid var(--border)}
-  .brand{display:flex;align-items:center;gap:.65rem;font-weight:700;font-size:.98rem;letter-spacing:-.01em}
-  .brand-mark{width:10px;height:10px;border-radius:50%;background:var(--emerald);box-shadow:0 0 10px var(--emerald)}
-  .top-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-  .kbd{font:11px/1.4 var(--mono);padding:1px 6px;border-radius:4px;border:1px solid var(--border-strong);background:#0c1018;color:var(--muted)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);padding:var(--space-12) var(--space-24);border-bottom:1.5px solid var(--color-line)}
+  .brand{display:flex;align-items:center;gap:var(--space-12);font:var(--text-24) var(--font-display);color:var(--color-secondary)}
+  .brand svg{flex:none}
+  .top-actions{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap}
+  .hint{color:var(--color-muted);font-size:var(--text-14)}
+  th,.side-label,.kpi span,.inspector-grid .label{font:var(--text-14)/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--color-muted)}
+  kbd{padding:0 var(--space-4);border:1.5px solid var(--color-line);border-radius:var(--radius-sm);color:var(--color-muted)}
 
-  .layout{display:grid;grid-template-columns:285px minmax(0,1fr);flex:1;min-height:0}
+  .layout{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1;min-height:0}
   @media(max-width:960px){.layout{grid-template-columns:1fr}}
-  .sidebar{background:var(--bg-elev);border-right:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;gap:1rem}
-  .side-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--subtle);margin:0 0 .45rem}
-  .repo-btn{width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:.65rem .75rem;color:var(--text);margin-bottom:.45rem;transition:border-color .15s,background .15s}
-  .repo-btn:hover{background:var(--panel-hover)}
-  .repo-btn.active{border-color:var(--blue);background:#142038;box-shadow:inset 2px 0 0 var(--blue)}
-  .repo-row{display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-weight:600;font-size:.86rem}
-  .repo-sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:.3rem}
-  .mini-bar{height:4px;border-radius:99px;background:#1c2536;overflow:hidden;margin-top:.4rem;display:flex}
+  .sidebar{background:var(--color-wash);border-right:1.5px solid var(--color-line);padding:var(--space-24) var(--space-16);display:flex;flex-direction:column;gap:var(--space-24)}
+  .side-label{margin:0 0 var(--space-8)}
+  .repo-btn{width:100%;text-align:left;background:var(--color-surface);border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12);margin-bottom:var(--space-8)}
+  .repo-btn:hover{border-color:var(--color-primary)}
+  .repo-btn.active{border-color:var(--color-ink);background:var(--color-primary-soft)}
+  .repo-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
+  .repo-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .repo-sub{display:flex;justify-content:space-between;font-size:var(--text-14);color:var(--color-muted);margin-top:var(--space-4)}
+  .mini-bar{height:6px;border-radius:var(--radius-pill);background:var(--color-line);overflow:hidden;margin-top:var(--space-8);display:flex}
   .mini-bar > i{display:block;height:100%}
 
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--subtle);margin-right:6px;vertical-align:middle}
-  .dot.running{background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:pulse 1.6s infinite}
-  .dot.finished{background:var(--blue)}
-  .dot.interrupted{background:var(--amber)}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.38}}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-line);margin-right:var(--space-8);vertical-align:middle}
+  .dot.running{background:var(--color-success);animation:pulse 1.6s infinite}
+  .dot.finished{background:var(--color-secondary)}
+  .dot.interrupted{background:var(--color-warning)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--border);background:#182030;color:#cbd5e1;white-space:nowrap}
-  .badge.ok{border-color:#1c5e4a;background:#0c2921;color:var(--emerald)}
-  .badge.warn{border-color:#704f12;background:#291d08;color:var(--amber)}
-  .badge.err{border-color:#6e2228;background:#2a1014;color:var(--red)}
-  .badge.violet{border-color:#4c3585;background:#1e1538;color:var(--violet)}
+  .btn{display:inline-flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-12);border:1.5px solid var(--color-ink);border-radius:var(--radius-doodle);background:var(--color-surface);color:var(--color-secondary);font-size:var(--text-14);text-decoration:none}
+  .btn:hover{background:var(--color-primary-soft)}
+  .btn.primary{background:var(--color-secondary);color:var(--color-surface)}
+  .btn.primary:hover{background:var(--color-secondary-hover)}
+  .cmd-box{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);background:var(--color-surface);border:1.5px dashed var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-4) var(--space-8);margin-top:var(--space-8)}
+  .cmd-box code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .copy-btn{padding:0 var(--space-8);font-size:var(--text-14);border:1.5px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-secondary)}
+  .copy-btn:hover{border-color:var(--color-ink)}
 
-  .btn{display:inline-flex;align-items:center;gap:.35rem;padding:.34rem .7rem;border-radius:6px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);font-size:12.5px;font-weight:500;text-decoration:none}
-  .btn:hover{background:var(--panel-hover);text-decoration:none}
-  .btn.primary{background:#1d4ed8;border-color:#3b82f6;color:#fff}
-  .btn.primary:hover{background:#2563eb}
-  .cmd-box{display:flex;align-items:center;justify-content:space-between;gap:.4rem;background:#0a0d14;border:1px solid var(--border);border-radius:6px;padding:.35rem .55rem;margin-top:.35rem}
-  .cmd-box code{color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .copy-btn{padding:2px 7px;font-size:11px;border-radius:4px;border:1px solid var(--border-strong);background:var(--panel);color:var(--muted)}
-  .copy-btn:hover{color:#fff;border-color:var(--blue)}
+  .workspace{padding:var(--space-24) var(--space-32);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-24)}
+  .proj-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+  .proj-title{margin:0;font-size:var(--text-40);line-height:1.2;font-weight:400;display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
+  .proj-meta{font-size:var(--text-14);color:var(--color-muted);margin-top:var(--space-8)}
 
-  .workspace{padding:1.15rem 1.4rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}
-  .proj-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding-bottom:.85rem;border-bottom:1px solid var(--border)}
-  .proj-title{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
-  .proj-meta{font-size:12px;color:var(--muted);margin-top:.2rem}
+  .subnav{display:flex;gap:var(--space-24);border-bottom:1.5px solid var(--color-line);flex-wrap:wrap}
+  .subtab{padding:var(--space-8) 0;border:0;background:none;color:var(--color-muted);font:var(--text-18) var(--font-display)}
+  .subtab:hover{color:var(--color-text)}
+  .subtab.active{color:var(--color-secondary);text-decoration:underline wavy var(--color-primary);text-decoration-thickness:2px;text-underline-offset:8px}
 
-  .subnav{display:flex;gap:.35rem;border-bottom:1px solid var(--border);padding-bottom:.5rem;flex-wrap:wrap}
-  .subtab{padding:.42rem .85rem;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:600;font-size:13px}
-  .subtab:hover{color:var(--text);background:var(--panel)}
-  .subtab.active{background:#16233b;border-color:#2b4470;color:#fff}
+  .card{background:var(--color-surface);border:1.5px solid var(--color-ink);border-radius:var(--radius-doodle);padding:var(--space-16) var(--space-24)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);flex-wrap:wrap;margin-bottom:var(--space-16)}
+  .card-title{margin:0;font-size:var(--text-18);font-weight:400;color:var(--color-secondary)}
+  .muted{color:var(--color-muted);font-size:var(--text-14)}
 
-  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.05rem}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.65rem}
-  .card-title{margin:0;font-size:.86rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stepper{display:grid;grid-template-columns:repeat(8,minmax(96px,1fr));gap:var(--space-8);overflow-x:auto}
+  .stage{border:1.5px dashed var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-8) var(--space-12);color:var(--color-muted)}
+  .stage .s-num{font:var(--text-14) var(--font-mono)}
+  .stage .s-name{font-size:var(--text-16)}
+  .stage.done{border-style:solid;border-color:var(--color-success);background:var(--color-success-soft);color:var(--color-text)}
+  .stage.active{border-style:solid;border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-secondary)}
 
-  .stepper{display:grid;grid-template-columns:repeat(8,minmax(92px,1fr));gap:.45rem;overflow-x:auto;padding-bottom:2px}
-  .stage{border:1px solid var(--border);background:#0c111a;border-radius:7px;padding:.45rem .55rem;font-size:12px}
-  .stage .s-num{font-size:10.5px;color:var(--subtle);font-family:var(--mono)}
-  .stage .s-name{font-weight:700;margin-top:1px;color:var(--muted)}
-  .stage.done{border-color:#1a5c48;background:#0b241d}.stage.done .s-name{color:var(--emerald)}
-  .stage.active{border-color:var(--amber);background:#281d08;box-shadow:0 0 0 1px rgba(245,158,11,.25)}.stage.active .s-name{color:var(--amber)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-16)}
+  .kpi{padding:var(--space-12) var(--space-16);border-left:2px dashed var(--color-line)}
+  .kpi span{display:block}
+  .kpi b{display:block;font-size:var(--text-32);font-weight:400;color:var(--color-secondary);line-height:1.3}
+  .kpi small{display:block;font-size:var(--text-14);color:var(--color-muted)}
+  .kpi i.mark{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:var(--space-8)}
+  .budget-meter{height:6px;border-radius:var(--radius-pill);background:var(--color-line);overflow:hidden;display:flex;margin:var(--space-4) 0}
 
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
-  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem}
-  .kpi span{display:block;font-size:11.5px;color:var(--muted)}
-  .kpi b{display:block;font-size:1.55rem;font-weight:700;margin:.15rem 0;letter-spacing:-.02em}
-  .kpi small{display:block;font-size:11px;color:var(--subtle)}
-  .budget-meter{height:6px;border-radius:99px;background:#1b2334;overflow:hidden;display:flex;margin-top:.35rem}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-12);margin-bottom:var(--space-16)}
+  .pills{display:flex;flex-wrap:wrap;gap:var(--space-8)}
+  .pill{padding:0 var(--space-12);border:1.5px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);font-size:var(--text-14);line-height:1.9}
+  .pill:hover{border-color:var(--color-ink)}
+  .pill.active{background:var(--color-secondary);border-color:var(--color-secondary);color:var(--color-surface)}
+  .search{font:var(--text-14) var(--font-primary);color:var(--color-text);background:var(--color-surface);border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-4) var(--space-12);min-width:240px}
+  .search:focus{border-color:var(--color-ink)}
 
-  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.65rem}
-  .pills{display:flex;flex-wrap:wrap;gap:.3rem}
-  .pill{padding:.25rem .62rem;border-radius:999px;border:1px solid var(--border);background:#0e131d;color:var(--muted);font-size:12px;font-weight:600}
-  .pill.active{border-color:var(--blue);background:#162540;color:#fff}
-  .search{background:#0b0f17;border:1px solid var(--border-strong);border-radius:6px;padding:.34rem .65rem;color:var(--text);min-width:220px;font-size:12.5px}
-  .search:focus{outline:none;border-color:var(--blue)}
-
-  .split-pane{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:.9rem;align-items:start}
+  .split-pane{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--space-16);align-items:start}
   .split-pane.closed{grid-template-columns:minmax(0,1fr)}
   @media(max-width:1180px){.split-pane{grid-template-columns:1fr}}
+  .scroll{overflow:auto;max-height:28rem}
 
-  table{width:100%;border-collapse:collapse;font-size:12.8px}
-  th{text-align:left;padding:.48rem .55rem;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
-  td{padding:.52rem .55rem;border-bottom:1px solid #192131;vertical-align:top}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;padding:var(--space-8);font-weight:400;border-bottom:1.5px solid var(--color-ink)}
+  td{padding:var(--space-12) var(--space-8);border-bottom:1.5px dashed var(--color-line);vertical-align:top}
+  td.reason{color:var(--color-muted);font-size:var(--text-14);min-width:200px}
   tbody tr.clickable{cursor:pointer}
-  tbody tr.clickable:hover{background:var(--panel-hover)}
-  tbody tr.selected{background:#17253f}
+  tbody tr.clickable:hover,tbody tr.selected{background:var(--color-primary-soft)}
+  .detail-row td{background:var(--color-wash)}
+  .detail-row pre{margin:0;white-space:pre-wrap}
 
-  .console{background:#070a0f;border:1px solid var(--border);border-radius:8px;padding:.65rem .8rem;max-height:30rem;overflow-y:auto;font-family:var(--mono);font-size:12px;line-height:1.6}
-  .log-line{padding:2px 0;border-bottom:1px dashed #131a26;word-break:break-word}
-  .log-ts{color:var(--subtle);margin-right:.5rem}
-  .log-kind{display:inline-block;min-width:58px;font-weight:700}
-  .k-START,.k-RESUME{color:var(--blue)}.k-PARK{color:var(--amber)}.k-RETRY{color:var(--violet)}.k-END{color:var(--emerald)}
+  #inspector,.split-pane > .card{min-width:0}
+  .inspector-grid{display:grid;gap:var(--space-12);overflow-wrap:anywhere}
+  .inspector-grid code{white-space:normal}
+  .cmd-box{min-width:0}
+  .nowrap{white-space:nowrap}
+  .inspector-grid .label{display:block}
+  .row{display:flex;gap:var(--space-8);flex-wrap:wrap}
 
-  .report-frame{width:100%;height:74vh;border:1px solid var(--border);border-radius:10px;background:#10131a}
-  .toast{position:fixed;bottom:18px;right:18px;background:#1e293b;border:1px solid var(--blue);color:#fff;padding:.45rem .85rem;border-radius:7px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .18s}
+  .console{background:var(--color-wash);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16);max-height:30rem;overflow-y:auto;font:var(--text-14)/1.7 var(--font-mono)}
+  .log-line{padding:2px 0;border-bottom:1px dashed var(--color-line);word-break:break-word}
+  .log-ts{color:var(--color-muted);margin-right:var(--space-8)}
+  .log-kind{display:inline-block;min-width:64px;font-weight:600;color:var(--color-secondary)}
+  .k-PARK{color:var(--color-warning-text)}.k-END{color:var(--color-success-text)}.k-BUDGET-STOP{color:var(--color-danger-text)}
+  .log-pkg{color:var(--color-secondary);font-weight:600}
+  .log-step{color:var(--color-muted)}
+
+  .report-frame{width:100%;height:74vh;border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);background:var(--color-surface)}
+  .empty{padding:var(--space-16);color:var(--color-muted)}
+  .toast{position:fixed;bottom:var(--space-24);right:var(--space-24);background:var(--color-secondary);color:var(--color-surface);padding:var(--space-8) var(--space-16);border-radius:var(--radius-doodle);font-size:var(--text-14);opacity:0;pointer-events:none;transition:opacity .18s}
   .toast.show{opacity:1}
   .hidden{display:none!important}
 </style>
@@ -455,52 +460,51 @@ export function dashboardHtml(): string {
 <body>
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark"></span>
-    <span>Night Shift &middot; Omega &amp; Future AGI Mission Control</span>
-    <span id="live-pill" class="badge ok">Connecting&hellip;</span>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="var(--color-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 4.2c-6.3.4-10.6 5.3-10.2 11.2.4 5.4 5.5 9.6 11.4 8.4-1.6 1.6-4 2.6-6.6 2.6C7.6 26.4 2.7 21.6 2.6 15.7 2.5 9 8.4 3.3 15.4 3.6c1.1 0 2.1.3 3.1.6z"/><path d="M21.5 7.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="var(--color-primary)" stroke="var(--color-primary)"/></svg>
+    <span>Vampire Agents</span>
+    <span id="live-pill" class="badge">Connecting&hellip;</span>
   </div>
   <div class="top-actions">
-    <span style="color:var(--muted);font-size:12px"><span class="kbd">/</span> Search &middot; <span class="kbd">1-4</span> Views &middot; <span class="kbd">Esc</span> Close</span>
+    <span class="hint"><kbd>/</kbd> search &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> views &middot; <kbd>Esc</kbd> close</span>
     <button class="btn" id="refresh-btn" type="button">Refresh</button>
-    <a class="btn" href="https://app.futureagi.com" target="_blank" rel="noreferrer">Future AGI Cloud &#8599;</a>
-    <a class="btn" href="https://sonarcloud.io/organizations/tirthnandha/projects" target="_blank" rel="noreferrer">SonarQube Cloud &#8599;</a>
+    <a class="btn" href="https://app.futureagi.com" target="_blank" rel="noreferrer">Future AGI &#8599;</a>
+    <a class="btn" href="https://sonarcloud.io/organizations/tirthnandha/projects" target="_blank" rel="noreferrer">SonarQube &#8599;</a>
   </div>
 </header>
 
 <div class="layout">
   <aside class="sidebar">
     <div>
-      <p class="side-label">Target Repositories</p>
+      <p class="side-label">Targets</p>
       <div id="repo-list"></div>
     </div>
     <div id="platform-cards"></div>
     <div id="quick-cmds"></div>
   </aside>
 
-  <section class="workspace">
+  <main class="workspace">
     <div id="proj-header" class="proj-head"></div>
 
-    <nav class="subnav" aria-label="Workspace views">
-      <button type="button" class="subtab active" data-view="pipeline">1 &middot; Pipeline &amp; Queue</button>
-      <button type="button" class="subtab" data-view="traces">2 &middot; Omega Traces &amp; Tirion</button>
-      <button type="button" class="subtab" data-view="logs">3 &middot; Live Console</button>
-      <button type="button" class="subtab" data-view="report">4 &middot; Morning Report</button>
+    <nav class="subnav" aria-label="Views">
+      <button type="button" class="subtab active" data-view="pipeline">Queue</button>
+      <button type="button" class="subtab" data-view="traces">Tirion &amp; Omega</button>
+      <button type="button" class="subtab" data-view="logs">Log</button>
+      <button type="button" class="subtab" data-view="report">Morning report</button>
     </nav>
 
-    <!-- VIEW 1: PIPELINE & QUEUE -->
     <div id="view-pipeline">
-      <div id="spotlight" class="card" style="margin-bottom:.85rem"></div>
-      <div id="kpis" class="kpis" style="margin-bottom:.9rem"></div>
+      <div id="spotlight" class="card" style="margin-bottom:var(--space-24)"></div>
+      <div id="kpis" class="kpis" style="margin-bottom:var(--space-24)"></div>
 
       <div id="queue-split" class="split-pane closed">
         <div class="card">
           <div class="toolbar">
             <div id="status-pills" class="pills"></div>
-            <input id="pkg-search" class="search" type="search" placeholder="Filter package, PR #, or reason (/)" autocomplete="off">
+            <input id="pkg-search" class="search" type="search" placeholder="Filter by package, PR or reason" aria-label="Filter the queue" autocomplete="off">
           </div>
-          <div style="overflow-x:auto;max-height:28rem;overflow-y:auto">
+          <div class="scroll">
             <table>
-              <thead><tr><th>Package</th><th>Version</th><th>State</th><th>PR</th><th>CI / Sonar</th><th>Summary / Reason</th></tr></thead>
+              <thead><tr><th>Package</th><th>Version</th><th>State</th><th>PR</th><th>Checks</th><th>Why</th></tr></thead>
               <tbody id="queue-tbody"></tbody>
             </table>
           </div>
@@ -509,17 +513,16 @@ export function dashboardHtml(): string {
       </div>
     </div>
 
-    <!-- VIEW 2: OMEGA TRACES & TIRION SESSIONS -->
     <div id="view-traces" class="hidden">
-      <div class="card" style="margin-bottom:.9rem">
+      <div class="card" style="margin-bottom:var(--space-24)">
         <div class="card-head">
-          <h3 class="card-title">Headless Tirion Coding Sessions (Supervised by Omega SubagentSupervisor)</h3>
-          <span class="badge violet">Model: gemini-4-neon</span>
+          <h2 class="card-title">Tirion sessions</h2>
+          <span class="badge">gemini-4-neon</span>
         </div>
-        <p style="margin:0 0 .6rem;font-size:12px;color:var(--muted)">Click any session row to expand or collapse its full redacted output/error. Expanded rows stay open across live updates.</p>
-        <div style="overflow-x:auto">
+        <p class="muted" style="margin:0 0 var(--space-12)">Click a row to see its output. Secrets are redacted.</p>
+        <div class="scroll">
           <table>
-            <thead><tr><th>Session File</th><th>Outcome</th><th>Class</th><th>Tools</th><th>Cost</th><th>Summary</th></tr></thead>
+            <thead><tr><th>Session</th><th>Outcome</th><th>Class</th><th>Tools</th><th>Cost</th><th>Summary</th></tr></thead>
             <tbody id="tirion-tbody"></tbody>
           </table>
         </div>
@@ -527,50 +530,48 @@ export function dashboardHtml(): string {
 
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">Omega Runtime Trace Runs (<code>omega-traces.json</code> / Future AGI traceAI)</h3>
+          <h2 class="card-title">Omega traces</h2>
           <span id="trace-cmd-slot"></span>
         </div>
-        <div style="overflow-x:auto">
+        <div class="scroll">
           <table>
-            <thead><tr><th>Trace ID</th><th>Agent / Workflow</th><th>Spans</th><th>Duration</th><th>Status</th><th>Inspect Command</th></tr></thead>
+            <thead><tr><th>Trace</th><th>Agent or workflow</th><th>Spans</th><th>Time</th><th>Status</th><th>Inspect</th></tr></thead>
             <tbody id="omega-tbody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 3: LIVE CONSOLE -->
     <div id="view-logs" class="hidden">
       <div class="card">
         <div class="toolbar">
           <div id="log-pills" class="pills"></div>
-          <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
-            <input id="log-search" class="search" type="search" placeholder="Search log lines&hellip;" autocomplete="off">
-            <button type="button" class="btn" id="follow-btn">Follow: ON</button>
-            <button type="button" class="btn" id="copy-logs-btn">Copy visible</button>
+          <div class="row" style="align-items:center">
+            <input id="log-search" class="search" type="search" placeholder="Search the log" aria-label="Search the log" autocomplete="off">
+            <button type="button" class="btn" id="follow-btn">Following</button>
+            <button type="button" class="btn" id="copy-logs-btn">Copy</button>
           </div>
         </div>
-        <div id="console-box" class="console"></div>
+        <div id="console-box" class="console" role="log" aria-live="polite"></div>
       </div>
     </div>
 
-    <!-- VIEW 4: EMBEDDED MORNING REPORT -->
     <div id="view-report" class="hidden">
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">3-Tier Hollywood Morning Report Preview</h3>
-          <div style="display:flex;gap:.45rem">
-            <button type="button" class="btn" id="reload-report-btn">Reload Report</button>
-            <a id="open-report-link" class="btn primary" href="#" target="_blank" rel="noreferrer">Open Full Report Tab &#8599;</a>
+          <h2 class="card-title">Morning report</h2>
+          <div class="row">
+            <button type="button" class="btn" id="reload-report-btn">Reload</button>
+            <a id="open-report-link" class="btn primary" href="#" target="_blank" rel="noreferrer">Open in a new tab &#8599;</a>
           </div>
         </div>
         <div id="report-holder"></div>
       </div>
     </div>
-  </section>
+  </main>
 </div>
 
-<div id="toast" class="toast">Copied to clipboard</div>
+<div id="toast" class="toast" role="status">Copied</div>
 
 <script>
 const S = {
@@ -589,6 +590,9 @@ const S = {
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const badgeTone = (s) => (s === "ready" || s === "running" || s === "completed" || s === "OK" || s === "success") ? "ok" : (s === "needs_human" || s === "interrupted") ? "warn" : (s === "parked" || s === "failed" || s === "ERROR" || s === "failure") ? "err" : "";
+
+const LABELS = { needs_human: "needs you", parked: "parked", ready: "ready", running: "running", finished: "finished", idle: "idle", interrupted: "interrupted" };
+const label = (s) => LABELS[s] || s;
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -657,7 +661,7 @@ document.getElementById("log-search").addEventListener("input", (e) => { S.logQu
 document.getElementById("refresh-btn").addEventListener("click", () => pollNow());
 document.getElementById("follow-btn").addEventListener("click", () => {
   S.followLogs = !S.followLogs;
-  document.getElementById("follow-btn").textContent = "Follow: " + (S.followLogs ? "ON" : "PAUSED");
+  document.getElementById("follow-btn").textContent = S.followLogs ? "Following" : "Paused";
 });
 document.getElementById("copy-logs-btn").addEventListener("click", () => {
   const lines = [...document.querySelectorAll("#console-box .log-line")].map((n) => n.textContent).join("\\n");
@@ -692,32 +696,26 @@ function renderSidebar() {
     const wPark = Math.round((p.counts.parked / total) * 100);
     const doneCount = p.counts.ready + p.counts.needsHuman + p.counts.parked;
     return '<button type="button" class="repo-btn ' + (p.configFile === S.selectedConfig ? "active" : "") + '" data-repo-config="' + esc(p.configFile) + '">' +
-      '<div class="repo-row"><span><i class="dot ' + esc(p.status) + '"></i>' + esc(p.repo.split("/")[1] || p.repo) + '</span>' +
-      '<span class="badge ' + badgeTone(p.status) + '">' + esc(p.status) + '</span></div>' +
-      '<div class="repo-sub"><span>' + doneCount + '/' + p.counts.queued + ' items</span><span>$' + p.spend.totalUsd.toFixed(2) + '</span></div>' +
-      '<div class="mini-bar"><i style="width:' + wReady + '%;background:var(--emerald)"></i><i style="width:' + wNeeds + '%;background:var(--amber)"></i><i style="width:' + wPark + '%;background:var(--red)"></i></div>' +
+      '<div class="repo-name"><i class="dot ' + esc(p.status) + '"></i>' + esc(p.repo.split("/")[1] || p.repo) + '</div>' +
+      '<div class="repo-sub"><span>' + esc(label(p.status)) + ' &middot; ' + doneCount + ' of ' + p.counts.queued + ' items</span><span>$' + p.spend.totalUsd.toFixed(2) + '</span></div>' +
+      '<div class="mini-bar" aria-hidden="true"><i style="width:' + wReady + '%;background:var(--color-success)"></i><i style="width:' + wNeeds + '%;background:var(--color-warning)"></i><i style="width:' + wPark + '%;background:var(--color-danger)"></i></div>' +
     '</button>';
   }).join("");
 
   const fiState = fi.cloudEnabled
-    ? '<span class="badge ok">Cloud Live</span>'
-    : fi.misconfigured ? '<span class="badge err">Missing Key Pair</span>' : '<span class="badge warn">Local Only</span>';
+    ? '<span class="badge ok">sending</span>'
+    : fi.misconfigured ? '<span class="badge err">key missing</span>' : '<span class="badge warn">local only</span>';
   document.getElementById("platform-cards").innerHTML =
-    '<p class="side-label">Omega &amp; Future AGI</p>' +
-    '<div class="card" style="padding:.7rem .8rem;margin-bottom:.55rem">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem"><strong style="font-size:12.5px">Future AGI Observe</strong>' + fiState + '</div>' +
-      '<div style="font-size:11.5px;color:var(--muted)">Project: <code>' + esc(fi.projectName) + '</code><br>Mode: <code>' + (fi.captureContent ? "full-content" : "metadata") + '</code></div>' +
-    '</div>' +
-    '<div class="card" style="padding:.7rem .8rem">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem"><strong style="font-size:12.5px">Official Omega Studio</strong>' +
-      '<span class="badge ' + (fi.studioReady ? "ok" : "") + '">' + (fi.studioReady ? "5 entries" : "off") + '</span></div>' +
-      cmdBox("npm run studio") +
-    '</div>';
+    '<p class="side-label">Tools</p>' +
+    '<div class="repo-row"><span>Future AGI Observe</span>' + fiState + '</div>' +
+    '<div class="muted" style="margin:var(--space-4) 0 var(--space-16)">Project <code>' + esc(fi.projectName) + '</code></div>' +
+    '<div class="repo-row"><span>Omega Studio</span><span class="badge ' + (fi.studioReady ? "ok" : "") + '">' + (fi.studioReady ? "ready" : "off") + '</span></div>' +
+    cmdBox("npm run studio");
 
   const p = currentProject();
   if (p) {
     document.getElementById("quick-cmds").innerHTML =
-      '<p class="side-label">Developer CLI (' + esc(p.repo.split("/")[1]) + ')</p>' +
+      '<p class="side-label">Commands for ' + esc(p.repo.split("/")[1]) + '</p>' +
       cmdBox(p.commands.startNight) +
       cmdBox(p.commands.preflight) +
       cmdBox(p.commands.traces);
@@ -726,14 +724,14 @@ function renderSidebar() {
 
 function renderHeader(p) {
   document.getElementById("proj-header").innerHTML =
-    '<div><div class="proj-title"><span>' + esc(p.repo) + '</span>' +
-      '<span class="badge ' + badgeTone(p.status) + '">' + esc(p.status) + (p.pid ? " &middot; PID " + p.pid : "") + '</span>' +
-      '<span class="badge">base: ' + esc(p.baseBranch) + '</span></div>' +
-      '<div class="proj-meta">Config: <code>' + esc(p.configFile) + '</code> &middot; Logs: <code>' + esc(p.runsDir) + '/</code> &middot; State: <code>' + esc(p.stateDir) + '/</code></div></div>' +
-    '<div style="display:flex;gap:.45rem;flex-wrap:wrap">' +
-      '<a class="btn" href="https://github.com/' + esc(p.repo) + '/pulls" target="_blank" rel="noreferrer">GitHub PRs &#8599;</a>' +
-      '<a class="btn" href="https://sonarcloud.io/project/overview?id=' + encodeURIComponent(p.sonarProjectKey) + '" target="_blank" rel="noreferrer">SonarQube Gate &#8599;</a>' +
-      (p.hasReport ? '<button type="button" class="btn primary" data-view="report">View Morning Report</button>' : '') +
+    '<div><h1 class="proj-title"><span>' + esc(p.repo) + '</span>' +
+      '<span class="badge ' + badgeTone(p.status) + '">' + esc(label(p.status)) + (p.pid ? " &middot; pid " + p.pid : "") + '</span>' +
+      '<span class="badge">base ' + esc(p.baseBranch) + '</span></h1>' +
+      '<div class="proj-meta"><code>' + esc(p.configFile) + '</code> &middot; logs in <code>' + esc(p.runsDir) + '/</code> &middot; state in <code>' + esc(p.stateDir) + '/</code></div></div>' +
+    '<div class="row">' +
+      '<a class="btn" href="https://github.com/' + esc(p.repo) + '/pulls" target="_blank" rel="noreferrer">Pull requests &#8599;</a>' +
+      '<a class="btn" href="https://sonarcloud.io/project/overview?id=' + encodeURIComponent(p.sonarProjectKey) + '" target="_blank" rel="noreferrer">Quality gate &#8599;</a>' +
+      (p.hasReport ? '<button type="button" class="btn primary" data-view="report">Morning report</button>' : '') +
     '</div>';
 }
 
@@ -743,17 +741,17 @@ function renderSpotlightAndKpis(p) {
   const activeStep = p.activeItem ? steps.find((s) => !doneSet.has(s)) : null;
   const stepper = steps.map((s, idx) => {
     const cls = p.activeItem ? (doneSet.has(s) ? "done" : s === activeStep ? "active" : "") : (p.status === "finished" ? "done" : "");
-    const mark = cls === "done" ? "&#10003; " : cls === "active" ? "&#9679; " : "";
+    const mark = cls === "done" ? "&#10003; " : cls === "active" ? "&rarr; " : "";
     return '<div class="stage ' + cls + '"><div class="s-num">0' + (idx + 1) + '</div><div class="s-name">' + mark + esc(s) + '</div></div>';
   }).join("");
 
   const head = p.activeItem
-    ? '<div class="card-head"><div><span class="badge ok">EXECUTING NOW</span> <strong style="margin-left:.4rem">' +
-      esc(p.activeItem.name) + '</strong> <code>' + esc(p.activeItem.from + " -> " + p.activeItem.to) + '</code>' +
-      (p.activeItem.pr ? ' &middot; <a href="' + esc(p.activeItem.pr.url) + '" target="_blank">PR #' + p.activeItem.pr.number + ' &#8599;</a>' : '') +
-      '</div><span style="font-size:12px;color:var(--amber)">Current step: <code>' + esc(activeStep || "finishing") + '</code></span></div>'
-    : '<div class="card-head"><h3 class="card-title">8-Step Omega Item Workflow Pipeline</h3>' +
-      '<span style="font-size:12px;color:var(--muted)">Idle (' + esc(p.status) + ') &mdash; copy start command from sidebar to run</span></div>';
+    ? '<div class="card-head"><h2 class="card-title"><span class="badge ok">now</span> ' +
+      esc(p.activeItem.name) + ' <code>' + esc(p.activeItem.from + " → " + p.activeItem.to) + '</code>' +
+      (p.activeItem.pr ? ' &middot; <a href="' + esc(p.activeItem.pr.url) + '" target="_blank" rel="noreferrer">PR #' + p.activeItem.pr.number + '</a>' : '') +
+      '</h2><span class="muted">step: ' + esc(activeStep || "finishing") + '</span></div>'
+    : '<div class="card-head"><h2 class="card-title">Steps for each package</h2>' +
+      '<span class="muted">Nothing running right now (' + esc(label(p.status)) + ').</span></div>';
   document.getElementById("spotlight").innerHTML = head + '<div class="stepper">' + stepper + '</div>';
 
   const cap = Math.max(0.01, p.capNightUsd);
@@ -761,15 +759,16 @@ function renderSpotlightAndKpis(p) {
   const wTirion = Math.min(100 - wAgent, (p.spend.tirionUsd / cap) * 100);
   const doneCount = p.counts.ready + p.counts.needsHuman + p.counts.parked;
 
+  const mark = (color) => '<i class="mark" style="background:var(' + color + ')" aria-hidden="true"></i>';
   document.getElementById("kpis").innerHTML =
-    '<div class="kpi"><span>Ready to Merge</span><b style="color:var(--emerald)">' + p.counts.ready + '</b><small>CI + SonarQube OK</small></div>' +
-    '<div class="kpi"><span>Needs Human Review</span><b style="color:var(--amber)">' + p.counts.needsHuman + '</b><small>Draft PRs held safely</small></div>' +
-    '<div class="kpi"><span>Parked / Rolled Back</span><b style="color:var(--red)">' + p.counts.parked + '</b><small>Worktree restored clean</small></div>' +
-    '<div class="kpi"><span>Queue Progress</span><b>' + doneCount + ' / ' + p.counts.queued + '</b><small>' + p.counts.parkedQueue + ' major/runtime deferred</small></div>' +
-    '<div class="kpi"><span>Spend vs. $' + p.capNightUsd.toFixed(0) + ' Cap</span><b>$' + p.spend.totalUsd.toFixed(2) + '</b>' +
-      '<div class="budget-meter"><i style="width:' + wAgent + '%;background:var(--violet)"></i><i style="width:' + wTirion + '%;background:var(--blue)"></i></div>' +
+    '<div class="kpi"><span>' + mark("--color-success") + 'Ready</span><b>' + p.counts.ready + '</b><small>CI and SonarQube passed</small></div>' +
+    '<div class="kpi"><span>' + mark("--color-warning") + 'Need you</span><b>' + p.counts.needsHuman + '</b><small>drafts waiting for a person</small></div>' +
+    '<div class="kpi"><span>' + mark("--color-danger") + 'Parked</span><b>' + p.counts.parked + '</b><small>rolled back cleanly</small></div>' +
+    '<div class="kpi"><span>Done</span><b>' + doneCount + ' of ' + p.counts.queued + '</b><small>' + p.counts.parkedQueue + ' major upgrades left for later</small></div>' +
+    '<div class="kpi"><span>Spent of $' + p.capNightUsd.toFixed(0) + '</span><b>$' + p.spend.totalUsd.toFixed(2) + '</b>' +
+      '<div class="budget-meter" aria-hidden="true"><i style="width:' + wAgent + '%;background:var(--color-secondary)"></i><i style="width:' + wTirion + '%;background:var(--color-primary)"></i></div>' +
       '<small>Omega $' + p.spend.agentUsd.toFixed(2) + ' &middot; Tirion $' + p.spend.tirionUsd.toFixed(2) + '</small></div>' +
-    '<div class="kpi"><span>Agent Telemetry</span><b>' + p.spend.tirionRuns + ' / ' + p.omegaTraceEvents + '</b><small>Tirion runs / Omega trace events</small></div>';
+    '<div class="kpi"><span>Runs</span><b>' + p.spend.tirionRuns + '</b><small>Tirion runs &middot; ' + p.omegaTraceEvents + ' Omega trace events</small></div>';
 }
 
 function renderQueue() {
@@ -782,10 +781,10 @@ function renderQueue() {
     parked: p.items.filter((i) => i.status === "parked").length,
     running: p.items.filter((i) => i.status === "running").length
   };
-  const labels = [["all", "All"], ["ready", "Ready"], ["needs_human", "Needs You"], ["parked", "Parked"], ["running", "Running / Queued"]];
+  const labels = [["all", "All"], ["ready", "Ready"], ["needs_human", "Need you"], ["parked", "Parked"], ["running", "Waiting"]];
   document.getElementById("status-pills").innerHTML = labels.map(([k, label]) =>
     '<button type="button" class="pill ' + (S.statusFilter === k ? "active" : "") + '" data-status-filter="' + k + '">' +
-    label + ' (' + counts[k] + ')</button>'
+    label + ' ' + counts[k] + '</button>'
   ).join("");
 
   const q = S.pkgQuery.trim().toLowerCase();
@@ -798,16 +797,16 @@ function renderQueue() {
 
   document.getElementById("queue-tbody").innerHTML = filtered.map((it) =>
     '<tr class="clickable ' + (S.selectedItemId === it.id ? "selected" : "") + '" data-item-id="' + esc(it.id) + '">' +
-      '<td><strong><code>' + esc(it.name) + '</code></strong></td>' +
-      '<td><code>' + esc(it.from + " -> " + it.to) + '</code></td>' +
-      '<td><span class="badge ' + badgeTone(it.status) + '">' + esc(it.status) + '</span></td>' +
-      '<td>' + (it.pr ? '<a href="' + esc(it.pr.url) + '" target="_blank" onclick="event.stopPropagation()">#' + it.pr.number + ' &#8599;</a>' : '-') + '</td>' +
-      '<td>' + (it.ci ? '<span class="badge ' + badgeTone(it.ci) + '">' + esc(it.ci) + '</span> ' : '') +
+      '<td><code>' + esc(it.name) + '</code></td>' +
+      '<td class="nowrap"><code>' + esc(it.from + " → " + it.to) + '</code></td>' +
+      '<td><span class="badge ' + badgeTone(it.status) + '">' + esc(label(it.status)) + '</span></td>' +
+      '<td>' + (it.pr ? '<a href="' + esc(it.pr.url) + '" target="_blank" rel="noreferrer" onclick="event.stopPropagation()">#' + it.pr.number + '</a>' : '<span class="muted">&ndash;</span>') + '</td>' +
+      '<td><div class="row">' + (it.ci ? '<span class="badge ' + badgeTone(it.ci) + '">CI ' + esc(it.ci === "success" ? "passed" : it.ci) + '</span>' : '') +
         (it.gate ? '<span class="badge ' + badgeTone(it.gate.status) + '">Sonar ' + esc(it.gate.status) + '</span>' : '') +
-        (!it.ci && !it.gate ? '<span style="color:var(--subtle)">-</span>' : '') + '</td>' +
-      '<td style="color:var(--muted)">' + esc((it.reason || it.tests?.summary || "").slice(0, 88)) + '</td>' +
+        (!it.ci && !it.gate ? '<span class="muted">&ndash;</span>' : '') + '</div></td>' +
+      '<td class="reason">' + esc((it.reason || it.tests?.summary || "").slice(0, 88)) + '</td>' +
     '</tr>'
-  ).join("") || '<tr><td colspan="6" style="color:var(--muted);padding:1rem">No matching queue items. Run <code>' + esc(p.commands.plan) + '</code> to build the queue.</td></tr>';
+  ).join("") || '<tr><td colspan="6" class="empty">Nothing here. Run <code>' + esc(p.commands.plan) + '</code> to build the queue.</td></tr>';
 
   const chosen = p.items.find((i) => i.id === S.selectedItemId);
   const split = document.getElementById("queue-split");
@@ -821,22 +820,22 @@ function renderQueue() {
   insp.classList.remove("hidden");
   const singleCmd = p.commands.itemPrefix + " " + chosen.id;
   insp.innerHTML =
-    '<div class="card-head"><strong><code>' + esc(chosen.name) + '</code> Inspector</strong>' +
-    '<button type="button" class="copy-btn" onclick="S.selectedItemId=null;renderQueue()">Close &#10005;</button></div>' +
-    '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.65rem">' +
-      '<span class="badge ' + badgeTone(chosen.status) + '">' + esc(chosen.status) + '</span>' +
-      '<span class="badge">' + esc(chosen.from + " -> " + chosen.to) + '</span>' +
-      (chosen.fixAttempts ? '<span class="badge violet">Tirion tries: ' + chosen.fixAttempts + '</span>' : '') +
-      (chosen.ciFixed ? '<span class="badge ok">CI Repaired</span>' : '') +
+    '<div class="card-head"><h2 class="card-title"><code>' + esc(chosen.name) + '</code></h2>' +
+    '<button type="button" class="copy-btn" aria-label="Close" onclick="S.selectedItemId=null;renderQueue()">Close</button></div>' +
+    '<div class="row" style="margin-bottom:var(--space-16)">' +
+      '<span class="badge ' + badgeTone(chosen.status) + '">' + esc(label(chosen.status)) + '</span>' +
+      '<span class="badge">' + esc(chosen.from + " → " + chosen.to) + '</span>' +
+      (chosen.fixAttempts ? '<span class="badge">Tirion tries ' + chosen.fixAttempts + '</span>' : '') +
+      (chosen.ciFixed ? '<span class="badge ok">CI repaired</span>' : '') +
     '</div>' +
-    '<div style="font-size:12.5px;display:grid;gap:.55rem">' +
-      '<div><strong style="color:var(--muted)">Completed steps:</strong><br><code>' + esc((chosen.done || []).join(" -> ") || "none yet") + '</code></div>' +
-      (chosen.triage ? '<div><strong style="color:var(--muted)">Reachability Triage:</strong><br>' + esc(chosen.triage) + '</div>' : '') +
-      (chosen.tests ? '<div><strong style="color:var(--muted)">Tests vs. Baseline:</strong><br>' + esc(chosen.tests.summary) + '</div>' : '') +
-      (chosen.reason ? '<div><strong style="color:var(--muted)">Outcome / Reason:</strong><br>' + esc(chosen.reason) + '</div>' : '') +
-      (chosen.pr ? '<div style="display:flex;gap:.45rem"><a class="btn primary" href="' + esc(chosen.pr.url) + '" target="_blank">Open PR #' + chosen.pr.number + ' &#8599;</a>' +
-        '<a class="btn" href="' + esc(chosen.pr.url) + '/checks" target="_blank">View Checks &#8599;</a></div>' : '') +
-      '<div><strong style="color:var(--muted)">Run / Retry This Item Manually:</strong>' + cmdBox(singleCmd) + '</div>' +
+    '<div class="inspector-grid">' +
+      '<div><span class="label">Steps done</span><code>' + esc((chosen.done || []).join(" → ") || "none yet") + '</code></div>' +
+      (chosen.triage ? '<div><span class="label">Reachability</span>' + esc(chosen.triage) + '</div>' : '') +
+      (chosen.tests ? '<div><span class="label">Tests against the baseline</span>' + esc(chosen.tests.summary) + '</div>' : '') +
+      (chosen.reason ? '<div><span class="label">Outcome</span>' + esc(chosen.reason) + '</div>' : '') +
+      (chosen.pr ? '<div class="row"><a class="btn primary" href="' + esc(chosen.pr.url) + '" target="_blank" rel="noreferrer">PR #' + chosen.pr.number + ' &#8599;</a>' +
+        '<a class="btn" href="' + esc(chosen.pr.url) + '/checks" target="_blank" rel="noreferrer">Checks &#8599;</a></div>' : '') +
+      '<div><span class="label">Run this item again</span>' + cmdBox(singleCmd) + '</div>' +
     '</div>';
 }
 
@@ -846,29 +845,29 @@ function renderTraces() {
   document.getElementById("tirion-tbody").innerHTML = p.tirionSessions.map((t) => {
     const open = S.expandedTirion.has(t.file);
     const mainRow = '<tr class="clickable ' + (open ? "selected" : "") + '" data-tirion-file="' + esc(t.file) + '">' +
-      '<td><code>' + esc(t.file.slice(0, 34)) + '</code><div style="font-size:11px;color:var(--subtle)">' + esc(t.at.slice(11, 19)) + '</div></td>' +
+      '<td><code>' + esc(t.file.slice(0, 34)) + '</code><div class="muted">' + esc(t.at.slice(11, 19)) + '</div></td>' +
       '<td><span class="badge ' + badgeTone(t.outcome) + '">' + esc(t.outcome) + '</span></td>' +
       '<td><code>' + esc(t.classification) + '</code></td>' +
-      '<td>' + t.toolCalls + (t.denials ? ' <span class="badge err">' + t.denials + ' denied</span>' : '') + '</td>' +
+      '<td>' + t.toolCalls + (t.denials ? ' <span class="badge err">' + t.denials + ' refused</span>' : '') + '</td>' +
       '<td>$' + t.costUsd.toFixed(3) + '</td>' +
-      '<td style="color:var(--muted)">' + esc(t.excerpt || "(no output)") + '</td></tr>';
+      '<td class="reason">' + esc(t.excerpt || "(no output)") + '</td></tr>';
     const detailRow = open
-      ? '<tr><td colspan="6" style="background:#0a0e16;padding:.7rem .9rem"><pre style="margin:0;white-space:pre-wrap;color:#cbd5e1">' +
+      ? '<tr class="detail-row"><td colspan="6"><pre>' +
         esc(t.detail || "(empty)") + '</pre></td></tr>'
       : '';
     return mainRow + detailRow;
-  }).join("") || '<tr><td colspan="6" style="color:var(--muted);padding:.9rem">No headless Tirion sessions recorded for this target yet.</td></tr>';
+  }).join("") || '<tr><td colspan="6" class="empty">No Tirion sessions for this target yet.</td></tr>';
 
   document.getElementById("trace-cmd-slot").innerHTML = cmdBox(p.commands.traces);
   document.getElementById("omega-tbody").innerHTML = p.omegaTraces.map((tr) => {
     const inspectCmd = "omega trace get " + tr.traceId + " --trace-file " + p.stateDir + "/omega-traces.json";
     return '<tr><td><code>' + esc(tr.traceId.slice(0, 26)) + '</code></td>' +
-      '<td><strong>' + esc(tr.name) + '</strong><div style="font-size:11px;color:var(--subtle)">' + esc(tr.kinds.join(", ")) + '</div></td>' +
+      '<td>' + esc(tr.name) + '<div class="muted">' + esc(tr.kinds.join(", ")) + '</div></td>' +
       '<td>' + tr.events + '</td>' +
       '<td>' + (tr.durationMs / 1000).toFixed(1) + 's</td>' +
       '<td><span class="badge ' + (tr.hasError ? "err" : "ok") + '">' + (tr.hasError ? "error" : "ok") + '</span></td>' +
       '<td>' + cmdBox(inspectCmd) + '</td></tr>';
-  }).join("") || '<tr><td colspan="6" style="color:var(--muted);padding:.9rem">No Omega trace events recorded yet (new runs write to <code>' + esc(p.stateDir) + '/omega-traces.json</code>).</td></tr>';
+  }).join("") || '<tr><td colspan="6" class="empty">No Omega traces yet. New runs write to <code>' + esc(p.stateDir) + '/omega-traces.json</code>.</td></tr>';
 }
 
 function renderLogs() {
@@ -889,10 +888,10 @@ function renderLogs() {
   box.innerHTML = chronological.map((e) =>
     '<div class="log-line"><span class="log-ts">' + esc(e.at.slice(11, 19)) + '</span>' +
     '<span class="log-kind k-' + esc(e.kind) + '">' + esc(e.kind) + '</span> ' +
-    (e.item ? '<code style="color:#93c5fd">' + esc(e.item.pkg) + '</code> ' : '') +
-    (e.step ? '<span style="color:var(--subtle)">[' + esc(e.step) + ']</span> ' : '') +
+    (e.item ? '<span class="log-pkg">' + esc(e.item.pkg) + '</span> ' : '') +
+    (e.step ? '<span class="log-step">[' + esc(e.step) + ']</span> ' : '') +
     esc(e.message) + '</div>'
-  ).join("") || '<div style="color:var(--muted)">No matching log events.</div>';
+  ).join("") || '<div class="empty">No matching log lines.</div>';
   if (S.followLogs) box.scrollTop = box.scrollHeight;
 }
 
@@ -904,13 +903,13 @@ function renderReport() {
   const holder = document.getElementById("report-holder");
   if (!p.hasReport) {
     S.loadedReportKey = null;
-    holder.innerHTML = '<div style="padding:1.2rem;color:var(--muted)">Morning report has not been written for <code>' + esc(p.repo) + '</code> yet. Run <code>NIGHTSHIFT_CONFIG=' + esc(p.configFile) + ' npm run nightshift -- report</code> to build a preview now.</div>';
+    holder.innerHTML = '<div class="empty">No morning report for <code>' + esc(p.repo) + '</code> yet. Run <code>NIGHTSHIFT_CONFIG=' + esc(p.configFile) + ' npm run nightshift -- report</code> to write one now.</div>';
     return;
   }
   const key = p.configFile + ":" + (p.nightDate || "");
   if (S.loadedReportKey !== key) {
     S.loadedReportKey = key;
-    holder.innerHTML = '<iframe class="report-frame" src="' + url + '" title="Morning Report"></iframe>';
+    holder.innerHTML = '<iframe class="report-frame" src="' + url + '" title="Morning report"></iframe>';
   }
 }
 
@@ -936,12 +935,12 @@ async function pollNow() {
     S.data = await res.json();
     const pill = document.getElementById("live-pill");
     pill.className = "badge ok";
-    pill.textContent = "Live · " + new Date(S.data.generatedAt).toLocaleTimeString();
+    pill.textContent = "live " + new Date(S.data.generatedAt).toLocaleTimeString();
     render();
   } catch {
     const pill = document.getElementById("live-pill");
     pill.className = "badge err";
-    pill.textContent = "Disconnected";
+    pill.textContent = "offline";
   }
 }
 

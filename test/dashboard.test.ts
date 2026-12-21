@@ -149,10 +149,15 @@ describe("Future AGI tracing, Omega Studio entries & Mission Control dashboard",
       const uiRes = await fetch(srv.url);
       expect(uiRes.status).toBe(200);
       const html = await uiRes.text();
-      expect(html).toContain("Omega &amp; Future AGI Mission Control");
-      expect(html).toContain("Pipeline &amp; Queue");
-      expect(html).toContain("Omega Traces &amp; Tirion");
-      expect(html).toContain("Live Console");
+      expect(html).toContain("<title>Vampire Agents</title>");
+      expect(html).toContain("<span>Vampire Agents</span>");
+      expect(html).toContain('data-view="pipeline">Queue</button>');
+      expect(html).toContain("Tirion &amp; Omega");
+      expect(html).toContain('data-view="logs">Log</button>');
+      // The shared Doodle theme: light, with the skill's tokens and fonts
+      expect(html).toContain("color-scheme:light");
+      expect(html).toContain("--color-primary:#49B6E5");
+      expect(html).toContain("family=Delius+Swash+Caps");
 
       const apiRes = await fetch(`${srv.url}/api/dashboard`);
       const apiJson = (await apiRes.json()) as { projects: { repo: string }[] };

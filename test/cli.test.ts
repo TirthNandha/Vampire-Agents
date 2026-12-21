@@ -18,7 +18,7 @@ describe("run", () => {
     const out = capture();
     const file = fileURLToPath(new URL("../nightshift.config.json", import.meta.url));
     expect(run(file, {}, out)).toBe(0);
-    expect(out.lines[0]).toContain("$10 per night, $1 per item");
+    expect(out.lines[0]).toContain("$20 per night, $1 per item");
     expect(out.errors).toEqual([]);
   });
 

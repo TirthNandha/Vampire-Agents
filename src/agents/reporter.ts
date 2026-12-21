@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import type { Budget } from "../budget.js";
 import type { ParkedItem, Queue, QueueItem } from "../queue.js";
 import { acceptNote, noteRejection, unbackedClaims } from "../report/validate.js";
+import { FONT_LINKS, THEME_CSS } from "../theme.js";
 import type { LogEvent } from "../tools/log.js";
 import type { ItemState } from "../workflows/item.js";
 
@@ -516,16 +517,24 @@ export function toMarkdown(report: Report): string {
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-const STYLE =
-  "body{font:16px/1.55 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}" +
-  "h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.3rem;margin-top:1.75rem}a{color:#8ab4ff}" +
-  "blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.4rem 1rem;color:#d8d3bf;background:#171b24;border-radius:0 .4rem .4rem 0}" +
-  ".tagline{font-style:italic;color:#c9a227;font-size:1.15rem;margin:.25rem 0 1rem}" +
-  ".tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}" +
-  ".tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}" +
-  ".tile b{display:block;font-size:1.9rem;color:#fff}.tile span{color:#9aa3b5;font-size:.82rem}" +
-  "details.case-card{background:#161b26;border:1px solid #2b3242;border-radius:.45rem;padding:.55rem .8rem;margin:.5rem 0}" +
-  "details.case-card summary{cursor:pointer;font-weight:500}details.case-card ul{margin:.5rem 0 .2rem 1.2rem;color:#c8d0e0;font-size:.93rem}";
+const STYLE = `${THEME_CSS}
+main{max-width:48rem;margin:0 auto;padding:var(--space-32) var(--space-24)}
+.kicker{margin:0;font:var(--text-14)/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--color-muted)}
+.tile span{display:block;font-size:var(--text-14);line-height:1.4;color:var(--color-muted)}
+h1{margin:var(--space-8) 0;font-size:var(--text-40);font-weight:400;line-height:1.2;color:var(--color-secondary)}
+.tagline{margin:0 0 var(--space-24);color:var(--color-muted);font-size:var(--text-18)}
+.headline{font-size:var(--text-18);margin:0 0 var(--space-16)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:var(--space-12);margin:0 0 var(--space-24)}
+.tile{border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16)}
+.tile b{display:block;font-size:var(--text-32);font-weight:400;line-height:1.2;color:var(--color-secondary)}
+blockquote{margin:0 0 var(--space-24);padding:var(--space-12) var(--space-16);background:var(--color-primary-soft);border-left:4px solid var(--color-primary);border-radius:var(--radius-doodle)}
+h2{margin:var(--space-32) 0 var(--space-16);font-size:var(--text-24);font-weight:400;color:var(--color-secondary);text-decoration:underline wavy var(--color-primary);text-decoration-thickness:2px;text-underline-offset:8px}
+ul{padding-left:var(--space-24);margin:0}li{margin:var(--space-8) 0}li::marker{color:var(--color-primary)}
+details.case-card{border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16);margin:var(--space-12) 0}
+details.case-card[open]{border-color:var(--color-ink)}
+details.case-card summary{cursor:pointer}details.case-card summary::marker{color:var(--color-primary)}
+details.case-card ul{margin-top:var(--space-12);color:var(--color-muted);font-size:var(--text-14)}
+`;
 
 export function toHtml(report: Report): string {
   const part = (p: Part) => {
@@ -552,13 +561,14 @@ export function toHtml(report: Report): string {
   return [
     "<!doctype html>",
     `<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">`,
-    `<title>${escape(report.title)}</title><style>${STYLE}</style></head><body>`,
+    `<title>${escape(report.title)}</title>${FONT_LINKS}<style>${STYLE}</style></head><body><main>`,
+    `<p class="kicker">Vampire Agents · morning report</p>`,
     `<h1>${escape(report.title)}</h1><p class="tagline">${escape(report.tagline)}</p>`,
-    `<p><strong>${escape(report.headline)}</strong></p>`,
+    `<p class="headline">${escape(report.headline)}</p>`,
     `<div class="tiles">${report.tiles.map((t) => `<div class="tile"><b>${escape(t.value)}</b><span>${escape(t.label)}</span></div>`).join("")}</div>`,
     report.note ? `<blockquote>${escape(report.note)}</blockquote>` : "",
     ...sections,
-    "</body></html>\n"
+    "</main></body></html>\n"
   ].join("\n");
 }
 
