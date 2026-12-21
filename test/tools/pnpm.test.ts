@@ -194,6 +194,38 @@ describe("pnpm workspace support", () => {
     expect(await upgrade({ item: directItem, worktree: wt1, repo: r, exec: fakeExec("5.1.0") })).toBeUndefined();
     expect(JSON.parse(readFileSync(join(wt1, "apps/desktop/package.json"), "utf8")).dependencies.zustand).toBe("^5.1.0");
 
+    // Two workspaces on different majors: each moves within its own, never across
+    writeFileSync(join(repoDir, "packages", "bindings", "package.json"), JSON.stringify({ name: "bindings", devDependencies: { "@types/node": "20.17.22" } }));
+    writeFileSync(join(repoDir, "apps", "desktop", "package.json"), JSON.stringify({ name: "desktop", devDependencies: { "@types/node": "22.13.10" } }));
+    mkdirSync(join(repoDir, "packages", "old"), { recursive: true });
+    writeFileSync(join(repoDir, "packages", "old", "package.json"), JSON.stringify({ name: "old", devDependencies: { "@types/node": "18.0.0" } }));
+    execFileSync("git", ["add", "-A"], { cwd: repoDir });
+    execFileSync("git", ["commit", "-qm", "types"], { cwd: repoDir });
+    const typesItem: QueueItem = {
+      ...directItem,
+      id: "types-node-22.20.8",
+      name: "@types/node",
+      from: "20.17.22",
+      to: "22.20.8",
+      branch: "nightshift/types-node-22.20.8",
+      copies: [
+        { path: "@types/node@20.17.22", from: "20.17.22", to: "20.19.43" },
+        { path: "@types/node@22.13.10", from: "22.13.10", to: "22.20.8" }
+      ]
+    };
+    const typesExec: Run = async (cmd, args, opts) => {
+      if (cmd === "git") return run(cmd, args, opts);
+      writeFileSync(join(opts.cwd, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages:\n  '@types/node@22.20.8':\n");
+      return { stdout: "", stderr: "", status: 0, timedOut: false };
+    };
+    const r3 = createRepo({ repoDir, worktreesDir, baseRef: "main", exec: typesExec });
+    const wt3 = await r3.prepare(typesItem);
+    expect(await upgrade({ item: typesItem, worktree: wt3, repo: r3, exec: typesExec })).toBeUndefined();
+    const devOf = (rel: string) => JSON.parse(readFileSync(join(wt3, rel), "utf8")).devDependencies["@types/node"];
+    expect(devOf("packages/bindings/package.json")).toBe("20.19.43");
+    expect(devOf("apps/desktop/package.json")).toBe("22.20.8");
+    expect(devOf("packages/old/package.json")).toBe("18.0.0");
+
     // Transitive vulnerable package: creates root package.json with pnpm.overrides
     let installs = 0;
     const ovExec: Run = async (cmd, args, opts) => {

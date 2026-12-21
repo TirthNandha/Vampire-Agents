@@ -180,7 +180,11 @@ export async function upgrade(options: {
         const spec = group?.[item.name];
         if (group && spec !== undefined) {
           direct = true;
-          group[item.name] = `${/^[\^~]/.exec(spec)?.[0] ?? ""}${item.to}`;
+          // Workspaces can pin different majors: each one moves only within its own
+          const current = semver.minVersion(spec)?.version;
+          const within = (to: string) => current !== undefined && semver.satisfies(to, `^${current}`);
+          const target = within(item.to) ? item.to : item.copies.map((copy) => copy.to).find(within);
+          if (target) group[item.name] = `${/^[\^~]/.exec(spec)?.[0] ?? ""}${target}`;
         }
       }
       if (JSON.stringify(manifest) !== before) {
