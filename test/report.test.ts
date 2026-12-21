@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awards, briefSummary, buildReport, shiftNote, tagline, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
 import type { QueueItem } from "../src/queue.js";
-import { createNightReport, postReport, tonight, type Fetch } from "../src/report/night-report.js";
+import { createNightReport, emailReport, emailSettings, postReport, tonight, type Fetch } from "../src/report/night-report.js";
 import { acceptNote, noteRejection, unbackedClaims } from "../src/report/validate.js";
 import { createRunLog, type LogEvent } from "../src/tools/log.js";
 import type { ItemState } from "../src/workflows/item.js";
@@ -284,6 +284,45 @@ describe("morning report", () => {
       expect(readFileSync(file.replace(".md", ".html"), "utf8")).toContain("<h2>Night stats</h2>");
       expect(post).toHaveBeenCalledOnce();
       expect(readFileSync(runLog.textFile, "utf8")).toContain("webhook failed: down");
+    });
+
+    it("emails the report, and a failed email does not fail the night", async () => {
+      const sendEmail = vi.fn().mockRejectedValueOnce(new Error("Resend answered 403")).mockResolvedValue(undefined);
+      const runLog = log();
+      const report = createNightReport({
+        runsDir: dir,
+        date: "2026-12-19",
+        budget: budget(),
+        log: runLog,
+        email: { apiKey: "k", to: "a@b.c", from: "x <y@z.d>" },
+        sendEmail
+      });
+      await report(input.states, input.queue);
+      expect(readFileSync(runLog.textFile, "utf8")).toContain("email failed: Resend answered 403");
+      await report(input.states, input.queue);
+      expect(sendEmail).toHaveBeenCalledTimes(2);
+      expect(sendEmail.mock.calls[1]?.[1]).toBe("Shift handover 2026-12-19");
+      expect(sendEmail.mock.calls[1]?.[3]).toContain("<h2>Night stats</h2>");
+    });
+
+    it("sends the email through Resend, and reads its settings from the environment", async () => {
+      const seen: { url: string; headers: Record<string, string>; body: { to: string[]; html: string; text: string } }[] = [];
+      const request: Fetch = async (url, init) => (seen.push({ url, headers: init.headers, body: JSON.parse(init.body) }), { ok: seen.length < 2, status: 403 });
+      const settings = { apiKey: "k", to: "a@b.c, d@e.f,", from: "x <y@z.d>" };
+      await emailReport(settings, "s", "md", "<p>h</p>", request);
+      expect(seen[0]).toMatchObject({
+        url: "https://api.resend.com/emails",
+        headers: { Authorization: "Bearer k" },
+        body: { to: ["a@b.c", "d@e.f"], html: "<p>h</p>", text: "md" }
+      });
+      await expect(emailReport(settings, "s", "md", "h", request)).rejects.toThrow("Resend answered 403");
+      expect(emailSettings({ RESEND_API_KEY: "k" })).toBeUndefined();
+      expect(emailSettings({ REPORT_EMAIL_TO: "a@b.c" })).toBeUndefined();
+      expect(emailSettings({ RESEND_API_KEY: "k", REPORT_EMAIL_TO: "a@b.c" })).toEqual({
+        apiKey: "k",
+        to: "a@b.c",
+        from: "Night Shift <onboarding@resend.dev>"
+      });
     });
 
     it("posts in each service's shape", async () => {

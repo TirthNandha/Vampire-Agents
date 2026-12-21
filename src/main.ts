@@ -1,7 +1,7 @@
 // Thin wiring of the real tools; everything it calls is tested in its own module.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createNightReport } from "./report/night-report.js";
+import { createNightReport, emailSettings } from "./report/night-report.js";
 import { createAgentModel } from "./models.js";
 import { openBudget } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor } from "./config.js";
@@ -156,7 +156,8 @@ async function openTools(night: Night, log: RunLog): Promise<SessionTools> {
     budget,
     log,
     agent: items.triage.agent,
-    webhookUrl: env["DISCORD_WEBHOOK_URL"]
+    webhookUrl: env["DISCORD_WEBHOOK_URL"],
+    email: emailSettings(env)
   });
   return { planDeps, tirion, budget, items, report, fetchBase };
 }

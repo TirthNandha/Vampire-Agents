@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { shiftNote, writeReport, type ReportInput } from "../agents/reporter.js";
 import type { Budget } from "../budget.js";
@@ -26,6 +27,43 @@ export function tonight(events: readonly LogEvent[]): LogEvent[] {
   return events.slice(Math.max(0, start));
 }
 
+export interface EmailSettings {
+  apiKey: string;
+  to: string;
+  from: string;
+}
+
+/** Emails the report through the Resend API: the HTML as the body, the Markdown as the plain-text part. */
+export async function emailReport(
+  settings: EmailSettings,
+  subject: string,
+  markdown: string,
+  html: string,
+  request: Fetch = fetch
+): Promise<void> {
+  const response = await request("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${settings.apiKey}` },
+    body: JSON.stringify({
+      from: settings.from,
+      to: settings.to.split(",").map((address) => address.trim()).filter(Boolean),
+      subject,
+      html,
+      text: markdown
+    }),
+    signal: AbortSignal.timeout(15_000)
+  });
+  if (!response.ok) throw new Error(`Resend answered ${response.status}`);
+}
+
+/** The email settings from the environment, or undefined when any is missing. */
+export function emailSettings(env: Record<string, string | undefined>): EmailSettings | undefined {
+  const apiKey = env["RESEND_API_KEY"];
+  const to = env["REPORT_EMAIL_TO"];
+  if (!apiKey || !to) return undefined;
+  return { apiKey, to, from: env["REPORT_EMAIL_FROM"] || "Night Shift <onboarding@resend.dev>" };
+}
+
 export interface NightReportOptions {
   runsDir: string;
   date: string;
@@ -35,11 +73,13 @@ export interface NightReportOptions {
   agent?: Parameters<Budget["spendOnAgent"]>[1];
   webhookUrl?: string | undefined;
   post?: typeof postReport;
+  email?: EmailSettings | undefined;
+  sendEmail?: typeof emailReport;
 }
 
 /** The night's last step: write the report, then post it if there is somewhere to post it. */
 export function createNightReport(options: NightReportOptions) {
-  const { runsDir, date, budget, log, repo, agent, webhookUrl, post = postReport } = options;
+  const { runsDir, date, budget, log, repo, agent, webhookUrl, post = postReport, email, sendEmail = emailReport } = options;
   return async (states: readonly ItemState[], queue: Queue): Promise<string> => {
     const input: ReportInput = {
       ...(repo ? { repo } : {}),
@@ -59,6 +99,14 @@ export function createNightReport(options: NightReportOptions) {
       } catch (error) {
         // The report is on disk; a failed post must not fail the night
         log.write({ kind: "STEP", step: "report", message: `webhook failed: ${(error as Error).message}` });
+      }
+    }
+    if (email) {
+      try {
+        const html = readFileSync(file.replace(/\.md$/, ".html"), "utf8");
+        await sendEmail(email, `Shift handover ${date}${repo ? ` (${repo})` : ""}`, markdown, html);
+      } catch (error) {
+        log.write({ kind: "STEP", step: "report", message: `email failed: ${(error as Error).message}` });
       }
     }
     return file;
