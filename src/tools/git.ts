@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import semver from "semver";
 import type { QueueItem } from "../queue.js";
 import { mustRun, retry, type RetryOptions, type Run } from "./exec.js";
-import { installedPnpmCopies, isPnpm, workspaceManifests } from "./pnpm.js";
+import { installedPnpmCopies, isPnpm, workspaceManifests, workspaceOverrides, writeWorkspaceOverrides } from "./pnpm.js";
 
 export class UpgradeError extends Error {
   override name = "UpgradeError";
@@ -114,7 +114,6 @@ interface Manifest {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   overrides?: Record<string, string>;
-  pnpm?: { overrides?: Record<string, string> };
 }
 
 export function upgradeSubject({ name, from, to }: Pick<QueueItem, "name" | "from" | "to">): string {
@@ -195,30 +194,20 @@ export async function upgrade(options: {
     await install(worktree, exec, retries);
     const pinned = [...new Set(stalePnpm())];
     if (pinned.length > 0) {
-      const rootFile = join(worktree, "package.json");
-      const root: Manifest = existsSync(rootFile)
-        ? (JSON.parse(readFileSync(rootFile, "utf8")) as Manifest)
-        : { private: true };
-      const overrides: Record<string, string> = { ...(root.pnpm?.overrides ?? {}) };
+      const overrides = workspaceOverrides(worktree);
       for (const version of pinned) {
         const target = item.copies.find((copy) => semver.satisfies(copy.to, `^${version}`))?.to;
         if (!target) return `a copy at ${version} stays vulnerable and has no fix in its major version`;
         overrides[`${item.name}@${majorRange(version)}`] = target;
       }
-      root.pnpm = { ...root.pnpm, overrides };
-      writeFileSync(rootFile, `${JSON.stringify(root, null, 2)}\n`);
+      writeWorkspaceOverrides(worktree, overrides);
       await install(worktree, exec, retries);
       const left = stalePnpm();
       if (left.length > 0) return `still vulnerable after an override: ${left.join(", ")}`;
     } else if (!direct && item.advisories.length === 0 && !installedPnpmCopies(worktree, item.name).includes(item.to)) {
-      const rootFile = join(worktree, "package.json");
-      const root: Manifest = existsSync(rootFile)
-        ? (JSON.parse(readFileSync(rootFile, "utf8")) as Manifest)
-        : { private: true };
-      const overrides: Record<string, string> = { ...(root.pnpm?.overrides ?? {}) };
+      const overrides = workspaceOverrides(worktree);
       for (const copy of item.copies) overrides[`${item.name}@${majorRange(copy.from)}`] = copy.to;
-      root.pnpm = { ...root.pnpm, overrides };
-      writeFileSync(rootFile, `${JSON.stringify(root, null, 2)}\n`);
+      writeWorkspaceOverrides(worktree, overrides);
       await install(worktree, exec, retries);
     }
     if (item.advisories.length === 0 && !installedPnpmCopies(worktree, item.name).includes(item.to)) {

@@ -1,7 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { failure, mustRun, retry, type RetryOptions, type Run } from "./exec.js";
-import { groupPnpmAdvisories, isPnpm, workspaceManifests, type PnpmAuditAdvisory } from "./pnpm.js";
+import {
+  groupPnpmAdvisories,
+  isPnpm,
+  minimumReleaseAge,
+  releasedBefore,
+  workspaceManifests,
+  type PnpmAuditAdvisory
+} from "./pnpm.js";
 
 export interface Advisory {
   title: string;
@@ -129,6 +136,14 @@ export async function scout(options: {
       const installed = await exec("pnpm", args, { cwd: dir, timeoutMs: COMMAND_TIMEOUT_MS });
       if (installed.status !== 0) throw failure("pnpm", args, installed);
     }
+    // A target that refuses fresh releases (pnpm's minimumReleaseAge) cannot install them, so they are no candidates
+    const ageMinutes = minimumReleaseAge(dir);
+    const releasesOf = async (name: string) => {
+      const versions = await versionsOf(name);
+      if (ageMinutes === undefined) return versions;
+      const times = await npm<Record<string, string>>(["view", name, "time", "--json"], "npm view", (v) => typeof v === "object");
+      return releasedBefore(versions, times, Date.now() - ageMinutes * 60_000);
+    };
     const pnpmAudit = (args: readonly string[]) =>
       toolJson<PnpmAuditJson>("pnpm", args, "pnpm audit", (value) => value.advisories !== undefined || value.metadata !== undefined);
     const all = groupPnpmAdvisories((await pnpmAudit(["audit", "--json"])).advisories);
@@ -154,7 +169,7 @@ export async function scout(options: {
         through: [],
         copies: vuln.copies,
         chains: vuln.chains,
-        releases: await versionsOf(name)
+        releases: await releasesOf(name)
       });
     }
     for (const [name, raw] of Object.entries(outdated)) {
@@ -177,7 +192,7 @@ export async function scout(options: {
         through: [],
         copies,
         chains,
-        releases: await versionsOf(name)
+        releases: await releasesOf(name)
       });
     }
     const nodeEngine = manifests.find((m) => m.engines?.node)?.engines?.node;

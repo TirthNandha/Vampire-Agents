@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Advisory, Copy } from "./audit.js";
 
@@ -42,6 +42,80 @@ export function workspaceManifests(dir: string): string[] {
     }
   }
   return found;
+}
+
+const WORKSPACE_FILE = "pnpm-workspace.yaml";
+
+function unquote(value: string): string {
+  const v = value.trim();
+  return (v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")) ? v.slice(1, -1) : v;
+}
+
+/** Where the top-level `overrides:` map sits in pnpm-workspace.yaml lines: [first, end) with `first` the key line. */
+function overridesBlock(lines: readonly string[]): { first: number; end: number } | undefined {
+  const first = lines.findIndex((line) => /^overrides:/.test(line));
+  if (first === -1) return undefined;
+  const rest = (lines[first] as string).slice("overrides:".length).trim();
+  if (rest === "{}") return { first, end: first + 1 };
+  if (rest !== "" && !rest.startsWith("#")) {
+    throw new Error(`${WORKSPACE_FILE}: only a block-style overrides map can be edited`);
+  }
+  let end = first + 1;
+  while (end < lines.length && /^\s+\S/.test(lines[end] as string)) end += 1;
+  return { first, end };
+}
+
+/**
+ * The overrides in pnpm-workspace.yaml. pnpm 10 and later read overrides only there: the `pnpm`
+ * field of package.json is ignored.
+ */
+export function workspaceOverrides(dir: string): Record<string, string> {
+  const file = join(dir, WORKSPACE_FILE);
+  if (!existsSync(file)) return {};
+  const lines = readFileSync(file, "utf8").split("\n");
+  const block = overridesBlock(lines);
+  const overrides: Record<string, string> = {};
+  for (const line of block ? lines.slice(block.first + 1, block.end) : []) {
+    const match = /^\s+("[^"]*"|'[^']*'|[^\s#][^:]*?)\s*:\s*(.*?)\s*$/.exec(line);
+    if (match) overrides[unquote(match[1] as string)] = unquote(match[2] as string);
+  }
+  return overrides;
+}
+
+/** Replaces the overrides map in pnpm-workspace.yaml, keeping every other line as it was. */
+export function writeWorkspaceOverrides(dir: string, overrides: Readonly<Record<string, string>>): void {
+  const file = join(dir, WORKSPACE_FILE);
+  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const lines = text.split("\n");
+  const rendered = [
+    "overrides:",
+    ...Object.entries(overrides).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`)
+  ];
+  const block = overridesBlock(lines);
+  if (block) {
+    lines.splice(block.first, block.end - block.first, ...rendered);
+    writeFileSync(file, lines.join("\n"));
+    return;
+  }
+  const prefix = text === "" ? "" : `${text.replace(/\n*$/, "")}\n\n`;
+  writeFileSync(file, `${prefix}${rendered.join("\n")}\n`);
+}
+
+/** pnpm's `minimumReleaseAge` from pnpm-workspace.yaml, in minutes, or undefined when unset. */
+export function minimumReleaseAge(dir: string): number | undefined {
+  const file = join(dir, WORKSPACE_FILE);
+  if (!existsSync(file)) return undefined;
+  const match = /^minimumReleaseAge:\s*(\d+)/m.exec(readFileSync(file, "utf8"));
+  const minutes = match ? Number(match[1]) : 0;
+  return minutes > 0 ? minutes : undefined;
+}
+
+/** The versions published before `cutoff` (ms). A version with no known publish time is kept. */
+export function releasedBefore(versions: readonly string[], times: Readonly<Record<string, string>>, cutoff: number): string[] {
+  return versions.filter((version) => {
+    const at = times[version] ? Date.parse(times[version]) : Number.NaN;
+    return !Number.isFinite(at) || at < cutoff;
+  });
 }
 
 /** Installed versions of `name` recorded in pnpm-lock.yaml (both v6/v8 and v9 formats). */

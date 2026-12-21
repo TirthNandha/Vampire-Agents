@@ -10,7 +10,16 @@ import { scout } from "../../src/tools/audit.js";
 import { parseAudit, recordBaseline } from "../../src/tools/baseline.js";
 import { run, type Run } from "../../src/tools/exec.js";
 import { createRepo, upgrade } from "../../src/tools/git.js";
-import { groupPnpmAdvisories, installedPnpmCopies, isPnpm, workspaceManifests } from "../../src/tools/pnpm.js";
+import {
+  groupPnpmAdvisories,
+  installedPnpmCopies,
+  isPnpm,
+  minimumReleaseAge,
+  releasedBefore,
+  workspaceManifests,
+  workspaceOverrides,
+  writeWorkspaceOverrides
+} from "../../src/tools/pnpm.js";
 
 const PNPM_AUDIT = JSON.stringify({
   metadata: { vulnerabilities: { info: 0, low: 1, moderate: 0, high: 2, critical: 0 } },
@@ -210,6 +219,57 @@ describe("pnpm workspace support", () => {
     };
     const wt2 = await r2.prepare(transItem);
     expect(await upgrade({ item: transItem, worktree: wt2, repo: r2, exec: ovExec })).toBeUndefined();
-    expect(JSON.parse(readFileSync(join(wt2, "package.json"), "utf8")).pnpm.overrides).toEqual({ "nanoid@^3.0.0": "3.3.20" });
+    expect(workspaceOverrides(wt2)).toEqual({ "nanoid@^3.0.0": "3.3.20" });
+    expect(readFileSync(join(wt2, "pnpm-workspace.yaml"), "utf8")).toBe(
+      'packages:\n  - "apps/*"\n  - "packages/*"\n\noverrides:\n  "nanoid@^3.0.0": "3.3.20"\n'
+    );
+  });
+
+  it("edits the overrides map in pnpm-workspace.yaml and leaves the rest alone", () => {
+    const file = join(dir, "pnpm-workspace.yaml");
+    expect(workspaceOverrides(dir)).toEqual({});
+    writeWorkspaceOverrides(dir, { a: "1" });
+    expect(readFileSync(file, "utf8")).toBe('overrides:\n  "a": "1"\n');
+
+    writeFileSync(file, "packages:\n  - x\n\noverrides: # pins\n  strip-ansi: 6.0.1\n  '@s/p@^1.0.0': \"1.2.0\"\n\nsaveExact: true\n");
+    const current = workspaceOverrides(dir);
+    expect(current).toEqual({ "strip-ansi": "6.0.1", "@s/p@^1.0.0": "1.2.0" });
+    writeWorkspaceOverrides(dir, { ...current, "flatted@^3.0.0": "3.4.2" });
+    expect(readFileSync(file, "utf8")).toBe(
+      'packages:\n  - x\n\noverrides:\n  "strip-ansi": "6.0.1"\n  "@s/p@^1.0.0": "1.2.0"\n  "flatted@^3.0.0": "3.4.2"\n\nsaveExact: true\n'
+    );
+    expect(workspaceOverrides(dir)).toEqual({ "strip-ansi": "6.0.1", "@s/p@^1.0.0": "1.2.0", "flatted@^3.0.0": "3.4.2" });
+
+    writeFileSync(file, "overrides: {}\n");
+    writeWorkspaceOverrides(dir, { a: "1" });
+    expect(workspaceOverrides(dir)).toEqual({ a: "1" });
+    writeFileSync(file, "overrides: { a: 1 }\n");
+    expect(() => writeWorkspaceOverrides(dir, {})).toThrow("block-style");
+  });
+
+  it("reads minimumReleaseAge and keeps only releases older than it", async () => {
+    expect(minimumReleaseAge(dir)).toBeUndefined();
+    writeFileSync(join(dir, "pnpm-workspace.yaml"), "minimumReleaseAge: 0\n");
+    expect(minimumReleaseAge(dir)).toBeUndefined();
+    const times = { "1.0.0": "2026-01-01T00:00:00Z", "1.0.1": "2026-12-20T00:00:00Z" };
+    expect(releasedBefore(["1.0.0", "1.0.1", "1.0.2"], times, Date.parse("2026-12-15T00:00:00Z"))).toEqual(["1.0.0", "1.0.2"]);
+
+    const repo = makeWorkspace();
+    mkdirSync(join(repo, "node_modules"), { recursive: true });
+    writeFileSync(join(repo, "pnpm-workspace.yaml"), 'packages:\n  - "apps/*"\nminimumReleaseAge: 10080\n');
+    expect(minimumReleaseAge(repo)).toBe(10080);
+    const fresh = new Date(Date.now() - 60_000).toISOString();
+    const exec: Run = async (cmd, args) => {
+      const line = `${cmd} ${args.join(" ")}`;
+      const ok = (stdout: string) => ({ stdout, stderr: "", status: 0, timedOut: false });
+      if (line === "pnpm audit --json") return ok(PNPM_AUDIT);
+      if (line.startsWith("pnpm audit")) return ok('{"advisories":{}}');
+      if (line.startsWith("pnpm outdated")) return ok("{}");
+      if (line === "npm view nanoid versions --json") return ok('["3.3.16","3.3.20","3.3.21"]');
+      if (line === "npm view nanoid time --json") return ok(JSON.stringify({ "3.3.20": "2026-01-01T00:00:00Z", "3.3.21": fresh }));
+      return ok("");
+    };
+    const report = await scout({ dir: repo, exec });
+    expect(report.packages[0]?.releases).toEqual(["3.3.16", "3.3.20"]);
   });
 });
