@@ -70,7 +70,8 @@ A kill at any moment is safe: on restart the crew stops left-over processes, ski
    | `GEMINI_API_KEY` | Google AI Studio key, paid tier |
    | `GITHUB_TOKEN` | Fine-grained token for the target only: contents and pull requests (write), actions (read) |
    | `SONAR_TOKEN`, `SONAR_ORG` | SonarQube Cloud token and organization key |
-   | `DISCORD_WEBHOOK_URL` | Optional: post the report to Discord or Slack |
+   | `DISCORD_WEBHOOK_URL` | Optional: post the handover card, the item counts and the comic as a picture to Discord (a Slack webhook gets the text only) |
+   | `RESEND_API_KEY`, `REPORT_EMAIL_TO`, `REPORT_EMAIL_FROM` | Optional: email the full report through Resend, with the comic as an inline picture |
 
 4. The target needs CI on pull requests that runs the SonarQube scan. See [docs/OTHER_REPO.md](docs/OTHER_REPO.md).
 5. Then:

@@ -169,7 +169,7 @@ flowchart LR
 - [x] Runs on Omega (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory` only; zero `@omega/*` packages).
 - [x] SonarQube Cloud quality gate **green (`OK`)** on `main` (`TirthNandha_Vampires-Agents`, >96% coverage, 0 issues, 0 hotspots).
 - [x] Pull-the-plug crash & resume drill verified (10/10 recorded in `notes/pull-the-plug-results.md` + automated in CI via `npm run demo:pull-the-plug`).
-- [x] Honest, evidence-linked, fun Hollywood-cast morning report (`morning-report.md` & `.html` + optional Discord/Slack webhook).
+- [x] Honest, evidence-linked morning report: a handover card plus a six-panel Friends comic episode (`morning-report.md` & `.html` + optional Discord/Slack webhook).
 - [ ] Every team member registered on WeMakeDevs (Team Metamorphosis) and `future-agi/omega` starred on GitHub.
 - [ ] **6+ hour unattended run log** committed in `runs/` and linked in `README.md` ("Results so far").
 - [ ] **Demo video (≤ 3 minutes, aim 2:50)** recorded per `docs/DEMO_SCRIPT.md` showing Tirion building, agents working, live pull-the-plug resume, and the morning report.

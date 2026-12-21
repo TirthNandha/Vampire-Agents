@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { awards, briefSummary, buildReport, shiftNote, tagline, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
+import { buildReport, greeting, handoverCard, shiftNote, toEmailHtml, toHtml, toMarkdown, type ReportInput } from "../src/agents/reporter.js";
 import { openBudget } from "../src/budget.js";
 import type { QueueItem } from "../src/queue.js";
 import { createNightReport, emailReport, emailSettings, postReport, tonight, type Fetch } from "../src/report/night-report.js";
@@ -57,11 +57,7 @@ const input: ReportInput = {
 describe("morning report", () => {
   it("has every section, with evidence and advice", () => {
     const text = toMarkdown(buildReport(input));
-    // Needs you holds the pull request and the risky upgrade, so the headline counts both
-    expect(text).toContain("**1 PR ready, 2 need your decision, 1 parked. Nothing was merged without you.**");
     for (const title of [
-      "While you were asleep (the 30-second brief)",
-      "Tonight's cast",
       "Ready to merge",
       "Needs you",
       "Tried and failed",
@@ -75,7 +71,8 @@ describe("morning report", () => {
     expect(text).toContain("read the changed test lines");
     expect(text).toContain("risky 1 (high): major. Suggested: plan this upgrade by hand");
     expect(text).toContain("dev 1 (low): major (never ships)");
-    expect(text).toContain("; Tirion fixed the break in 2 attempts");
+    // The evidence sits in the item's card, so the summary line stays short
+    expect(text).toContain("  - **Tirion Fixer**: repaired the break in 2 attempts");
     expect(text).not.toContain("Tirion fixed the break in 3");
     expect(text).toContain("(3 Tirion attempts)");
     expect(text).toContain("1 restart survived, 1 item picked up again after being cut off");
@@ -96,96 +93,51 @@ describe("morning report", () => {
     expect(unbackedClaims(withEol)).toEqual([]);
   });
 
-  it("casts each role from the night's facts only", () => {
-    const night: ReportInput = {
-      ...input,
-      states: [
-        ...input.states,
-        state("e", "parked", {
-          triage: "not needed: development dependency only: it never ships",
-          tests: { ok: true, summary: "9/9 passing" } as NonNullable<ItemState["tests"]>
-        }),
-        state("f", "needs_human", { pr: pr(3), ci: "failure", triage: "not_reachable: never called" })
-      ],
-      queue: { ...input.queue, parked: [...input.queue.parked, { name: "send", from: "1", shipped: true, severity: "low", reason: "major; Triage: plan it" }] },
-      events: [...input.events, event("BUDGET-STOP")]
-    };
-    const text = toMarkdown(buildReport(night));
-    expect(text).toContain('**The Scout** (Samuel L. Jackson — fed-up night-commander detective): "Enough is enough! 4 suspects walked into my office tonight. 3 could not be upgraded');
-    expect(text).toContain("**Triage** (Jenna Ortega — deadpan gothic analyst)");
-    expect(text).toContain("1 looked dangerous but never get called. 1 only work in development");
-    expect(text).toContain("1 were above my pay grade");
-    expect(text).toContain("2 came back broken");
-    expect(text).toContain("I solve problems. Fixed 1 of 2. The other 1 beat me");
-    expect(text).toContain("I also cleaned up 1 SonarQube issue.");
-    expect(text).toContain("**The Gatekeeper** (Meryl Streep — icy editor-in-chief on the bridge)");
-    expect(text).toContain("3 pull requests came to my bridge. 1 crossed");
-    expect(text).toContain("1: you shall not pass — that's all. 2 never heard back");
-    expect(text).toContain("**The Accountant** (Margot Robbie — glamorous Wall-Street CFO)");
-    expect(text).toContain("$1.50 of $10.00 went on models; the other $8.50 is still yours. Then the money ran out");
-    expect(text).toContain("Killed 1 time tonight");
-    expect(toHtml(buildReport(night))).toContain("<strong>The Gatekeeper</strong>");
-    expect(toHtml(buildReport(night))).toContain('<details class="case-card" open>');
-    expect(unbackedClaims(text)).toEqual([]);
+  it("opens with a handover card, what went wrong first, every count linked or from the facts", () => {
+    const night: ReportInput = { ...input, events: [...input.events, event("BUDGET-STOP")] };
+    const card = toMarkdown(buildReport(night)).split("\n## ")[0] as string;
+    expect(card).toContain("Good morning. While you slept, the gang worked through 4 of the 1 packages on tonight's list.");
+    const lines = card.split("\n").filter((line) => line.startsWith("- "));
+    expect(lines).toEqual([
+      "- **2 need your signature**: [b #2](https://github.com/o/r/pull/2); 1 major upgrade to plan by hand",
+      "- **1 wouldn't behave**: c. Parked, nothing pushed.",
+      "- **Unplugged 1 time**: the power died mid-shift; the gang came back and skipped the work already done.",
+      "- **1 ready to merge**: [a #1](https://github.com/o/r/pull/1)",
+      "- **SonarQube**: 1 of 1 pull request cleared the quality gate.",
+      "- **$1.50 of $10.00** spent, then the money ran out and we started no new work. Nothing merged without you."
+    ]);
+    expect(unbackedClaims(card)).toEqual([]);
 
-    // A quiet night keeps the cast small and still honest
-    const quiet = toMarkdown(buildReport({ ...input, states: [], queue: { items: [], parked: [] }, events: [] }));
-    expect(quiet).not.toContain("The Scout");
-    expect(quiet).not.toContain("The Gatekeeper");
-    expect(quiet).toContain("**The Accountant**");
+    // More than three names fold into a count; a blocked gate and no risky upgrade read plainly
+    const many = ["p", "q", "r", "s"].map((id, i) => state(id, "needs_human", { pr: pr(i + 10), gate: { status: "ERROR", failed: [] } }));
+    const busy = handoverCard({ ...input, states: many, queue: { items: [], parked: [] }, events: [] });
+    expect(toMarkdown(buildReport({ ...input, states: many, queue: { items: [], parked: [] }, events: [] }))).toContain(
+      "[r #12](https://github.com/o/r/pull/12), +1 more"
+    );
+    expect(busy).toHaveLength(4);
+    expect(busy[2]).toEqual([{ strong: "SonarQube" }, ": 0 of 4 pull requests cleared the quality gate, 4 stopped."]);
+    expect(handoverCard({ ...input, states: [], events: [] })[0]).toEqual([{ strong: "1 need your signature" }, ": 1 major upgrade to plan by hand"]);
+
+    const quiet = { ...input, states: [], queue: { items: [], parked: [] }, events: [] };
+    expect(greeting(quiet)).toBe("Good morning. A quiet night: the gang found nothing to fix.");
+    expect(handoverCard(quiet).map((line) => line[0])).toEqual([{ strong: "0 ready to merge" }, { strong: "$1.50 of $10.00" }]);
   });
 
-  it("opens with a tagline, 6 basic-number tiles, the 30-second brief, and deep-dive item details", () => {
+  it("tells the night as a Friends episode, after the card and before the items", () => {
     const text = toMarkdown(buildReport(input));
-    // A restart is the story of the night
-    expect(text).toContain("_In a world where the power cord is only a suggestion, one crew refused to stay dead._");
-    expect(text).toContain(
-      "**1** ready for you · **2** need your decision · **1** parked · **4** of 1 queued handled · **1** advisories in ready PRs · **$1.50** of $10.00 spent"
-    );
-    expect(briefSummary(input)).toHaveLength(6);
-    expect(text).toContain("**Packages updated & ready**: 1 pull request cleared CI and SonarQube (a).");
-    expect(text).toContain("**Crash & resume log**: process stopped and resumed 1 time");
-    expect(text).toContain("  - **Scope**:");
-    expect(text).toContain("  - **Your move**: read the changed test lines in the PR comment, then merge or close");
-    expect(text).toContain(
-      "**Best Picture**: a 1 -> 2, a high advisory now one merge away from history. [PR #1](https://github.com/o/r/pull/1)"
-    );
-    expect(text).toContain("**Most Dramatic Exit**: c, who stormed off set: tests <still> fail");
-    expect(text).toContain("**Lifetime Achievement**: the SonarQube quality gate, which judged 1 pull request and found nothing to complain about.");
-    // b was broken by its upgrade and fixed by Tirion
-    expect(text).toContain("**Best Comeback**: b, broken by its own upgrade and put back together by Tirion in 2 attempts.");
-    expect(text).not.toContain("Glow-Up");
-    expect(unbackedClaims(text)).toEqual([]);
+    expect(text).toContain("## The One Where Someone Pulled the Plug");
+    expect(text.indexOf("## The One")).toBeLessThan(text.indexOf("## Needs you"));
+    expect(text).toContain('6. **MORNING AT THE COFFEE SHOP.** Rachel: "Wait. Did anyone merge anything?" Chandler: "NO! 2 need your signature. We\'re going to bed."');
     const html = toHtml(buildReport(input));
-    expect(html).toContain('<p class="tagline">');
-    expect(html).toContain('<div class="tile"><b>$1.50</b><span>of $10.00 spent</span></div>');
+    expect(html).toContain('<section class="episode">');
+    expect(html).toContain("Patrick+Hand");
+    expect(unbackedClaims(text)).toEqual([]);
   });
 
-  it("picks the tagline that fits and awards a comeback, a glow-up and a stopped gate", () => {
-    const calm = { ...input, events: [event("START", "new night")] };
-    const comeback = state("g", "ready", { from: "4.0.14", to: "4.7.10", fixAttempts: 3, pr: pr(9), gate: { status: "ERROR", failed: [] } });
-    const text = toMarkdown(buildReport({ ...calm, states: [...calm.states, comeback] }));
-    // Counted like the headline: the pull request and the risky upgrade both need you
-    expect(text).toContain("They patched 2 while you slept and saved you 2 of the juicy decisions. You're welcome.");
-    expect(text).toContain("**Best Comeback**: g, broken by its own upgrade and put back together by Tirion in 3 attempts.");
-    expect(text).toContain("**Biggest Glow-Up**: g jumped 7 minor versions in one night");
-    expect(text).toContain("judged 2 pull requests and stopped 1 at the door.");
-
-    const only = (states: ItemState[]) => tagline({ ...calm, queue: { items: [], parked: [] }, states });
-    expect(only([])).toContain("the void had no advisories");
-    expect(only([state("x", "parked")])).toContain("director's cut");
-    const tie = toMarkdown(buildReport({ ...calm, states: [state("a", "ready", { from: "1.0.0", to: "1.5.0" }), state("m", "ready", { from: "1.9.1", to: "1.12.1" })] }));
-    // The winner of Best Picture leaves the Glow-Up to the next one
-    expect(tie).toContain("**Biggest Glow-Up**: m jumped 3 minor versions");
-    expect(only([state("x", "ready"), state("y", "ready")])).toBe("2 pull requests ready, zero merged behind your back, and one insufferably smug crew.");
-    expect(awards({ ...calm, states: [] })).toEqual([]);
-    expect(toMarkdown(buildReport({ ...calm, states: [] }))).not.toContain("Awards of the night");
-  });
-
-  it("says when nothing broke", () => {
-    const calm = toMarkdown(buildReport({ ...input, states: [input.states[0] as ItemState] }));
-    expect(calm).toContain("Nothing broke. Frankly, I'm a little disappointed — I brought popcorn.");
-    expect(calm).toContain("I solve problems. I also cleaned up 1 SonarQube issue.");
+  it("folds the not-urgent list behind one line", () => {
+    const html = toHtml(buildReport(input));
+    expect(html).toContain('<details class="case-card"><summary>1 package that can wait');
+    expect(html).toContain('<details class="case-card" open>');
   });
 
   it("names the checks a ready PR did not count because they already fail on the base branch", () => {
@@ -267,7 +219,7 @@ describe("morning report", () => {
       await expect(shiftNote(input, agent("x"), broke)).resolves.toBeUndefined();
     });
 
-    it("writes both files and posts, and survives a failing webhook", async () => {
+    it("writes the page, the Markdown and the comic picture, posts the short card, and survives a failing webhook", async () => {
       const post = vi.fn().mockRejectedValue(new Error("down"));
       const runLog = log();
       const report = createNightReport({
@@ -282,11 +234,17 @@ describe("morning report", () => {
       const file = await report(input.states, input.queue);
       expect(readFileSync(file, "utf8")).toContain("> A calm night.");
       expect(readFileSync(file.replace(".md", ".html"), "utf8")).toContain("<h2>Night stats</h2>");
+      // A PNG starts with these eight bytes
+      expect(readFileSync(file.replace(".md", ".png")).subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       expect(post).toHaveBeenCalledOnce();
+      const [, message, , image] = post.mock.calls[0] as [string, string, unknown, { png: Buffer; alt: string }];
+      expect(message).toContain("**Items:** 2 need you · 1 ready to merge · 1 tried and failed · 1 unfinished · 1 not urgent");
+      expect(message).not.toContain("## Needs you");
+      expect(image.alt).toMatch(/^The One With the Break\. 1\. Ross counted the suspects: Ross says: /);
       expect(readFileSync(runLog.textFile, "utf8")).toContain("webhook failed: down");
     });
 
-    it("emails the report, and a failed email does not fail the night", async () => {
+    it("emails the report with the comic as an inline picture, and a failed email does not fail the night", async () => {
       const sendEmail = vi.fn().mockRejectedValueOnce(new Error("Resend answered 403")).mockResolvedValue(undefined);
       const runLog = log();
       const report = createNightReport({
@@ -301,13 +259,26 @@ describe("morning report", () => {
       expect(readFileSync(runLog.textFile, "utf8")).toContain("email failed: Resend answered 403");
       await report(input.states, input.queue);
       expect(sendEmail).toHaveBeenCalledTimes(2);
-      expect(sendEmail.mock.calls[1]?.[1]).toBe("Shift handover 2026-12-19");
-      expect(sendEmail.mock.calls[1]?.[3]).toContain("<h2>Night stats</h2>");
+      const [, subject, text, html, , image] = sendEmail.mock.calls[1] as [unknown, string, string, string, unknown, { png: Buffer }];
+      expect(subject).toBe("Shift handover 2026-12-19");
+      expect(text).toContain("## The One With the Break");
+      expect(html).toContain('color:#263D5B">Night stats</h2>');
+      expect(html).toContain('<img src="cid:episode"');
+      // Gmail drops a whole <style> block and cannot fold, so every style sits on its element
+      for (const missing of ["<svg", "<style", "<details", "var(--", "class="]) expect(html).not.toContain(missing);
+      expect(html).toContain('<span style="color:#DC2626;font-size:12px">&#9679;</span>');
+      expect(html).toContain("1 package that can wait</strong> (development only, or no fix without a new major): dev 1 (low)");
+      expect(html).toContain('<h2 style="margin:32px 0 12px;padding-bottom:6px;border-bottom:2px dashed #49B6E5;');
+      const empty = buildReport({ ...input, states: [], queue: { items: [], parked: [] }, events: [], note: "Quiet." });
+      expect(toEmailHtml(empty, { src: "cid:x", alt: "" })).toContain('<p style="margin:0">Nothing.</p>');
+      expect(toEmailHtml(empty, { src: "cid:x", alt: "" })).toContain(">Quiet.</p>");
+      expect(html).toContain('<a href="https://github.com/o/r/pull/1" style="color:#263D5B;');
+      expect(image.png.length).toBeGreaterThan(1000);
     });
 
     it("sends the email through Resend, and reads its settings from the environment", async () => {
-      const seen: { url: string; headers: Record<string, string>; body: { to: string[]; html: string; text: string } }[] = [];
-      const request: Fetch = async (url, init) => (seen.push({ url, headers: init.headers, body: JSON.parse(init.body) }), { ok: seen.length < 2, status: 403 });
+      const seen: { url: string; headers: Record<string, string>; body: { to: string[]; html: string; text: string; attachments?: unknown } }[] = [];
+      const request: Fetch = async (url, init) => (seen.push({ url, headers: init.headers, body: JSON.parse(init.body as string) }), { ok: seen.length < 2, status: 403 });
       const settings = { apiKey: "k", to: "a@b.c, d@e.f,", from: "x <y@z.d>" };
       await emailReport(settings, "s", "md", "<p>h</p>", request);
       expect(seen[0]).toMatchObject({
@@ -315,23 +286,38 @@ describe("morning report", () => {
         headers: { Authorization: "Bearer k" },
         body: { to: ["a@b.c", "d@e.f"], html: "<p>h</p>", text: "md" }
       });
-      await expect(emailReport(settings, "s", "md", "h", request)).rejects.toThrow("Resend answered 403");
+      expect(seen[0]?.body.attachments).toBeUndefined();
+      await expect(emailReport(settings, "s", "md", "h", request, { png: Buffer.from("png"), alt: "a" })).rejects.toThrow("Resend answered 403");
+      expect(seen[1]?.body.attachments).toEqual([{ filename: "episode.png", content: "cG5n", content_type: "image/png", content_id: "episode" }]);
       expect(emailSettings({ RESEND_API_KEY: "k" })).toBeUndefined();
       expect(emailSettings({ REPORT_EMAIL_TO: "a@b.c" })).toBeUndefined();
       expect(emailSettings({ RESEND_API_KEY: "k", REPORT_EMAIL_TO: "a@b.c" })).toEqual({
         apiKey: "k",
         to: "a@b.c",
-        from: "Night Shift <onboarding@resend.dev>"
+        from: "Vampire Agents <onboarding@resend.dev>"
       });
     });
 
-    it("posts in each service's shape", async () => {
-      const bodies: string[] = [];
-      const request: Fetch = async (_url, init) => (bodies.push(init.body), { ok: bodies.length < 3, status: 500 });
+    it("posts in each service's shape, cut at a line break, with the picture attached on Discord", async () => {
+      const bodies: (string | FormData)[] = [];
+      const heads: Record<string, string>[] = [];
+      const request: Fetch = async (_url, init) => (bodies.push(init.body), heads.push(init.headers), { ok: bodies.length < 4, status: 500 });
       await postReport("https://discord.com/api/webhooks/1/a", "x".repeat(3000), request);
-      await postReport("https://hooks.slack.com/services/a", "hi", request);
+      await postReport("https://hooks.slack.com/services/a", "hi", request, { png: Buffer.from("png"), alt: "a" });
+      expect(JSON.parse(bodies[0] as string)).toMatchObject({ flags: 4, allowed_mentions: { parse: [] } });
       expect(JSON.parse(bodies[0] as string).content.length).toBeLessThan(2000);
+      // Slack's incoming webhooks take text only
       expect(JSON.parse(bodies[1] as string)).toEqual({ text: "hi" });
+
+      await postReport("https://discord.com/api/webhooks/1/a", `${"line\n".repeat(500)}[a link](https://x)`, request, { png: Buffer.from("png"), alt: "alt" });
+      const form = bodies[2] as FormData;
+      expect(heads[2]).toEqual({});
+      const payload = JSON.parse(form.get("payload_json") as string);
+      expect(payload.content.endsWith("line\n…")).toBe(true);
+      expect(payload.attachments).toEqual([{ id: 0, filename: "episode.png", description: "alt" }]);
+      const file = form.get("files[0]") as File;
+      expect(file.name).toBe("episode.png");
+      expect(file.type).toBe("image/png");
       await expect(postReport("https://hooks.slack.com/services/a", "hi", request)).rejects.toThrow("answered 500");
     });
   });

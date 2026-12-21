@@ -1,23 +1,38 @@
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { shiftNote, writeReport, type ReportInput } from "../agents/reporter.js";
+import { EPISODE_CID, shiftNote, writeReport, type ReportInput, type WrittenReport } from "../agents/reporter.js";
 import type { Budget } from "../budget.js";
 import type { Queue } from "../queue.js";
 import { readEvents, type LogEvent, type RunLog } from "../tools/log.js";
 import type { ItemState } from "../workflows/item.js";
 
-export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number }>;
+export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string | FormData; signal: AbortSignal }) => Promise<{ ok: boolean; status: number }>;
 
-/** Sends the report to a Discord or Slack webhook. */
-export async function postReport(url: string, markdown: string, request: Fetch = fetch): Promise<void> {
-  const text = markdown.length > 1900 ? `${markdown.slice(0, 1900)}\n…` : markdown;
+/** Cuts a message at a line break, so a link is never cut in half. */
+function fit(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.lastIndexOf("\n", max);
+  return `${text.slice(0, cut > 0 ? cut : max)}\n…`;
+}
+
+/**
+ * Sends the report to a Discord or Slack webhook. Discord also gets the comic as an attached
+ * picture, and no link previews; a Slack incoming webhook takes text only.
+ */
+export async function postReport(url: string, message: string, request: Fetch = fetch, image?: WrittenReport["image"]): Promise<void> {
+  const text = fit(message, 1900);
   const slack = new URL(url).hostname.endsWith("slack.com");
-  const response = await request(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(slack ? { text } : { content: text, allowed_mentions: { parse: [] } }),
-    signal: AbortSignal.timeout(15_000)
-  });
+  // 4 is Discord's flag for "no link previews", which would bury the card under PR cards
+  const discord = { content: text, flags: 4, allowed_mentions: { parse: [] } };
+  let body: string | FormData = JSON.stringify(slack ? { text } : discord);
+  let headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (!slack && image) {
+    const form = new FormData();
+    form.append("payload_json", JSON.stringify({ ...discord, attachments: [{ id: 0, filename: "episode.png", description: image.alt.slice(0, 1024) }] }));
+    form.append("files[0]", new Blob([new Uint8Array(image.png)], { type: "image/png" }), "episode.png");
+    body = form;
+    headers = {};
+  }
+  const response = await request(url, { method: "POST", headers, body, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`the webhook answered ${response.status}`);
 }
 
@@ -33,13 +48,17 @@ export interface EmailSettings {
   from: string;
 }
 
-/** Emails the report through the Resend API: the HTML as the body, the Markdown as the plain-text part. */
+/**
+ * Emails the report through the Resend API: the HTML as the body, the Markdown as the plain-text
+ * part, and the comic as an inline picture the HTML shows by its content id.
+ */
 export async function emailReport(
   settings: EmailSettings,
   subject: string,
   markdown: string,
   html: string,
-  request: Fetch = fetch
+  request: Fetch = fetch,
+  image?: WrittenReport["image"]
 ): Promise<void> {
   const response = await request("https://api.resend.com/emails", {
     method: "POST",
@@ -49,7 +68,8 @@ export async function emailReport(
       to: settings.to.split(",").map((address) => address.trim()).filter(Boolean),
       subject,
       html,
-      text: markdown
+      text: markdown,
+      ...(image ? { attachments: [{ filename: "episode.png", content: image.png.toString("base64"), content_type: "image/png", content_id: EPISODE_CID }] } : {})
     }),
     signal: AbortSignal.timeout(15_000)
   });
@@ -61,7 +81,7 @@ export function emailSettings(env: Record<string, string | undefined>): EmailSet
   const apiKey = env["RESEND_API_KEY"];
   const to = env["REPORT_EMAIL_TO"];
   if (!apiKey || !to) return undefined;
-  return { apiKey, to, from: env["REPORT_EMAIL_FROM"] || "Night Shift <onboarding@resend.dev>" };
+  return { apiKey, to, from: env["REPORT_EMAIL_FROM"] || "Vampire Agents <onboarding@resend.dev>" };
 }
 
 export interface NightReportOptions {
@@ -92,10 +112,10 @@ export function createNightReport(options: NightReportOptions) {
     };
     const note = agent ? await shiftNote(input, agent, budget) : undefined;
     const file = join(runsDir, date, "morning-report.md");
-    const markdown = writeReport(file, { ...input, note, spentUsd: budget.nightUsd() });
+    const written = writeReport(file, { ...input, note, spentUsd: budget.nightUsd() });
     if (webhookUrl) {
       try {
-        await post(webhookUrl, markdown);
+        await post(webhookUrl, written.chat, undefined, written.image);
       } catch (error) {
         // The report is on disk; a failed post must not fail the night
         log.write({ kind: "STEP", step: "report", message: `webhook failed: ${(error as Error).message}` });
@@ -103,8 +123,7 @@ export function createNightReport(options: NightReportOptions) {
     }
     if (email) {
       try {
-        const html = readFileSync(file.replace(/\.md$/, ".html"), "utf8");
-        await sendEmail(email, `Shift handover ${date}${repo ? ` (${repo})` : ""}`, markdown, html);
+        await sendEmail(email, `Shift handover ${date}${repo ? ` (${repo})` : ""}`, written.markdown, written.email, undefined, written.image);
       } catch (error) {
         log.write({ kind: "STEP", step: "report", message: `email failed: ${(error as Error).message}` });
       }
