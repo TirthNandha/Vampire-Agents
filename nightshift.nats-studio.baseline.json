@@ -1,11 +1,11 @@
 {
-  "recordedAt": "2026-12-20T12:36:38.631Z",
+  "recordedAt": "2026-12-21T20:21:53.631Z",
   "repo": "himanshu-systems/nats-studio",
-  "revision": "c34b0a4fced27d48ecb5babbf3168be68e19ba25",
-  "node": "v22.22.1",
+  "revision": "e66a3f26198ed02e17843301227b5e48c4bae0b2",
+  "node": "v22.24.0",
   "tests": {
-    "tests": 178,
-    "passes": 178,
+    "tests": 335,
+    "passes": 335,
     "pending": 0,
     "failures": 0,
     "failing": []
@@ -47,5 +47,8 @@
         "react-router-dom": "moderate"
       }
     }
-  }
+  },
+  "ciFailingJobs": [
+    "Build + test (macos-latest)"
+  ]
 }
