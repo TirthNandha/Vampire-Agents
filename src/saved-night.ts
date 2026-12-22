@@ -48,10 +48,10 @@ function applyStep(state: ItemState, step: string, message: string): void {
     const branch = /^nightshift\/(\S+)/.exec(message);
     if (branch) state.id = branch[1] as string;
   }
-  const tests = /^(PASS|FAIL)\b.*?(\d+\/\d+ passing.*)$/.exec(message);
-  if (tests) {
-    const summary = tests[2] as string;
-    state.tests = { ok: tests[1] === "PASS", newFailures: [], fixed: [], results: undefined, summary, detail: "" };
+  const verdict = /^(?:PASS|FAIL)\b/.exec(message)?.[0];
+  const summary = /\d{1,9}\/\d{1,9} passing.*/.exec(message)?.[0];
+  if (verdict && summary) {
+    state.tests = { ok: verdict === "PASS", newFailures: [], fixed: [], results: undefined, summary, detail: "" };
   }
   const attempts = /after (\d+) attempt/.exec(message);
   if (attempts) state.fixAttempts = Number(attempts[1]);
@@ -87,7 +87,7 @@ function itemsFrom(events: readonly LogEvent[]): ItemState[] {
 /** The spend line of the morning report, or the log's own total when there is no report. */
 function spendFrom(reportFile: string, events: readonly LogEvent[]): Pick<SavedNight, "totalUsd" | "capUsd" | "tirionRuns"> {
   const report = existsSync(reportFile) ? readFileSync(reportFile, "utf8") : "";
-  const line = /(\d+) Tirion runs?, \$(\d+\.\d+) of \$(\d+\.\d+) spent/.exec(report);
+  const line = /(\d{1,9}) Tirion runs?, \$(\d{1,9}\.\d{1,9}) of \$(\d{1,9}\.\d{1,9}) spent/.exec(report);
   if (line) return { tirionRuns: Number(line[1]), totalUsd: Number(line[2]), capUsd: Number(line[3]) };
   const end = events.findLast((event) => event.kind === "END" && event.message.startsWith("night finished"));
   const total = /\$(\d+\.\d+) spent/.exec(end?.message ?? "");

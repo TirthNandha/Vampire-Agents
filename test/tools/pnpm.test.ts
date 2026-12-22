@@ -274,6 +274,9 @@ describe("pnpm workspace support", () => {
     );
     expect(workspaceOverrides(dir)).toEqual({ "strip-ansi": "6.0.1", "@s/p@^1.0.0": "1.2.0", "flatted@^3.0.0": "3.4.2" });
 
+    writeFileSync(file, "overrides:\n  # a: note\n  'npm:x': 1.0.0\n  b : 2.0.0\n");
+    expect(workspaceOverrides(dir)).toEqual({ "npm:x": "1.0.0", b: "2.0.0" });
+
     writeFileSync(file, "overrides: {}\n");
     writeWorkspaceOverrides(dir, { a: "1" });
     expect(workspaceOverrides(dir)).toEqual({ a: "1" });

@@ -76,8 +76,12 @@ export function workspaceOverrides(dir: string): Record<string, string> {
   const block = overridesBlock(lines);
   const overrides: Record<string, string> = {};
   for (const line of block ? lines.slice(block.first + 1, block.end) : []) {
-    const match = /^\s+("[^"]*"|'[^']*'|[^\s#][^:]*?)\s*:\s*(.*?)\s*$/.exec(line);
-    if (match) overrides[unquote(match[1] as string)] = unquote(match[2] as string);
+    const entry = line.trim();
+    if (entry.startsWith("#")) continue;
+    // A quoted key may itself hold a colon
+    const quote = /^["']/.exec(entry)?.[0];
+    const colon = entry.indexOf(":", quote ? entry.indexOf(quote, 1) + 1 : 0);
+    if (colon > 0) overrides[unquote(entry.slice(0, colon))] = unquote(entry.slice(colon + 1));
   }
   return overrides;
 }
@@ -97,7 +101,9 @@ export function writeWorkspaceOverrides(dir: string, overrides: Readonly<Record<
     writeFileSync(file, lines.join("\n"));
     return;
   }
-  const prefix = text === "" ? "" : `${text.replace(/\n*$/, "")}\n\n`;
+  let end = text.length;
+  while (text[end - 1] === "\n") end -= 1;
+  const prefix = text === "" ? "" : `${text.slice(0, end)}\n\n`;
   writeFileSync(file, `${prefix}${rendered.join("\n")}\n`);
 }
 
@@ -106,7 +112,7 @@ export function writeWorkspaceOverrides(dir: string, overrides: Readonly<Record<
  * `name@version (dev)` when a package is outdated in more than one version or dependency type.
  */
 export function outdatedPackageName(key: string): string {
-  const bare = key.replace(/\s+\([^)]*\)$/, "");
+  const bare = key.split(" (", 1)[0] as string;
   const at = bare.lastIndexOf("@");
   return at > 0 ? bare.slice(0, at) : bare;
 }
