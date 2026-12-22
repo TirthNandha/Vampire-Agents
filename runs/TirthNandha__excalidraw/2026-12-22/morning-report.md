@@ -1,0 +1,720 @@
+# Shift handover · TirthNandha/excalidraw 2026-12-22
+
+Good morning. While you slept, the gang worked through 89 of the 89 packages on tonight's list.
+
+- **15 need your signature**: [@codemirror/commands #37](https://github.com/TirthNandha/excalidraw/pull/37), [@codemirror/view #40](https://github.com/TirthNandha/excalidraw/pull/40), [@types/react #52](https://github.com/TirthNandha/excalidraw/pull/52), +5 more; 7 major upgrades to plan by hand
+- **2 wouldn't behave**: react, react-dom. Parked, nothing pushed.
+- **Unplugged 1 time**: the power died mid-shift; the gang came back and skipped the work already done.
+- **79 ready to merge**: [cross-spawn #2](https://github.com/TirthNandha/excalidraw/pull/2), [protobufjs #3](https://github.com/TirthNandha/excalidraw/pull/3), [@grpc/grpc-js #4](https://github.com/TirthNandha/excalidraw/pull/4), +76 more
+- **SonarQube**: 86 of 86 pull requests cleared the quality gate.
+- **$19.54 of $20.00** spent. Nothing merged without you.
+
+> Someone pulled the plug 1 time, 2 upgrades wouldn't behave, 2 pull requests failed CI, and 15 still need your signature—could tonight BE any more chaotic? Still, we got through all 89 packages, repaired 9 of 11 broken upgrades, and left 79 pull requests ready for you with 86 of 86 clearing SonarQube, so grab a mug and take a look.
+
+## The One Where Someone Pulled the Plug
+
+1. **ROSS COUNTED THE SUSPECTS.** Ross: "123 suspects tonight. 1 can actually hurt you. I checked. Twice."
+2. **THE PLUG GOT PULLED.** Phoebe: "Someone pulled the plug 1 time. We came back and skipped what was already done."
+3. **2 UPGRADES WOULDN'T BEHAVE.** Rachel: "react +1 broke again?" Ross: "It's PARKED! WE WERE ON A BREAK!"
+4. **CI SAID NO.** Chandler: "2 pull requests failed CI. Could CI BE any more red?"
+5. **11 UPGRADES BROKE THE TESTS.** Ross: "PIVOT! PIVOT! PIVOT!" Chandler: "9 of 11 fixed. Shut up, shut up!"
+6. **MORNING AT THE COFFEE SHOP.** Rachel: "Wait. Did anyone merge anything?" Chandler: "NO! 15 need your signature. We're going to bed."
+
+## Needs you
+
+- @codemirror/commands 6.10.2 -> 6.11.2 [PR #37](https://github.com/TirthNandha/excalidraw/pull/37): it adds a new source file, .pnpm-store/v11/files/00/61a8646b26d16deb6ed9705454917d48d7f784becdccf24aac2efce3e3c46b7b6fa74e6bb92c2e568c7ef217538b6bc865d518245bebeba92c47f43b0050fc-exec, so a person must review the code
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > @codemirror/commands
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **CI pipeline repair**: Tirion fixed the failing GitHub Actions pipeline and pushed a fresh commit
+  - **Verification**: [PR #37](https://github.com/TirthNandha/excalidraw/pull/37) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/37/checks)
+  - **Your move**: review the new code, or close the PR and upgrade by hand
+- @codemirror/view 6.39.16 -> 6.44.3 [PR #40](https://github.com/TirthNandha/excalidraw/pull/40): CI failed
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > @codemirror/view
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 2 attempts
+  - **Verification**: [PR #40](https://github.com/TirthNandha/excalidraw/pull/40) · [CI: failure, SonarQube gate: OK](https://github.com/TirthNandha/excalidraw/pull/40/checks)
+  - **Your move**: open the CI run on the PR
+- @types/react 19.0.10 -> 19.3.4 [PR #52](https://github.com/TirthNandha/excalidraw/pull/52): it adds a new source file, .pnpm-store/v11/index.db, so a person must review the code
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @types/react; with-nextjs > @types/react
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **CI pipeline repair**: Tirion fixed the failing GitHub Actions pipeline and pushed a fresh commit
+  - **Verification**: [PR #52](https://github.com/TirthNandha/excalidraw/pull/52) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/52/checks)
+  - **Your move**: review the new code, or close the PR and upgrade by hand
+- firebase 11.3.1 -> 11.10.0 [PR #68](https://github.com/TirthNandha/excalidraw/pull/68): CI failed
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > firebase
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 2 attempts
+  - **CI pipeline repair**: Tirion fixed the failing GitHub Actions pipeline and pushed a fresh commit
+  - **Verification**: [PR #68](https://github.com/TirthNandha/excalidraw/pull/68) · [CI: failure, SonarQube gate: pending](https://github.com/TirthNandha/excalidraw/pull/68/checks)
+  - **Your move**: open the CI run on the PR
+- pako 2.0.3 -> 2.2.0 [PR #75](https://github.com/TirthNandha/excalidraw/pull/75): it changes what existing tests expect, so a person must approve it
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > pako; @excalidraw/utils > pako
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **Verification**: [PR #75](https://github.com/TirthNandha/excalidraw/pull/75) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/75/checks)
+  - **Your move**: read the changed test lines in the PR comment, then merge or close
+- prettier 2.6.2 -> 2.8.8 [PR #79](https://github.com/TirthNandha/excalidraw/pull/79): it changes what existing tests expect, so a person must approve it
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > prettier; @excalidraw/fractional-indexing > prettier
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **CI pipeline repair**: Tirion fixed the failing GitHub Actions pipeline and pushed a fresh commit
+  - **Verification**: [PR #79](https://github.com/TirthNandha/excalidraw/pull/79) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/79/checks)
+  - **Your move**: read the changed test lines in the PR comment, then merge or close
+- radix-ui 1.4.3 -> 1.8.4 [PR #80](https://github.com/TirthNandha/excalidraw/pull/80): it changes what existing tests expect, so a person must approve it
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > radix-ui
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 2 attempts
+  - **Verification**: [PR #80](https://github.com/TirthNandha/excalidraw/pull/80) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/80/checks)
+  - **Your move**: read the changed test lines in the PR comment, then merge or close
+- roughjs 4.6.4 -> 4.6.6 [PR #81](https://github.com/TirthNandha/excalidraw/pull/81): it adds a new source file, .pnpm-store/v11/files/00/61a8646b26d16deb6ed9705454917d48d7f784becdccf24aac2efce3e3c46b7b6fa74e6bb92c2e568c7ef217538b6bc865d518245bebeba92c47f43b0050fc-exec, so a person must review the code
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/sloppy > roughjs
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **SonarQube issues fixed by Tirion**: new_coverage 70.5 (limit 80)
+  - **Verification**: [PR #81](https://github.com/TirthNandha/excalidraw/pull/81) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/81/checks)
+  - **Your move**: review the new code, or close the PR and upgrade by hand
+- next 14.1.4 (critical): no fix for 14.1.4 without a new major version; Triage: RISKY: next 14.1.4 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 14.1.4 without a new major version; Triage: RISKY: next 14.1.4 cannot be upgraded overnight without a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- esbuild 0.19.10 (moderate): no fix for 0.21.5, 0.19.10 without a new major version; Triage: RISKY: esbuild 0.19.10 cannot be upgraded overnight without a new major version (no fix for 0.21.5, 0.19.10).. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 0.21.5, 0.19.10 without a new major version; Triage: RISKY: esbuild 0.19.10 cannot be upgraded overnight without a new major version (no fix for 0.21.5, 0.19.10).
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- nanoid 3.3.8 (high): no fix for 4.0.2 without a new major version; Triage: RISKY: nanoid 3.3.8 cannot be upgraded overnight as fixing 4.0.2 requires a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 4.0.2 without a new major version; Triage: RISKY: nanoid 3.3.8 cannot be upgraded overnight as fixing 4.0.2 requires a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- minimatch 3.1.2 (high): no fix for 9.0.5 without a new major version; Triage: RISKY: minimatch 3.1.2 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 9.0.5 without a new major version; Triage: RISKY: minimatch 3.1.2 cannot be upgraded overnight without a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- vite 5.4.21 (critical): no fix for 5.4.21 without a new major version; Triage: RISKY: vite 5.4.21 cannot be upgraded overnight: no fix for 5.4.21 without a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 5.4.21 without a new major version; Triage: RISKY: vite 5.4.21 cannot be upgraded overnight: no fix for 5.4.21 without a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- websocket-driver 0.7.4 (critical): no fix for 0.7.4 without a new major version; Triage: RISKY: websocket-driver 0.7.4 cannot be upgraded overnight without a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 0.7.4 without a new major version; Triage: RISKY: websocket-driver 0.7.4 cannot be upgraded overnight without a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+- css-what 6.1.0 (moderate): no fix for 6.1.0 without a new major version; Triage: RISKY: css-what 6.1.0 cannot be upgraded overnight because there is no fix without a new major version.. Suggested: plan this upgrade by hand
+  - **Why it waited for morning**: no fix for 6.1.0 without a new major version; Triage: RISKY: css-what 6.1.0 cannot be upgraded overnight because there is no fix without a new major version.
+  - **Your move**: plan this major/runtime upgrade manually on a dedicated branch.
+
+## Tried and failed
+
+- react 19.0.0 -> 19.3.1: tests still fail after 3 attempts: rejected: examples/with-nextjs/package.json: the dependencies are the crew's job, so a fix must not change them; examples/with-script-in-browser/package.json: the dependencies are the crew's job, so a fix must not change them; package.json: the dependencies are the (3 Tirion attempts)
+  - **Scope**: Direct production (ships) dependency · chain: with-nextjs > react; with-script-in-browser > react; excalidraw-app > react
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: the report has no test results
+  - **Tirion Fixer**: exhausted 3 attempts and restored the worktree cleanly
+  - **Your move**: Parked cleanly; nothing broken was pushed.
+- react-dom 19.0.0 -> 19.3.1: tests still fail after 3 attempts: rejected: examples/with-nextjs/package.json: the dependencies are the crew's job, so a fix must not change them; examples/with-script-in-browser/package.json: the dependencies are the crew's job, so a fix must not change them; excalidraw-app/package.json: the depen (3 Tirion attempts)
+  - **Scope**: Direct production (ships) dependency · chain: with-nextjs > react-dom; with-script-in-browser > react-dom; excalidraw-app > react-dom
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: the report has no test results
+  - **Tirion Fixer**: exhausted 3 attempts and restored the worktree cleanly
+  - **Your move**: Parked cleanly; nothing broken was pushed.
+
+## Ready to merge
+
+- cross-spawn 7.0.6 -> 7.1.2 (critical, ships) [advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) [PR #2](https://github.com/TirthNandha/excalidraw/pull/2); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/2/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > cross-spawn; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @eslint-community/eslint-utils > eslint > cross-spawn; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > eslint > cross-spawn
+  - **Advisory (critical)**: cross-spawn: Command injection on Windows when spawning batch files (affects >=7.0.0 <7.1.0) — [view advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+  - **Advisory (high)**: cross-spawn: Argument injection on Windows via backslashes before a double quote (affects >=7.0.4 <7.1.0) — [view advisory](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
+  - **Advisory (high)**: cross-spawn: Command injection on Windows when the command is not a plain program name or path (affects >=7.0.0 <7.1.1) — [view advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: cross-spawn is only a transitive devDependency of eslint whose call sites in eslint (--init and --env-info) are never invoked by the project and had zero runtime coverage.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #2](https://github.com/TirthNandha/excalidraw/pull/2) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/2/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- protobufjs 7.4.0 -> 7.6.6 (critical, ships) [advisory](https://github.com/advisories/GHSA-66ff-xgx4-vchm) [PR #3](https://github.com/TirthNandha/excalidraw/pull/3); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/3/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > firebase > @firebase/firestore > @grpc/grpc-js > @grpc/proto-loader > protobufjs; excalidraw-app > firebase > @firebase/firestore > @grpc/proto-loader > protobufjs; excalidraw-app > firebase > @firebase/firestore-compat > @firebase/firestore > @grpc/grpc-js > @grpc/proto-loader > protobufjs
+  - **Advisory (high)**: protobuf.js: Code injection through bytes field defaults in generated toObject code (affects <=7.5.5) — [view advisory](https://github.com/advisories/GHSA-66ff-xgx4-vchm)
+  - **Advisory (moderate)**: protobuf.js: Denial of service from crafted field names in generated code (affects <=7.5.5) — [view advisory](https://github.com/advisories/GHSA-2pr8-phx7-x9h3)
+  - **Advisory (moderate)**: protobuf.js: Prototype injection in generated message constructors (affects <=7.5.5) — [view advisory](https://github.com/advisories/GHSA-fx83-v9x8-x52w)
+  - **Advisory (high)**: protobuf.js: Code generation gadget after prototype pollution (affects <=7.5.5) — [view advisory](https://github.com/advisories/GHSA-75px-5xx7-5xc7)
+  - **More advisories**: +9 additional advisories fixed by 7.6.6
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: The browser-only excalidraw-app resolves firebase/firestore to its WebChannel browser bundle with zero imports of protobufjs or @grpc/proto-loader, which are confined to unused Node-only entrypoints and showed zero runtime execution.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #3](https://github.com/TirthNandha/excalidraw/pull/3) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/3/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @grpc/grpc-js 1.9.15 -> 1.14.7 (high, ships) [advisory](https://github.com/advisories/GHSA-5375-pq7m-f5r2) [PR #4](https://github.com/TirthNandha/excalidraw/pull/4); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/4/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > firebase > @firebase/firestore > @grpc/grpc-js; excalidraw-app > firebase > @firebase/firestore-compat > @firebase/firestore > @grpc/grpc-js
+  - **Advisory (high)**: @grpc/grpc-js: A malformed request can cause a server crash (affects <1.9.16) — [view advisory](https://github.com/advisories/GHSA-5375-pq7m-f5r2)
+  - **Advisory (high)**: @grpc/grpc-js: An incoming malformed compressed message can cause a client or server crash (affects <1.9.16) — [view advisory](https://github.com/advisories/GHSA-99f4-grh7-6pcq)
+  - **Advisory (high)**: @grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized (affects <1.13.6) — [view advisory](https://github.com/advisories/GHSA-m9gg-hp2v-232j)
+  - **Advisory (low)**: @grpc/grpc-js: The server transmits some error messages thrown by method handlers to the client in status messages (affects <1.13.6) — [view advisory](https://github.com/advisories/GHSA-f596-whhp-79r4)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: excalidraw-app is a browser SPA whose sole firebase/firestore import resolves to browser builds that never import or execute [USER_0]/grpc-js, which is only referenced in unused Node-specific [USER_1]/firestore entry points.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #4](https://github.com/TirthNandha/excalidraw/pull/4) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/4/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- brace-expansion 1.1.11 -> 2.1.8 (high, ships) [advisory](https://github.com/advisories/GHSA-v6h2-p8h4-qcjw) [PR #5](https://github.com/TirthNandha/excalidraw/pull/5); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/5/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > @eslint/eslintrc > minimatch > brace-expansion; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > @humanwhocodes/config-array > minimatch > brace-expansion; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > file-entry-cache > flat-cache > rimraf > glob > minimatch > brace-expansion
+  - **Advisory (low)**: brace-expansion Regular Expression Denial of Service vulnerability (affects >=1.0.0 <=1.1.11) — [view advisory](https://github.com/advisories/GHSA-v6h2-p8h4-qcjw)
+  - **Advisory (low)**: brace-expansion Regular Expression Denial of Service vulnerability (affects >=2.0.0 <=2.0.1) — [view advisory](https://github.com/advisories/GHSA-v6h2-p8h4-qcjw)
+  - **Advisory (moderate)**: brace-expansion: Zero-step sequence causes process hang and memory exhaustion (affects <1.1.13) — [view advisory](https://github.com/advisories/GHSA-f886-m6hf-6m8v)
+  - **Advisory (moderate)**: brace-expansion: Zero-step sequence causes process hang and memory exhaustion (affects >=2.0.0 <2.0.3) — [view advisory](https://github.com/advisories/GHSA-f886-m6hf-6m8v)
+  - **More advisories**: +12 additional advisories fixed by 2.1.8
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: brace-expansion is pulled in solely via devDependencies for ESLint, is never bundled or executed by the application, and only runs during dev/CI linting on static developer-authored globs rather than untrusted inputs.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #5](https://github.com/TirthNandha/excalidraw/pull/5) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/5/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- browserslist 4.24.4 -> 4.29.6 (high, ships) [advisory](https://github.com/advisories/GHSA-c83g-rgw3-j3cx) [PR #6](https://github.com/TirthNandha/excalidraw/pull/6); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/6/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @babel/preset-env > @babel/core > @babel/helper-compilation-targets > browserslist; . > @babel/preset-env > @babel/helper-compilation-targets > browserslist; . > @babel/preset-env > @babel/plugin-bugfix-firefox-class-in-computed-class-key > @babel/core > @babel/helper-compilation-targets > browserslist
+  - **Advisory (high)**: Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM (affects <=4.28.6) — [view advisory](https://github.com/advisories/GHSA-c83g-rgw3-j3cx)
+  - **Advisory (high)**: Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats) (affects <=4.28.6) — [view advisory](https://github.com/advisories/GHSA-73wf-gq98-2v4g)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: browserslist is only invoked at build/lint time via @babel/preset-env with fixed static queries and no custom stats configuration, so neither unbounded query caching nor untrusted browserslist-stats.json parsing is reachable.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #6](https://github.com/TirthNandha/excalidraw/pull/6) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/6/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- immutable 4.3.7 -> 5.2.1 (high, ships) [advisory](https://github.com/advisories/GHSA-wf6x-7x77-mvgw) [PR #7](https://github.com/TirthNandha/excalidraw/pull/7); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/7/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: packages__excalidraw > sass > immutable; . > @vitejs/plugin-react > vite > sass > immutable; . > @vitest/coverage-v8 > vitest > @vitest/mocker > vite > sass > immutable
+  - **Advisory (high)**: Immutable is vulnerable to Prototype Pollution (affects >=4.0.0-rc.1 <4.3.8) — [view advisory](https://github.com/advisories/GHSA-wf6x-7x77-mvgw)
+  - **Advisory (high)**: Immutable is vulnerable to Prototype Pollution (affects >=5.0.0 <5.1.5) — [view advisory](https://github.com/advisories/GHSA-wf6x-7x77-mvgw)
+  - **Advisory (high)**: Immutable: Hash-collision algorithmic complexity denial of service in Immutable.Map/Set (affects >=5.0.0-beta.1 <5.1.8) — [view advisory](https://github.com/advisories/GHSA-xvcm-6775-5m9r)
+  - **Advisory (high)**: Immutable: Hash-collision algorithmic complexity denial of service in Immutable.Map/Set (affects >=4.0.0-beta.1 <4.3.9) — [view advisory](https://github.com/advisories/GHSA-xvcm-6775-5m9r)
+  - **More advisories**: +2 additional advisories fixed by 5.2.1
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: Immutable is only pulled transitively by Sass for build-time SCSS compilation on local files, where runtime coverage and code inspection show only top-level module initialization runs and none of the vulnerable merge, setIn, Map/Set, or List APIs are reachable.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #7](https://github.com/TirthNandha/excalidraw/pull/7) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/7/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- picomatch 2.3.1 -> 4.0.7 (high, ships) [advisory](https://github.com/advisories/GHSA-3v7f-55p6-f55p) [PR #8](https://github.com/TirthNandha/excalidraw/pull/8); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/8/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > @typescript-eslint/typescript-estree > globby > fast-glob > micromatch > picomatch; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/typescript-estree > globby > fast-glob > micromatch > picomatch; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @typescript-eslint/typescript-estree > globby > fast-glob > micromatch > picomatch
+  - **Advisory (moderate)**: Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching (affects <2.3.2) — [view advisory](https://github.com/advisories/GHSA-3v7f-55p6-f55p)
+  - **Advisory (moderate)**: Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching (affects >=4.0.0 <4.0.4) — [view advisory](https://github.com/advisories/GHSA-3v7f-55p6-f55p)
+  - **Advisory (high)**: Picomatch has a ReDoS vulnerability via extglob quantifiers (affects <2.3.2) — [view advisory](https://github.com/advisories/GHSA-c2c7-rcm5-vvqj)
+  - **Advisory (high)**: Picomatch has a ReDoS vulnerability via extglob quantifiers (affects >=4.0.0 <4.0.4) — [view advisory](https://github.com/advisories/GHSA-c2c7-rcm5-vvqj)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: Picomatch is only present transitively through the dev-only @excalidraw/eslint-config chain and is never invoked because parserOptions.project is unset in all ESLint configs and no project files import it.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #8](https://github.com/TirthNandha/excalidraw/pull/8) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/8/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- postcss 8.4.31 -> 8.5.35 (high, ships) [advisory](https://github.com/advisories/GHSA-qx2v-qp2m-jg93) [PR #9](https://github.com/TirthNandha/excalidraw/pull/9); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/9/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @vitejs/plugin-react > vite > postcss; . > @vitest/coverage-v8 > vitest > @vitest/mocker > vite > postcss; . > @vitest/coverage-v8 > vitest > vite > postcss
+  - **Advisory (moderate)**: PostCSS has XSS via Unescaped </style> in its CSS Stringify Output (affects <8.5.10) — [view advisory](https://github.com/advisories/GHSA-qx2v-qp2m-jg93)
+  - **Advisory (high)**: PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments (affects <=8.5.11) — [view advisory](https://github.com/advisories/GHSA-6g55-p6wh-862q)
+  - **Advisory (moderate)**: PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset (affects <=8.5.22) — [view advisory](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp)
+  - **Advisory (high)**: PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure (affects <=8.5.17) — [view advisory](https://github.com/advisories/GHSA-r28c-9q8g-f849)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: PostCSS is only invoked during build and test runs by devDependencies (Vite and Vitest) with an explicit `from` option on static repository CSS/SCSS files containing no `sourceMappingURL` comments or `</style>`, so none of the untrusted-input vulnerabilities are reachable.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #9](https://github.com/TirthNandha/excalidraw/pull/9) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/9/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- rollup 2.79.2 -> 4.71.0 (high, ships) [advisory](https://github.com/advisories/GHSA-mw96-cpmx-2vgc) [PR #10](https://github.com/TirthNandha/excalidraw/pull/10); tests: 3324/3372 passing, 0 failing; failed once and passed on a rerun: collaboration message formats sending to a room where everyone reads the second format sends a pointer and the change it made as one message; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/10/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @vitejs/plugin-react > vite > rollup; . > @vitest/coverage-v8 > vitest > @vitest/mocker > vite > rollup; . > @vitest/coverage-v8 > vitest > vite > rollup
+  - **Advisory (high)**: Rollup 4 has Arbitrary File Write via Path Traversal (affects >=4.0.0 <4.59.0) — [view advisory](https://github.com/advisories/GHSA-mw96-cpmx-2vgc)
+  - **Advisory (high)**: Rollup 4 has Arbitrary File Write via Path Traversal (affects <2.80.0) — [view advisory](https://github.com/advisories/GHSA-mw96-cpmx-2vgc)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: Rollup is only used as a build and test dev dependency where runtime application code never invokes it, test execution only calls parseAst, and build-time bundling only processes trusted repository inputs with fixed output naming rules.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing; failed once and reported ok on a rerun: collaboration message formats sending to a room where everyone reads the second format sends a pointer and the change it made as one message
+  - **Verification**: [PR #10](https://github.com/TirthNandha/excalidraw/pull/10) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/10/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- socket.io-parser 4.2.4 -> 4.2.7 (high, ships) [advisory](https://github.com/advisories/GHSA-677m-j7p3-52f9) [PR #11](https://github.com/TirthNandha/excalidraw/pull/11); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/11/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @types/socket.io-client > socket.io-client > socket.io-parser; excalidraw-app > socket.io-client > socket.io-parser
+  - **Advisory (high)**: socket.io allows an unbounded number of binary attachments (affects >=4.0.0 <4.2.6) — [view advisory](https://github.com/advisories/GHSA-677m-j7p3-52f9)
+  - **Advisory (high)**: Socket.IO: Zero-attachment Memory Exhaustion (affects >=4.0.0 <4.2.7) — [view advisory](https://github.com/advisories/GHSA-2m8v-j782-fhvr)
+  - **Reachability (Omega Triage + Tirion)**: reachable: `excalidraw-app/collab/Collab.tsx` initializes `socket.io-client` without a custom parser, routing incoming transport frames directly into `socket.io-parser`'s vulnerable `Decoder.add` and `Decoder.decodeString` methods.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #11](https://github.com/TirthNandha/excalidraw/pull/11) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/11/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- source-map-js 1.2.1 -> 1.3.0 (high, ships) [advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) [PR #12](https://github.com/TirthNandha/excalidraw/pull/12); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/12/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @vitejs/plugin-react > vite > postcss > source-map-js; . > @vitejs/plugin-react > vite > sass > source-map-js; . > @vitest/coverage-v8 > magicast > source-map-js
+  - **Advisory (high)**: source-map-js allows event-loop denial of service through indexed source-map section offsets (affects >=1.0.0 <1.2.2) — [view advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: source-map-js is only used by dev/build/test tooling where none of the dependency chains or runtime test executions pass indexed section source maps to IndexedSourceMapConsumer.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #12](https://github.com/TirthNandha/excalidraw/pull/12) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/12/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- ws 8.5.0 -> 8.23.2 (high, ships) [advisory](https://github.com/advisories/GHSA-3h5v-q93c-6h6q) [PR #13](https://github.com/TirthNandha/excalidraw/pull/13); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/13/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: packages__excalidraw > @size-limit/preset-big-lib > @size-limit/time > estimo > puppeteer-core > ws; . > @types/socket.io-client > socket.io-client > engine.io-client > ws; excalidraw-app > socket.io-client > engine.io-client > ws
+  - **Advisory (high)**: ws affected by a DoS when handling a request with many HTTP headers (affects >=8.0.0 <8.17.1) — [view advisory](https://github.com/advisories/GHSA-3h5v-q93c-6h6q)
+  - **Advisory (moderate)**: ws: Uninitialized memory disclosure (affects >=8.0.0 <8.20.1) — [view advisory](https://github.com/advisories/GHSA-58qx-3vcg-4xpx)
+  - **Advisory (high)**: ws: Memory exhaustion DoS from tiny fragments and data chunks (affects >=8.0.0 <8.21.0) — [view advisory](https://github.com/advisories/GHSA-96hv-2xvq-fx4p)
+  - **Advisory (high)**: ws: Memory exhaustion DoS via unbounded automatic pong responses (affects >=8.0.0 <8.23.0) — [view advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: No project source imports ws directly, the socket.io-client chains resolve to ws@8.17.1 and remap to native browser WebSocket or mocks without executing ws, and the ws@8.5.0 devDependency chain via @size-limit/preset-big-lib is never invoked at runtime or in CI.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #13](https://github.com/TirthNandha/excalidraw/pull/13) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/13/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @babel/helpers 7.26.9 -> 7.29.19 (moderate, ships) [advisory](https://github.com/advisories/GHSA-968p-4wvh-cqc8) [PR #14](https://github.com/TirthNandha/excalidraw/pull/14); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/14/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @babel/preset-env > @babel/core > @babel/helpers; . > @babel/preset-env > @babel/plugin-bugfix-firefox-class-in-computed-class-key > @babel/core > @babel/helpers; . > @babel/preset-env > @babel/plugin-bugfix-safari-class-field-initializer-scope > @babel/core > @babel/helpers
+  - **Advisory (moderate)**: Babel has inefficient RegExp complexity in generated code with .replace when transpiling named capturing groups (affects <7.26.10) — [view advisory](https://github.com/advisories/GHSA-968p-4wvh-cqc8)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: The vulnerable _wrapRegExp helper is never generated or executed because no project, Workbox, or build-time code transpiled by @babel/preset-env contains regex literals with named capturing groups.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #14](https://github.com/TirthNandha/excalidraw/pull/14) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/14/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @babel/runtime 7.26.9 -> 7.29.19 (moderate, ships) [advisory](https://github.com/advisories/GHSA-968p-4wvh-cqc8) [PR #15](https://github.com/TirthNandha/excalidraw/pull/15); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/15/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @babel/preset-env > @babel/plugin-transform-regenerator > regenerator-transform > @babel/runtime; . > @testing-library/dom > @babel/runtime; . > @testing-library/react > @babel/runtime
+  - **Advisory (moderate)**: Babel has inefficient RegExp complexity in generated code with .replace when transpiling named capturing groups (affects <7.26.10) — [view advisory](https://github.com/advisories/GHSA-968p-4wvh-cqc8)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: The vulnerable _wrapRegExp helper in @babel/runtime is never imported or invoked by any repository code, reported dependency chain, or lockfile consumer, and 0 files of @babel/runtime ran during the test suite.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #15](https://github.com/TirthNandha/excalidraw/pull/15) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/15/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @protobufjs/utf8 1.1.0 -> 1.1.2 (moderate, ships) [advisory](https://github.com/advisories/GHSA-q6x5-8v7m-xcrf) [PR #16](https://github.com/TirthNandha/excalidraw/pull/16); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/16/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > firebase > @firebase/firestore > @grpc/grpc-js > @grpc/proto-loader > protobufjs > @protobufjs/utf8; excalidraw-app > firebase > @firebase/firestore > @grpc/proto-loader > protobufjs > @protobufjs/utf8; excalidraw-app > firebase > @firebase/firestore-compat > @firebase/firestore > @grpc/grpc-js > @grpc/proto-loader > protobufjs > @protobufjs/utf8
+  - **Advisory (moderate)**: protobufjs has overlong UTF-8 decoding (affects <=1.1.0) — [view advisory](https://github.com/advisories/GHSA-q6x5-8v7m-xcrf)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: In this browser-only Firebase setup, firebase/firestore resolves to index.esm2017.js rather than the Node entrypoints, so @protobufjs/utf8 is never bundled, imported, or executed.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #16](https://github.com/TirthNandha/excalidraw/pull/16) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/16/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- semver 6.3.1 -> 7.8.6 (moderate, ships) [advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) [PR #17](https://github.com/TirthNandha/excalidraw/pull/17); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/17/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > @typescript-eslint/typescript-estree > semver; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > semver; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/typescript-estree > semver
+  - **Advisory (moderate)**: node-semver has Regular Expression Denial of Service (ReDoS) in range parsing (affects >=7.0.0 <7.8.6) — [view advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+  - **Advisory (moderate)**: node-semver has Regular Expression Denial of Service (ReDoS) in range parsing (affects >=6.0.0 <6.3.2) — [view advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: All affected semver instances are confined to dev-only tooling that only passes hardcoded range strings and local tool versions, so untrusted input never reaches semver range parsing.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #17](https://github.com/TirthNandha/excalidraw/pull/17) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/17/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- terser 5.39.0 -> 5.51.4 (moderate, ships) [advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) [PR #18](https://github.com/TirthNandha/excalidraw/pull/18); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/18/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @vitejs/plugin-react > vite > terser; . > @vitest/coverage-v8 > vitest > @vitest/mocker > vite > terser; . > @vitest/coverage-v8 > vitest > vite > terser
+  - **Advisory (moderate)**: Terser: Input sourcemap sourcesContent leaks, revealing input source code (affects >=5.0.0 <5.51.3) — [view advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: The project never invokes terser directly, leaves Vite and Vitest minification set to esbuild, executes zero terser files in coverage, and no transitive callers pass options.sourceMap.content to trigger the leak.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #18](https://github.com/TirthNandha/excalidraw/pull/18) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/18/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- yaml 1.10.2 -> 1.10.3 (moderate, ships) [advisory](https://github.com/advisories/GHSA-48c2-rrv3-qjmp) [PR #19](https://github.com/TirthNandha/excalidraw/pull/19); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/19/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > eslint-config-react-app > babel-preset-react-app > babel-plugin-macros > cosmiconfig > yaml; . > lint-staged > yaml; examples__with-nextjs > next > styled-jsx > babel-plugin-macros > cosmiconfig > yaml
+  - **Advisory (moderate)**: yaml is vulnerable to Stack Overflow via deeply nested YAML collections (affects >=1.0.0 <1.10.3) — [view advisory](https://github.com/advisories/GHSA-48c2-rrv3-qjmp)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: The repository does not directly import yaml, and none of the dev/build-time transitive chains invoke yaml.parse because lint-staged uses .lintstagedrc.js and there are no .macro imports, styled-jsx usages, or YAML macro config files.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #19](https://github.com/TirthNandha/excalidraw/pull/19) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/19/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @babel/core 7.26.9 -> 7.29.19 (low, ships) [advisory](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8) [PR #20](https://github.com/TirthNandha/excalidraw/pull/20); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/20/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: . > @babel/preset-env > @babel/core; . > @babel/preset-env > @babel/plugin-bugfix-firefox-class-in-computed-class-key > @babel/core; . > @babel/preset-env > @babel/plugin-bugfix-safari-class-field-initializer-scope > @babel/core
+  - **Advisory (low)**: @babel/core: Arbitrary File Read via sourceMappingURL Comment (affects <=7.29.0) — [view advisory](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8)
+  - **Reachability (Omega Triage + Tirion)**: not_reachable: @babel/core is never invoked at runtime, active dev/lint tools either pass inputSourceMap: false or only call parseSync, and the build-time VitePWA/workbox-build Babel pass only transforms Workbox's own generated modules without sourceMappingURL comments or untrusted input.
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #20](https://github.com/TirthNandha/excalidraw/pull/20) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/20/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- form-data 4.0.2 -> 4.0.7 (critical, development only) [advisory](https://github.com/advisories/GHSA-fjxv-7rqg-78g4) [PR #21](https://github.com/TirthNandha/excalidraw/pull/21); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/21/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @vitest/coverage-v8 > vitest > jsdom > form-data; . > @vitest/ui > vitest > jsdom > form-data; . > jsdom > form-data
+  - **Advisory (critical)**: form-data uses unsafe random function in form-data for choosing boundary (affects >=4.0.0 <4.0.4) — [view advisory](https://github.com/advisories/GHSA-fjxv-7rqg-78g4)
+  - **Advisory (high)**: form-data: CRLF injection in form-data via unescaped multipart field names and filenames (affects >=4.0.0 <4.0.6) — [view advisory](https://github.com/advisories/GHSA-hmw2-7cc7-3qxx)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #21](https://github.com/TirthNandha/excalidraw/pull/21) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/21/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @babel/plugin-transform-modules-systemjs 7.25.9 -> 7.29.18 (high, development only) [advisory](https://github.com/advisories/GHSA-fv7c-fp4j-7gwp) [PR #22](https://github.com/TirthNandha/excalidraw/pull/22); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/22/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @babel/preset-env > @babel/plugin-transform-modules-systemjs; . > eslint-config-react-app > babel-preset-react-app > @babel/preset-env > @babel/plugin-transform-modules-systemjs; . > vite-plugin-pwa > workbox-build > @babel/preset-env > @babel/plugin-transform-modules-systemjs
+  - **Advisory (high)**: @babel/plugin-transform-modules-systemjs generates arbitrary code when compiling malicious input (affects >=7.12.0 <=7.29.3) — [view advisory](https://github.com/advisories/GHSA-fv7c-fp4j-7gwp)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #22](https://github.com/TirthNandha/excalidraw/pull/22) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/22/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @xmldom/xmldom 0.8.10 -> 0.8.15 (high, development only) [advisory](https://github.com/advisories/GHSA-wh4c-j3r5-mjhp) [PR #23](https://github.com/TirthNandha/excalidraw/pull/23); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/23/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > fonteditor-core > @xmldom/xmldom
+  - **Advisory (high)**: xmldom: XML injection via unsafe CDATA serialization allows attacker-controlled markup insertion (affects <0.8.12) — [view advisory](https://github.com/advisories/GHSA-wh4c-j3r5-mjhp)
+  - **Advisory (high)**: xmldom: Uncontrolled recursion in XML serialization leads to DoS (affects <0.8.13) — [view advisory](https://github.com/advisories/GHSA-2v35-w6hq-6mfw)
+  - **Advisory (high)**: xmldom has XML injection through unvalidated DocumentType serialization (affects <0.8.13) — [view advisory](https://github.com/advisories/GHSA-f6ww-3ggp-fr8h)
+  - **Advisory (high)**: xmldom has XML node injection through unvalidated processing instruction serialization (affects <0.8.13) — [view advisory](https://github.com/advisories/GHSA-x6wf-f3px-wcqx)
+  - **More advisories**: +11 additional advisories fixed by 0.8.15
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #23](https://github.com/TirthNandha/excalidraw/pull/23) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/23/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- fast-uri 3.0.6 -> 3.1.9 (high, development only) [advisory](https://github.com/advisories/GHSA-v2hh-gcrm-f6hx) [PR #24](https://github.com/TirthNandha/excalidraw/pull/24); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/24/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > table > ajv > fast-uri; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @eslint-community/eslint-utils > eslint > table > ajv > fast-uri; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > eslint > table > ajv > fast-uri
+  - **Advisory (high)**: fast-uri vulnerable to host confusion via literal backslash authority delimiter (affects >=3.0.0 <=3.1.3) — [view advisory](https://github.com/advisories/GHSA-v2hh-gcrm-f6hx)
+  - **Advisory (high)**: fast-uri vulnerable to host confusion via backslash authority introducer (affects >=3.0.0 <3.1.5) — [view advisory](https://github.com/advisories/GHSA-7p8r-x3mc-p8w7)
+  - **Advisory (high)**: fast-uri vulnerable to path traversal via percent-encoded dot segments (affects >=3.0.0 <=3.1.0) — [view advisory](https://github.com/advisories/GHSA-q3j6-qgpj-74h6)
+  - **Advisory (high)**: fast-uri vulnerable to host confusion via percent-encoded authority delimiters (affects >=3.0.0 <=3.1.1) — [view advisory](https://github.com/advisories/GHSA-v39h-62p7-jpjc)
+  - **More advisories**: +8 additional advisories fixed by 3.1.9
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #24](https://github.com/TirthNandha/excalidraw/pull/24) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/24/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- flatted 3.3.3 -> 3.6.1 (high, development only) [advisory](https://github.com/advisories/GHSA-25h7-pfq9-p65f) [PR #25](https://github.com/TirthNandha/excalidraw/pull/25); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/25/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > file-entry-cache > flat-cache > flatted; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @eslint-community/eslint-utils > eslint > file-entry-cache > flat-cache > flatted; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > eslint > file-entry-cache > flat-cache > flatted
+  - **Advisory (high)**: flatted vulnerable to unbounded recursion DoS in parse() revive phase (affects <3.4.0) — [view advisory](https://github.com/advisories/GHSA-25h7-pfq9-p65f)
+  - **Advisory (high)**: Prototype Pollution via parse() in NodeJS flatted (affects <=3.4.1) — [view advisory](https://github.com/advisories/GHSA-rf6f-7fwh-wjgh)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #25](https://github.com/TirthNandha/excalidraw/pull/25) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/25/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- js-yaml 3.14.1 -> 4.3.3 (high, development only) [advisory](https://github.com/advisories/GHSA-mh29-5h37-fv8m) [PR #26](https://github.com/TirthNandha/excalidraw/pull/26); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/26/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > @eslint/eslintrc > js-yaml; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > js-yaml; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @eslint-community/eslint-utils > eslint > @eslint/eslintrc > js-yaml
+  - **Advisory (moderate)**: js-yaml has prototype pollution in merge (<<) (affects <3.14.2) — [view advisory](https://github.com/advisories/GHSA-mh29-5h37-fv8m)
+  - **Advisory (moderate)**: js-yaml has prototype pollution in merge (<<) (affects >=4.0.0 <4.1.1) — [view advisory](https://github.com/advisories/GHSA-mh29-5h37-fv8m)
+  - **Advisory (moderate)**: JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases (affects <3.15.0) — [view advisory](https://github.com/advisories/GHSA-h67p-54hq-rp68)
+  - **Advisory (moderate)**: JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases (affects >=4.0.0 <=4.1.1) — [view advisory](https://github.com/advisories/GHSA-h67p-54hq-rp68)
+  - **More advisories**: +6 additional advisories fixed by 4.3.3
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #26](https://github.com/TirthNandha/excalidraw/pull/26) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/26/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- lodash 4.17.21 -> 4.18.1 (high, development only) [advisory](https://github.com/advisories/GHSA-r5fr-rjxr-66jc) [PR #27](https://github.com/TirthNandha/excalidraw/pull/27); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/27/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @testing-library/jest-dom > lodash; . > eslint-config-react-app > eslint-plugin-flowtype > lodash; . > fake-indexeddb > realistic-structured-clone > typeson-registry > whatwg-url > lodash
+  - **Advisory (high)**: lodash vulnerable to Code Injection via `_.template` imports key names (affects >=4.0.0 <=4.17.23) — [view advisory](https://github.com/advisories/GHSA-r5fr-rjxr-66jc)
+  - **Advisory (moderate)**: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions (affects >=4.0.0 <=4.17.22) — [view advisory](https://github.com/advisories/GHSA-xxjr-mmjv-4gpg)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #27](https://github.com/TirthNandha/excalidraw/pull/27) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/27/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- tar-fs 2.1.1 -> 2.1.6 (high, development only) [advisory](https://github.com/advisories/GHSA-vj76-c3g6-qr5v) [PR #28](https://github.com/TirthNandha/excalidraw/pull/28); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/28/checks)
+  - **Scope**: Transitive development-only dependency · chain: packages__excalidraw > @size-limit/preset-big-lib > @size-limit/time > estimo > puppeteer-core > tar-fs
+  - **Advisory (high)**: tar-fs has a symlink validation bypass if destination directory is predictable with a specific tarball (affects >=2.0.0 <2.1.4) — [view advisory](https://github.com/advisories/GHSA-vj76-c3g6-qr5v)
+  - **Advisory (high)**: tar-fs can extract outside the specified dir with a specific tarball (affects >=2.0.0 <2.1.3) — [view advisory](https://github.com/advisories/GHSA-8cj5-5rvv-wf4v)
+  - **Advisory (high)**: tar-fs Vulnerable to Link Following and Path Traversal via Extracting a Crafted tar File (affects >=2.0.0 <2.1.2) — [view advisory](https://github.com/advisories/GHSA-pq67-2wwv-3xjx)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #28](https://github.com/TirthNandha/excalidraw/pull/28) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/28/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- ajv 6.12.6 -> 8.20.0 (moderate, development only) [advisory](https://github.com/advisories/GHSA-2g4f-4pwh-qvx6) [PR #29](https://github.com/TirthNandha/excalidraw/pull/29); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/29/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > @eslint/eslintrc > ajv; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/parser > eslint > ajv; . > @excalidraw/eslint-config > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @eslint-community/eslint-utils > eslint > @eslint/eslintrc > ajv
+  - **Advisory (moderate)**: ajv has ReDoS when using `$data` option (affects <6.14.0) — [view advisory](https://github.com/advisories/GHSA-2g4f-4pwh-qvx6)
+  - **Advisory (moderate)**: ajv has ReDoS when using `$data` option (affects >=7.0.0-alpha.0 <8.18.0) — [view advisory](https://github.com/advisories/GHSA-2g4f-4pwh-qvx6)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #29](https://github.com/TirthNandha/excalidraw/pull/29) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/29/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- fflate 0.8.2 -> 0.8.4 (moderate, development only) [advisory](https://github.com/advisories/GHSA-px8p-9vwx-vf98) [PR #30](https://github.com/TirthNandha/excalidraw/pull/30); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/30/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @vitest/coverage-v8 > vitest > @vitest/ui > fflate; . > @vitest/ui > fflate; . > vitest > @vitest/ui > fflate
+  - **Advisory (moderate)**: fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives (affects >=0.8.0 <0.8.3) — [view advisory](https://github.com/advisories/GHSA-px8p-9vwx-vf98)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #30](https://github.com/TirthNandha/excalidraw/pull/30) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/30/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- follow-redirects 1.15.9 -> 1.16.3 (moderate, development only) [advisory](https://github.com/advisories/GHSA-r4q5-vmmm-2653) [PR #31](https://github.com/TirthNandha/excalidraw/pull/31); tests: 3324/3372 passing, 0 failing; failed once and passed on a rerun: collaboration message formats sending to a room where everyone reads the second format sends a pointer and the change it made as one message; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/31/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > http-server > http-proxy > follow-redirects
+  - **Advisory (moderate)**: follow-redirects leaks Custom Authentication Headers to Cross-Domain Redirect Targets (affects <=1.15.11) — [view advisory](https://github.com/advisories/GHSA-r4q5-vmmm-2653)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing; failed once and reported ok on a rerun: collaboration message formats sending to a room where everyone reads the second format sends a pointer and the change it made as one message
+  - **Verification**: [PR #31](https://github.com/TirthNandha/excalidraw/pull/31) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/31/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- qs 6.14.0 -> 6.17.2 (moderate, development only) [advisory](https://github.com/advisories/GHSA-w7fw-mjwx-w883) [PR #32](https://github.com/TirthNandha/excalidraw/pull/32); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/32/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > http-server > union > qs
+  - **Advisory (low)**: qs's arrayLimit bypass in comma parsing allows denial of service (affects >=6.7.0 <=6.14.1) — [view advisory](https://github.com/advisories/GHSA-w7fw-mjwx-w883)
+  - **Advisory (moderate)**: qs's arrayLimit bypass in its bracket notation allows DoS via memory exhaustion (affects <6.14.1) — [view advisory](https://github.com/advisories/GHSA-6rw7-vpxm-498p)
+  - **Advisory (moderate)**: qs has a remotely triggerable DoS: qs.stringify crashes with TypeError on null/undefined entries in comma-format arrays when encodeValuesOnly is set (affects >=6.11.1 <=6.15.1) — [view advisory](https://github.com/advisories/GHSA-q8mj-m7cp-5q26)
+  - **Advisory (moderate)**: qs: Denial of Service via Attacker Controlled isBuffer (affects >=2.2.5 <6.16.0) — [view advisory](https://github.com/advisories/GHSA-4mjr-xmp4-gh2g)
+  - **More advisories**: +1 additional advisories fixed by 6.17.2
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #32](https://github.com/TirthNandha/excalidraw/pull/32) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/32/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @tootallnate/once 2.0.0 -> 2.0.1 (low, development only) [advisory](https://github.com/advisories/GHSA-vpq2-c234-7xj6) [PR #33](https://github.com/TirthNandha/excalidraw/pull/33); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/33/checks)
+  - **Scope**: Transitive development-only dependency · chain: . > @vitest/coverage-v8 > vitest > jsdom > http-proxy-agent > @tootallnate/once; . > @vitest/ui > vitest > jsdom > http-proxy-agent > @tootallnate/once; . > jsdom > http-proxy-agent > @tootallnate/once
+  - **Advisory (low)**: @tootallnate/once vulnerable to Incorrect Control Flow Scoping (affects <2.0.1) — [view advisory](https://github.com/advisories/GHSA-vpq2-c234-7xj6)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #33](https://github.com/TirthNandha/excalidraw/pull/33) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/33/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- webpack 5.98.0 -> 5.113.0 (low, development only) [advisory](https://github.com/advisories/GHSA-8fgc-7cc6-rx7x) [PR #34](https://github.com/TirthNandha/excalidraw/pull/34); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/34/checks)
+  - **Scope**: Transitive development-only dependency · chain: packages__excalidraw > @size-limit/preset-big-lib > @size-limit/webpack > webpack
+  - **Advisory (low)**: webpack buildHttp: allowedUris allow-list bypass via URL userinfo (@) leading to build-time SSRF behavior (affects >=5.49.0 <=5.104.0) — [view advisory](https://github.com/advisories/GHSA-8fgc-7cc6-rx7x)
+  - **Advisory (low)**: webpack buildHttp HttpUriPlugin allowedUris bypass via HTTP redirects → SSRF + cache persistence (affects >=5.49.0 <5.104.0) — [view advisory](https://github.com/advisories/GHSA-38r7-794h-5758)
+  - **Reachability (Omega Triage + Tirion)**: not needed: development dependency only: it never ships
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #34](https://github.com/TirthNandha/excalidraw/pull/34) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/34/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @babel/preset-env 7.26.9 -> 7.29.17 [PR #35](https://github.com/TirthNandha/excalidraw/pull/35); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/35/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @babel/preset-env
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #35](https://github.com/TirthNandha/excalidraw/pull/35) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/35/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @braintree/sanitize-url 6.0.2 -> 6.0.4 [PR #36](https://github.com/TirthNandha/excalidraw/pull/36); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/36/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/common > @braintree/sanitize-url; @excalidraw/excalidraw > @braintree/sanitize-url; @excalidraw/utils > @braintree/sanitize-url
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #36](https://github.com/TirthNandha/excalidraw/pull/36) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/36/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @codemirror/language 6.12.2 -> 6.13.1 [PR #38](https://github.com/TirthNandha/excalidraw/pull/38); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/38/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > @codemirror/language
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #38](https://github.com/TirthNandha/excalidraw/pull/38) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/38/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @codemirror/state 6.5.4 -> 6.7.6 [PR #39](https://github.com/TirthNandha/excalidraw/pull/39); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/39/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > @codemirror/state
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #39](https://github.com/TirthNandha/excalidraw/pull/39) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/39/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @lezer/highlight 1.2.3 -> 1.2.5 [PR #41](https://github.com/TirthNandha/excalidraw/pull/41); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/41/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > @lezer/highlight
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #41](https://github.com/TirthNandha/excalidraw/pull/41) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/41/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @sentry/browser 9.0.1 -> 9.47.2 [PR #42](https://github.com/TirthNandha/excalidraw/pull/42); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/42/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > @sentry/browser
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #42](https://github.com/TirthNandha/excalidraw/pull/42) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/42/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @testing-library/dom 10.4.0 -> 10.4.2 [PR #43](https://github.com/TirthNandha/excalidraw/pull/43); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/43/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @testing-library/dom; @excalidraw/element > @testing-library/dom; @excalidraw/excalidraw > @testing-library/dom
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #43](https://github.com/TirthNandha/excalidraw/pull/43) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/43/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @testing-library/jest-dom 6.6.3 -> 6.10.0 [PR #44](https://github.com/TirthNandha/excalidraw/pull/44); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/44/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @testing-library/jest-dom; @excalidraw/excalidraw > @testing-library/jest-dom
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #44](https://github.com/TirthNandha/excalidraw/pull/44) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/44/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @testing-library/react 16.2.0 -> 16.3.3 [PR #45](https://github.com/TirthNandha/excalidraw/pull/45); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/45/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @testing-library/react; @excalidraw/element > @testing-library/react; @excalidraw/excalidraw > @testing-library/react
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #45](https://github.com/TirthNandha/excalidraw/pull/45) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/45/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/chai 4.3.0 -> 4.3.20 [PR #46](https://github.com/TirthNandha/excalidraw/pull/46); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/46/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @types/chai
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #46](https://github.com/TirthNandha/excalidraw/pull/46) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/46/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/jest 27.4.0 -> 27.5.2 [PR #47](https://github.com/TirthNandha/excalidraw/pull/47); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/47/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @types/jest
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #47](https://github.com/TirthNandha/excalidraw/pull/47) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/47/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/lodash.debounce 4.0.8 -> 4.0.9 [PR #48](https://github.com/TirthNandha/excalidraw/pull/48); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/48/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > @types/lodash.debounce
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #48](https://github.com/TirthNandha/excalidraw/pull/48) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/48/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/lodash.throttle 4.1.7 -> 4.1.9 [PR #49](https://github.com/TirthNandha/excalidraw/pull/49); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/49/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @types/lodash.throttle
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #49](https://github.com/TirthNandha/excalidraw/pull/49) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/49/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/node 20.17.22 -> 22.20.8 [PR #50](https://github.com/TirthNandha/excalidraw/pull/50); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/50/checks)
+  - **Scope**: Direct development-only dependency · chain: with-nextjs > @types/node; excalidraw-monorepo > @types/node
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #50](https://github.com/TirthNandha/excalidraw/pull/50) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/50/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/pako 2.0.3 -> 2.0.4 [PR #51](https://github.com/TirthNandha/excalidraw/pull/51); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/51/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > @types/pako
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #51](https://github.com/TirthNandha/excalidraw/pull/51) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/51/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/react-dom 19.0.4 -> 19.3.0 [PR #53](https://github.com/TirthNandha/excalidraw/pull/53); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/53/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @types/react-dom; with-nextjs > @types/react-dom
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #53](https://github.com/TirthNandha/excalidraw/pull/53) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/53/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @types/resize-observer-browser 0.1.7 -> 0.1.11 [PR #54](https://github.com/TirthNandha/excalidraw/pull/54); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/54/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > @types/resize-observer-browser
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #54](https://github.com/TirthNandha/excalidraw/pull/54) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/54/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @vitest/coverage-v8 3.0.7 -> 3.2.7 [PR #55](https://github.com/TirthNandha/excalidraw/pull/55); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/55/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @vitest/coverage-v8
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #55](https://github.com/TirthNandha/excalidraw/pull/55) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/55/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- @vitest/ui 2.0.5 -> 2.1.9 [PR #56](https://github.com/TirthNandha/excalidraw/pull/56); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/56/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > @vitest/ui
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #56](https://github.com/TirthNandha/excalidraw/pull/56) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/56/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- autoprefixer 10.4.7 -> 10.7.1 [PR #57](https://github.com/TirthNandha/excalidraw/pull/57); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/57/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > autoprefixer
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #57](https://github.com/TirthNandha/excalidraw/pull/57) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/57/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- chai 4.3.6 -> 4.5.0 [PR #58](https://github.com/TirthNandha/excalidraw/pull/58); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/58/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > chai
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #58](https://github.com/TirthNandha/excalidraw/pull/58) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/58/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- clsx 1.1.1 -> 1.2.1 [PR #59](https://github.com/TirthNandha/excalidraw/pull/59); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/59/checks)
+  - **Scope**: Direct production (ships) dependency · chain: excalidraw-app > clsx; @excalidraw/excalidraw > clsx
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #59](https://github.com/TirthNandha/excalidraw/pull/59) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/59/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- csstype 3.1.3 -> 3.2.4 [PR #60](https://github.com/TirthNandha/excalidraw/pull/60); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/60/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > csstype
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #60](https://github.com/TirthNandha/excalidraw/pull/60) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/60/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- dotenv 16.0.1 -> 16.6.1 [PR #61](https://github.com/TirthNandha/excalidraw/pull/61); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/61/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > dotenv; @excalidraw/excalidraw > dotenv
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #61](https://github.com/TirthNandha/excalidraw/pull/61) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/61/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- esbuild-sass-plugin 2.16.0 -> 2.16.1 [PR #62](https://github.com/TirthNandha/excalidraw/pull/62); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/62/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > esbuild-sass-plugin; @excalidraw/excalidraw > esbuild-sass-plugin
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #62](https://github.com/TirthNandha/excalidraw/pull/62) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/62/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- eslint-config-prettier 8.5.0 -> 8.10.2 [PR #63](https://github.com/TirthNandha/excalidraw/pull/63); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/63/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > eslint-config-prettier
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #63](https://github.com/TirthNandha/excalidraw/pull/63) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/63/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- eslint-plugin-import 2.31.0 -> 2.32.0 [PR #64](https://github.com/TirthNandha/excalidraw/pull/64); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/64/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > eslint-plugin-import
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #64](https://github.com/TirthNandha/excalidraw/pull/64) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/64/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- eslint-plugin-prettier 3.3.1 -> 3.4.1 [PR #65](https://github.com/TirthNandha/excalidraw/pull/65); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/65/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > eslint-plugin-prettier
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #65](https://github.com/TirthNandha/excalidraw/pull/65) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/65/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- eslint-plugin-react 7.32.2 -> 7.37.5 [PR #66](https://github.com/TirthNandha/excalidraw/pull/66); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/66/checks)
+  - **Scope**: Direct development-only dependency · chain: @excalidraw/excalidraw > eslint-plugin-react
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #66](https://github.com/TirthNandha/excalidraw/pull/66) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/66/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- fake-indexeddb 3.1.7 -> 3.1.8 [PR #67](https://github.com/TirthNandha/excalidraw/pull/67); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/67/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > fake-indexeddb; @excalidraw/excalidraw > fake-indexeddb
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #67](https://github.com/TirthNandha/excalidraw/pull/67) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/67/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- fonteditor-core 2.4.0 -> 2.6.3 [PR #69](https://github.com/TirthNandha/excalidraw/pull/69); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/69/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > fonteditor-core
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #69](https://github.com/TirthNandha/excalidraw/pull/69) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/69/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- i18next-browser-languagedetector 6.1.4 -> 6.1.8 [PR #70](https://github.com/TirthNandha/excalidraw/pull/70); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/70/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > i18next-browser-languagedetector
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #70](https://github.com/TirthNandha/excalidraw/pull/70) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/70/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- idb-keyval 6.0.3 -> 6.3.0 [PR #71](https://github.com/TirthNandha/excalidraw/pull/71); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/71/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > idb-keyval
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #71](https://github.com/TirthNandha/excalidraw/pull/71) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/71/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- jotai 2.11.0 -> 2.20.3 [PR #72](https://github.com/TirthNandha/excalidraw/pull/72); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/72/checks)
+  - **Scope**: Direct production (ships) dependency · chain: excalidraw-app > jotai; @excalidraw/excalidraw > jotai
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #72](https://github.com/TirthNandha/excalidraw/pull/72) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/72/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- jotai-scope 0.7.2 -> 0.7.5 [PR #73](https://github.com/TirthNandha/excalidraw/pull/73); tests: 3324/3372 passing, 0 failing; Tirion fixed the break in 1 attempt; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/73/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > jotai-scope
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Tirion Fixer**: repaired the break in 1 attempt
+  - **Verification**: [PR #73](https://github.com/TirthNandha/excalidraw/pull/73) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/73/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- lint-staged 12.3.7 -> 12.5.0 [PR #74](https://github.com/TirthNandha/excalidraw/pull/74); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/74/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > lint-staged
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #74](https://github.com/TirthNandha/excalidraw/pull/74) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/74/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- path2d-polyfill 2.0.1 -> 2.1.1 [PR #76](https://github.com/TirthNandha/excalidraw/pull/76); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/76/checks)
+  - **Scope**: Direct development-only dependency · chain: with-nextjs > path2d-polyfill
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #76](https://github.com/TirthNandha/excalidraw/pull/76) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/76/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- perfect-freehand 1.2.0 -> 1.2.3 [PR #77](https://github.com/TirthNandha/excalidraw/pull/77); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/77/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/element > perfect-freehand; @excalidraw/excalidraw > perfect-freehand; @excalidraw/utils > perfect-freehand
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #77](https://github.com/TirthNandha/excalidraw/pull/77) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/77/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- playwright 1.58.2 -> 1.66.0 [PR #78](https://github.com/TirthNandha/excalidraw/pull/78); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/78/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > playwright
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #78](https://github.com/TirthNandha/excalidraw/pull/78) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/78/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- sass 1.51.0 -> 1.109.0 [PR #82](https://github.com/TirthNandha/excalidraw/pull/82); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/82/checks)
+  - **Scope**: Direct production (ships) dependency · chain: @excalidraw/excalidraw > sass
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #82](https://github.com/TirthNandha/excalidraw/pull/82) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/82/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- socket.io-client 4.7.2 -> 4.8.4 [PR #83](https://github.com/TirthNandha/excalidraw/pull/83); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/83/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > socket.io-client
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #83](https://github.com/TirthNandha/excalidraw/pull/83) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/83/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- uqr 0.1.2 -> 0.1.3 [PR #84](https://github.com/TirthNandha/excalidraw/pull/84); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/84/checks)
+  - **Scope**: Transitive production (ships) dependency · chain: excalidraw-app > uqr
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #84](https://github.com/TirthNandha/excalidraw/pull/84) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/84/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- vite-plugin-ejs 1.7.0 -> 1.8.0 [PR #85](https://github.com/TirthNandha/excalidraw/pull/85); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/85/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > vite-plugin-ejs
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #85](https://github.com/TirthNandha/excalidraw/pull/85) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/85/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- vite-plugin-pwa 0.21.1 -> 0.21.2 [PR #86](https://github.com/TirthNandha/excalidraw/pull/86); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/86/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > vite-plugin-pwa
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #86](https://github.com/TirthNandha/excalidraw/pull/86) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/86/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- vite-plugin-svgr 4.2.0 -> 4.5.0 [PR #87](https://github.com/TirthNandha/excalidraw/pull/87); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/87/checks)
+  - **Scope**: Direct development-only dependency · chain: excalidraw-monorepo > vite-plugin-svgr
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #87](https://github.com/TirthNandha/excalidraw/pull/87) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/87/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+- workbox-window 7.3.0 -> 7.4.1 [PR #88](https://github.com/TirthNandha/excalidraw/pull/88); tests: 3324/3372 passing, 0 failing; [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/88/checks)
+  - **Scope**: Transitive development-only dependency · chain: excalidraw-app > workbox-window
+  - **Reachability (Omega Triage + Tirion)**: not needed: no advisory to triage
+  - **Test suite vs. baseline**: 3324/3372 passing, 0 failing
+  - **Verification**: [PR #88](https://github.com/TirthNandha/excalidraw/pull/88) · [CI passed and gate OK](https://github.com/TirthNandha/excalidraw/pull/88/checks)
+  - **Your move**: Review it and merge whenever you are ready.
+
+## Not urgent
+
+- glob 10.4.5 (high): no fix for 10.4.5 without a new major version (never ships)
+- serialize-javascript 6.0.2 (high): no fix for 6.0.2 without a new major version (never ships)
+- extract-zip 2.0.1 (high): no fix for 2.0.1 without a new major version (never ships)
+- vitest 3.0.6 (critical): no fix for 3.0.6 without a new major version (never ships)
+- @vitest/mocker 3.0.6 (moderate): no fix for 3.0.6 without a new major version (never ships)
+- tinypool 1.0.2 (critical): no fix for 1.0.2 without a new major version (never ships)
+- parse5 7.2.1 (high): no fix for 7.2.1 without a new major version (never ships)
+- @size-limit/preset-big-lib 9.0.0: only a new major version is newer (never ships)
+- @types/pica 5.1.3: only a new major version is newer (never ships)
+- @vitejs/plugin-react 3.1.0: only a new major version is newer (never ships)
+- cross-env 7.0.3: only a new major version is newer
+- eslint 7.32.0: only a new major version is newer (never ships)
+- husky 7.0.4: only a new major version is newer (never ships)
+- image-blob-reduce 3.0.1: only a new major version is newer
+- jest-diff 29.7.0: only a new major version is newer (never ships)
+- jsdom 22.1.0: only a new major version is newer (never ships)
+- pica 7.1.1: only a new major version is newer
+- rimraf 5.0.10: only a new major version is newer (never ships)
+- size-limit 9.0.0: only a new major version is newer (never ships)
+- typescript 5.9.3: only a new major version is newer (never ships)
+- which 4.0.0: only a new major version is newer (never ships)
+- browser-fs-access 0.38.0: only a new major version is newer
+- crc-32 0.3.0: only a new major version is newer
+- harfbuzzjs 0.3.6: only a new major version is newer (never ships)
+- vite-plugin-checker 0.7.2: only a new major version is newer (never ships)
+- vite-plugin-sitemap 0.7.1: only a new major version is newer (never ships)
+- vitest-canvas-mock 0.3.3: only a new major version is newer (never ships)
+
+## Night stats
+
+- 03:14 to 20:30 · 89 items handled of 89 queued · 41 Tirion runs, $19.54 of $20.00 spent · 1 restart survived, 1 item picked up again after being cut off
+
