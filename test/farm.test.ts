@@ -563,5 +563,11 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     writeFileSync(join(dir, "runs", "2026-12-24", "morning-report.html"), "<h1>Done</h1>");
     const secondSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
     expect(secondSnap.projects[0]!.workers.find((w) => w.id === "reporter")?.speech).toContain("We're going to bed");
+
+    // When current-night.json is absent, falls back to latest sorted dated runs/<YYYY-MM-DD>/events.jsonl
+    rmSync(join(stateDir, "current-night.json"), { force: true });
+    createRunLog({ runsDir: join(dir, "runs"), night: "2026-12-20" }).write({ kind: "START", message: "new night" });
+    const fallbackSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
+    expect(fallbackSnap.projects[0]!.timeline.some((f) => f.logKind === "REPORT")).toBe(true);
   });
 });

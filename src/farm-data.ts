@@ -1713,7 +1713,7 @@ export function buildFarmSnapshot(options: {
       night?.date ??
       safeReaddir(runsDir)
         .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && existsSync(join(runsDir, d, "events.jsonl")))
-        .sort()
+        .sort((a, b) => a.localeCompare(b))
         .at(-1);
     const logEvents = logDate ? readEvents(join(runsDir, logDate, "events.jsonl")) : [];
     const lastItemEvent = [...logEvents].reverse().find((e) => e.item?.pkg === runningItem?.name);
