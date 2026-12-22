@@ -3,12 +3,16 @@ import { createServer, type Server } from "node:http";
 import { basename, dirname, join } from "node:path";
 import type { SpendEntry } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor, type Env } from "./config.js";
+import { buildFarmSnapshot, discoverConfigs, type FarmProjectSnapshot } from "./farm-data.js";
+import { CREW_CLIENT_JS, CREW_CSS, CREW_VIEW_HTML } from "./farm-ui.js";
 import type { Queue } from "./queue.js";
 import { isAlive, type Night } from "./state/night.js";
 import { FONT_LINKS, THEME_CSS } from "./theme.js";
 import { readEvents, redact, secretsFrom, type LogEvent } from "./tools/log.js";
 import { STEPS, type ItemState } from "./workflows/item.js";
 import { savedState } from "./workflows/night.js";
+
+export { discoverConfigs } from "./farm-data.js";
 
 export interface FutureAgiStatus {
   cloudEnabled: boolean;
@@ -75,6 +79,7 @@ export interface ProjectDashboard {
   recentEvents: LogEvent[];
   hasReport: boolean;
   commands: ProjectCommands;
+  crew?: FarmProjectSnapshot | undefined;
 }
 
 export interface DashboardSnapshot {
@@ -216,12 +221,6 @@ function readOmegaTraces(stateDir: string): { totalEvents: number; runs: OmegaTr
   return { totalEvents: events.length, runs: runs.slice(0, 20) };
 }
 
-export function discoverConfigs(cwd: string): string[] {
-  if (!existsSync(cwd)) return [];
-  const names = readdirSync(cwd).filter((n) => /^nightshift(?:\..+)?\.config\.json$/.test(n));
-  return names.sort((a, b) => (a === "nightshift.config.json" ? -1 : b === "nightshift.config.json" ? 1 : a.localeCompare(b)));
-}
-
 export function buildDashboardSnapshot(options: {
   cwd?: string;
   env?: Env;
@@ -229,6 +228,7 @@ export function buildDashboardSnapshot(options: {
 } = {}): DashboardSnapshot {
   const { cwd = ".", env = process.env, alive = isAlive } = options;
   const secrets = secretsFrom(env);
+  const crewByConfig = new Map(buildFarmSnapshot({ cwd, env, alive }).projects.map((p) => [p.configFile, p]));
   const projects: ProjectDashboard[] = [];
 
   for (const name of discoverConfigs(cwd)) {
@@ -321,7 +321,8 @@ export function buildDashboardSnapshot(options: {
         traces: `omega trace list --trace-file ${relState}/omega-traces.json`,
         studio: "npm run studio",
         itemPrefix: `${envPrefix}npm run nightshift -- item`
-      }
+      },
+      crew: crewByConfig.get(basename(name))
     });
   }
 
@@ -333,7 +334,9 @@ export function buildDashboardSnapshot(options: {
   };
 }
 
-export function dashboardHtml(): string {
+export function dashboardHtml(defaultView: "pipeline" | "crew" = "pipeline"): string {
+  const pipActive = defaultView === "pipeline";
+  const crewActive = defaultView === "crew";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -455,6 +458,7 @@ ${THEME_CSS}
   .toast{position:fixed;bottom:var(--space-24);right:var(--space-24);background:var(--color-secondary);color:var(--color-surface);padding:var(--space-8) var(--space-16);border-radius:var(--radius-doodle);font-size:var(--text-14);opacity:0;pointer-events:none;transition:opacity .18s}
   .toast.show{opacity:1}
   .hidden{display:none!important}
+${CREW_CSS}
 </style>
 </head>
 <body>
@@ -465,7 +469,7 @@ ${THEME_CSS}
     <span id="live-pill" class="badge">Connecting&hellip;</span>
   </div>
   <div class="top-actions">
-    <span class="hint"><kbd>/</kbd> search &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> views &middot; <kbd>Esc</kbd> close</span>
+    <span class="hint"><kbd>/</kbd> search &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> views &middot; <kbd>Esc</kbd> close</span>
     <button class="btn" id="refresh-btn" type="button">Refresh</button>
     <a class="btn" href="https://app.futureagi.com" target="_blank" rel="noreferrer">Future AGI &#8599;</a>
     <a class="btn" href="https://sonarcloud.io/organizations/tirthnandha/projects" target="_blank" rel="noreferrer">SonarQube &#8599;</a>
@@ -486,13 +490,14 @@ ${THEME_CSS}
     <div id="proj-header" class="proj-head"></div>
 
     <nav class="subnav" aria-label="Views">
-      <button type="button" class="subtab active" data-view="pipeline">Queue</button>
+      <button type="button" class="subtab ${pipActive ? "active" : ""}" data-view="pipeline">Queue</button>
+      <button type="button" class="subtab ${crewActive ? "active" : ""}" data-view="crew">Central Perk Crew</button>
       <button type="button" class="subtab" data-view="traces">Tirion &amp; Omega</button>
       <button type="button" class="subtab" data-view="logs">Log</button>
       <button type="button" class="subtab" data-view="report">Morning report</button>
     </nav>
 
-    <div id="view-pipeline">
+    <div id="view-pipeline" class="${pipActive ? "" : "hidden"}">
       <div id="spotlight" class="card" style="margin-bottom:var(--space-24)"></div>
       <div id="kpis" class="kpis" style="margin-bottom:var(--space-24)"></div>
 
@@ -512,6 +517,7 @@ ${THEME_CSS}
         <div id="inspector" class="card hidden"></div>
       </div>
     </div>
+${crewActive ? CREW_VIEW_HTML.replace('id="view-crew" class="hidden"', 'id="view-crew"') : CREW_VIEW_HTML}
 
     <div id="view-traces" class="hidden">
       <div class="card" style="margin-bottom:var(--space-24)">
@@ -577,7 +583,7 @@ ${THEME_CSS}
 const S = {
   data: null,
   selectedConfig: null,
-  view: "pipeline",
+  view: location.hash === "#crew" ? "crew" : "${defaultView}",
   statusFilter: "all",
   pkgQuery: "",
   selectedItemId: null,
@@ -585,7 +591,14 @@ const S = {
   logKind: "all",
   logQuery: "",
   followLogs: true,
-  loadedReportKey: null
+  loadedReportKey: null,
+  crewWorker: null,
+  crewEdge: null,
+  crewMsgQuery: "",
+  expandedCrewMsgs: new Set(),
+  crewToolFilter: "all",
+  crewToolQuery: "",
+  expandedCrewTools: new Set()
 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -644,13 +657,51 @@ document.addEventListener("click", (e) => {
     const f = tirionRow.getAttribute("data-tirion-file");
     if (S.expandedTirion.has(f)) S.expandedTirion.delete(f); else S.expandedTirion.add(f);
     renderTraces();
+    return;
+  }
+  const crewWorkerEl = e.target.closest("[data-crew-worker]");
+  if (crewWorkerEl) {
+    const id = crewWorkerEl.getAttribute("data-crew-worker");
+    S.crewWorker = S.crewWorker === id ? null : id;
+    renderCrew(currentProject());
+    return;
+  }
+  if (e.target.closest("[data-close-crew-worker]")) {
+    S.crewWorker = null;
+    renderCrew(currentProject());
+    return;
+  }
+  const crewEdgeBtn = e.target.closest("[data-crew-edge]");
+  if (crewEdgeBtn) {
+    S.crewEdge = crewEdgeBtn.getAttribute("data-crew-edge") || null;
+    renderCrew(currentProject());
+    return;
+  }
+  const crewMsgRow = e.target.closest("[data-crew-msg]");
+  if (crewMsgRow) {
+    const id = crewMsgRow.getAttribute("data-crew-msg");
+    if (S.expandedCrewMsgs.has(id)) S.expandedCrewMsgs.delete(id); else S.expandedCrewMsgs.add(id);
+    renderCrew(currentProject());
+    return;
+  }
+  const crewToolPill = e.target.closest("[data-crew-tool-filter]");
+  if (crewToolPill) {
+    S.crewToolFilter = crewToolPill.getAttribute("data-crew-tool-filter");
+    renderCrew(currentProject());
+    return;
+  }
+  const crewToolRow = e.target.closest("[data-crew-tool]");
+  if (crewToolRow) {
+    const name = crewToolRow.getAttribute("data-crew-tool");
+    if (S.expandedCrewTools.has(name)) S.expandedCrewTools.delete(name); else S.expandedCrewTools.add(name);
+    renderCrew(currentProject());
   }
 });
 
 function setView(v) {
   S.view = v;
   document.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b.getAttribute("data-view") === v));
-  ["pipeline", "traces", "logs", "report"].forEach((name) => {
+  ["pipeline", "crew", "traces", "logs", "report"].forEach((name) => {
     document.getElementById("view-" + name).classList.toggle("hidden", name !== v);
   });
   render();
@@ -658,6 +709,8 @@ function setView(v) {
 
 document.getElementById("pkg-search").addEventListener("input", (e) => { S.pkgQuery = e.target.value; renderQueue(); });
 document.getElementById("log-search").addEventListener("input", (e) => { S.logQuery = e.target.value; renderLogs(); });
+document.getElementById("crew-msg-search").addEventListener("input", (e) => { S.crewMsgQuery = e.target.value; renderCrew(currentProject()); });
+document.getElementById("crew-tool-search").addEventListener("input", (e) => { S.crewToolQuery = e.target.value; renderCrew(currentProject()); });
 document.getElementById("refresh-btn").addEventListener("click", () => pollNow());
 document.getElementById("follow-btn").addEventListener("click", () => {
   S.followLogs = !S.followLogs;
@@ -674,13 +727,22 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") e.target.blur();
     return;
   }
-  if (e.key === "/") { e.preventDefault(); document.getElementById(S.view === "logs" ? "log-search" : "pkg-search").focus(); }
+  if (e.key === "/") {
+    e.preventDefault();
+    document.getElementById(S.view === "logs" ? "log-search" : S.view === "crew" ? "crew-msg-search" : "pkg-search").focus();
+  }
   else if (e.key === "1") setView("pipeline");
-  else if (e.key === "2") setView("traces");
-  else if (e.key === "3") setView("logs");
-  else if (e.key === "4") setView("report");
-  else if (e.key === "Escape" && S.selectedItemId) { S.selectedItemId = null; renderQueue(); }
+  else if (e.key === "2") setView("crew");
+  else if (e.key === "3") setView("traces");
+  else if (e.key === "4") setView("logs");
+  else if (e.key === "5") setView("report");
+  else if (e.key === "Escape") {
+    if (S.selectedItemId) { S.selectedItemId = null; renderQueue(); }
+    if (S.crewWorker) { S.crewWorker = null; renderCrew(currentProject()); }
+  }
 });
+
+${CREW_CLIENT_JS}
 
 function currentProject() {
   if (!S.data?.projects?.length) return null;
@@ -924,6 +986,7 @@ function render() {
   if (!p) return;
   renderHeader(p);
   if (S.view === "pipeline") { renderSpotlightAndKpis(p); renderQueue(); }
+  else if (S.view === "crew") renderCrew(p);
   else if (S.view === "traces") renderTraces();
   else if (S.view === "logs") renderLogs();
   else if (S.view === "report") renderReport();
@@ -963,19 +1026,55 @@ export function startDashboardServer(options: {
   env?: Env;
   host?: string;
   port?: number;
+  alive?: (pid: number) => boolean;
+  streamIntervalMs?: number;
+  defaultView?: "pipeline" | "crew";
 } = {}): Promise<RunningDashboard> {
-  const { cwd = ".", env = process.env, host = "127.0.0.1", port = 4173 } = options;
+  const {
+    cwd = ".",
+    env = process.env,
+    host = "127.0.0.1",
+    port = 4173,
+    alive,
+    streamIntervalMs = 1500,
+    defaultView = "pipeline"
+  } = options;
+  const farmOpts = { cwd, env, ...(alive ? { alive } : {}) };
+  const sseTimers = new Set<ReturnType<typeof setInterval>>();
+
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", `http://${host}`);
     if (url.pathname === "/api/dashboard") {
-      const payload = JSON.stringify(buildDashboardSnapshot({ cwd, env }));
+      const payload = JSON.stringify(buildDashboardSnapshot(farmOpts));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       res.end(payload);
       return;
     }
+    if (url.pathname === "/api/farm") {
+      const payload = JSON.stringify(buildFarmSnapshot(farmOpts));
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(payload);
+      return;
+    }
+    if (url.pathname === "/api/farm/stream") {
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-store",
+        Connection: "keep-alive"
+      });
+      const push = () => res.write(`data: ${JSON.stringify(buildFarmSnapshot(farmOpts))}\n\n`);
+      push();
+      const timer = setInterval(push, streamIntervalMs);
+      sseTimers.add(timer);
+      req.on("close", () => {
+        clearInterval(timer);
+        sseTimers.delete(timer);
+      });
+      return;
+    }
     if (url.pathname.startsWith("/report/")) {
       const configName = basename(decodeURIComponent(url.pathname.slice("/report/".length)));
-      const snap = buildDashboardSnapshot({ cwd, env }).projects.find((p) => p.configFile === configName);
+      const snap = buildDashboardSnapshot(farmOpts).projects.find((p) => p.configFile === configName);
       const reportFile = snap?.nightDate ? join(cwd, snap.runsDir, snap.nightDate, "morning-report.html") : undefined;
       if (reportFile && existsSync(reportFile)) {
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
@@ -986,8 +1085,9 @@ export function startDashboardServer(options: {
       res.end("Morning report has not been written for this target yet.");
       return;
     }
+    const view = url.pathname === "/crew" || url.pathname === "/farm" ? "crew" : defaultView;
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(dashboardHtml());
+    res.end(dashboardHtml(view));
   });
 
   return new Promise((resolve, reject) => {
@@ -999,7 +1099,12 @@ export function startDashboardServer(options: {
         server,
         port: actualPort,
         url: `http://${host}:${actualPort}`,
-        close: () => new Promise<void>((done) => server.close(() => done()))
+        close: () =>
+          new Promise<void>((done) => {
+            for (const timer of sseTimers) clearInterval(timer);
+            sseTimers.clear();
+            server.close(() => done());
+          })
       });
     });
   });

@@ -295,22 +295,20 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     expect(proj.activeItem).toMatchObject({ name: "body-parser", activeStep: "fix" });
     expect(proj.activeCommands).toEqual([{ pid: process.pid, command: "mocha" }]);
 
-    // 9 distinct workers on the farm
-    expect(proj.workers.map((w) => w.id)).toEqual([
-      "foreman",
-      "scout",
-      "triage",
-      "maintainer",
-      "upgrader",
-      "tester",
-      "tirion",
-      "gatekeeper",
-      "reporter"
+    // 6 Friends characters mapped 1-to-1 to the 6 real Omega runtime entities
+    expect(proj.workers.map((w) => ({ id: w.id, friend: w.friend, name: w.name }))).toEqual([
+      { id: "night-shift", friend: "phoebe", name: "Phoebe" },
+      { id: "triage", friend: "ross", name: "Ross" },
+      { id: "maintainer", friend: "rachel", name: "Rachel" },
+      { id: "night-shift-item", friend: "monica", name: "Monica" },
+      { id: "tirion", friend: "joey", name: "Joey" },
+      { id: "reporter", friend: "chandler", name: "Chandler" }
     ]);
     const tirionWorker = proj.workers.find((w) => w.id === "tirion")!;
     expect(tirionWorker.state).toBe("toiling");
     const maintainerWorker = proj.workers.find((w) => w.id === "maintainer")!;
     expect(maintainerWorker.state).toBe("alert");
+    expect(maintainerWorker.speech).toContain("Wait. Did anyone merge anything?");
 
     // Provided vs Built-in tools
     const showRule = proj.toolInventory.find((t) => t.name === "mcp__sonarqube__show_rule")!;
@@ -330,8 +328,9 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     expect(proj.toolSummary.builtinUsed).toBeGreaterThanOrEqual(3);
     expect(proj.toolSummary.denials).toBeGreaterThanOrEqual(1);
 
-    // Inter-agent communication & strict redaction
-    expect(proj.edges.some((e) => e.from === "gatekeeper" && e.to === "tirion")).toBe(true);
+    // Inter-agent communication & strict redaction (real Omega entities only, zero self-edges)
+    expect(proj.messages.every((m) => m.from !== m.to)).toBe(true);
+    expect(proj.edges.some((e) => e.from === "night-shift-item" && e.to === "tirion")).toBe(true);
     expect(proj.edges.some((e) => e.from === "triage" && e.to === "maintainer")).toBe(true);
 
     const serialized = JSON.stringify(snap);
@@ -368,7 +367,9 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     const snap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
     const proj = snap.projects[0]!;
     expect(proj.status).toBe("interrupted");
-    expect(proj.workers.find((w) => w.id === "foreman")?.state).toBe("alert");
+    const phoebe = proj.workers.find((w) => w.id === "night-shift")!;
+    expect(phoebe.state).toBe("alert");
+    expect(phoebe.speech).toContain("Someone pulled the plug");
     expect(proj.toolInventory.find((t) => t.name === "scout")?.used).toBe(true);
     expect(proj.toolInventory.find((t) => t.name === "fix")?.used).toBe(true);
     expect(proj.toolInventory.find((t) => t.name === "draft_pr")?.used).toBe(true);
@@ -377,7 +378,8 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     expect(proj.toolInventory.find((t) => t.name === "omega_handoff")?.used).toBe(true);
 
     const html = farmHtml();
-    expect(html).toContain("Vampire Agents &middot; Night Farm");
+    expect(html).toContain("<title>Vampire Agents</title>");
+    expect(html).toContain("Central Perk Crew");
     expect(html).toContain("--color-primary:#49B6E5");
 
     const srv = await startFarmServer({ cwd: dir, env: {}, port: 0, alive: () => false, streamIntervalMs: 5000 });
@@ -385,10 +387,10 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
       const uiRes = await fetch(srv.url);
       expect(uiRes.status).toBe(200);
       const page = await uiRes.text();
-      expect(page).toContain("<title>Vampire Agents · Night Farm</title>");
-      expect(page).toContain("Farm Field (Workers &amp; Labour)");
-      expect(page).toContain("Barn Post (Message Passing)");
-      expect(page).toContain("Tool Shed (Provided vs Built-in)");
+      expect(page).toContain("<title>Vampire Agents</title>");
+      expect(page).toContain("Central Perk &middot; Real Omega Crew");
+      expect(page).toContain("Agent handoffs &amp; messages");
+      expect(page).toContain("Tools &mdash; Provided vs Built-in");
 
       const apiRes = await fetch(`${srv.url}/api/farm`);
       expect(apiRes.status).toBe(200);
@@ -435,9 +437,10 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
 
     const snap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => true });
     expect(snap.projects).toHaveLength(1);
-    const gatekeeper = snap.projects[0]!.workers.find((w) => w.id === "gatekeeper")!;
-    expect(gatekeeper.state).toBe("waiting");
-    expect(gatekeeper.speech).toContain("PR #10");
+    const monica = snap.projects[0]!.workers.find((w) => w.id === "night-shift-item")!;
+    expect(monica.friend).toBe("monica");
+    expect(monica.state).toBe("waiting");
+    expect(monica.speech).toContain("PR #10");
   });
 
   it("parses ci-fix, sonar-fix, cancelled/failed Tirion sessions, dynamic tool inventory, cache hits, and finished worker states", () => {
@@ -535,16 +538,16 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
 
     const firstSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => true });
     const proj = firstSnap.projects[0]!;
-    expect(proj.workers.find((w) => w.id === "upgrader")?.speech).toContain("pnpm install");
+    expect(proj.workers.find((w) => w.id === "night-shift-item")?.speech).toContain("pnpm install");
     expect(proj.labourSessions.map((s) => s.jobKind)).toEqual(expect.arrayContaining(["sonar-fix", "ci-fix"]));
     expect(proj.labourSessions.map((s) => s.status)).toEqual(expect.arrayContaining(["cancelled", "failed"]));
     expect(proj.toolInventory.find((t) => t.name === "mcp__dyn__check_gate")?.errors).toBe(1);
     expect(proj.toolInventory.find((t) => t.name === "custom_native_tool")?.denials).toBe(1);
 
-    // Second snapshot hits FILE_CACHE cleanly, and finished night activates reporter delivery speech
+    // Second snapshot hits FILE_CACHE cleanly, and finished night activates Chandler (reporter) delivery speech
     writeJsonAtomic(join(stateDir, "current-night.json"), { date: "2026-12-24", key: "k4", finished: true });
     writeFileSync(join(dir, "runs", "2026-12-24", "morning-report.html"), "<h1>Done</h1>");
     const secondSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
-    expect(secondSnap.projects[0]!.workers.find((w) => w.id === "reporter")?.speech).toContain("Morning edition printed");
+    expect(secondSnap.projects[0]!.workers.find((w) => w.id === "reporter")?.speech).toContain("We're going to bed");
   });
 });

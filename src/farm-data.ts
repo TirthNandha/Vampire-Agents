@@ -2,7 +2,19 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { SpendEntry } from "./budget.js";
 import { loadConfig, runsDirFor, stateDirFor, type Env } from "./config.js";
-import { discoverConfigs } from "./dashboard.js";
+import {
+  BUILTIN_TOOL_SEEDS,
+  CREW_BLUEPRINTS,
+  PROVIDED_OMEGA_TOOLS,
+  discoverProvidedMcpTools,
+  type FriendId,
+  type FriendProp,
+  type MessageChannel,
+  type ToolCategory,
+  type ToolOrigin,
+  type WorkerId,
+  type WorkerState
+} from "./crew-cast.js";
 import { AGENT_MODEL } from "./models.js";
 import type { Queue } from "./queue.js";
 import { isAlive, type Night } from "./state/night.js";
@@ -11,39 +23,32 @@ import { FIXER_MODEL } from "./tools/tirion.js";
 import { STEPS, type ItemState } from "./workflows/item.js";
 import { savedState } from "./workflows/night.js";
 
-export type WorkerId =
-  | "foreman"
-  | "scout"
-  | "triage"
-  | "maintainer"
-  | "upgrader"
-  | "tester"
-  | "tirion"
-  | "gatekeeper"
-  | "reporter";
-
-export type WorkerState = "toiling" | "communicating" | "waiting" | "resting" | "alert";
-
-export type ToolOrigin = "provided" | "builtin";
-
-export type ToolCategory = "omega_workflow" | "mcp_provided" | "omega_builtin" | "tirion_builtin";
-
-export type MessageChannel = "handoff" | "prompt" | "verdict" | "workflow" | "model" | "thinking" | "gate";
+export {
+  CREW_BLUEPRINTS,
+  discoverProvidedMcpTools,
+  type FriendId,
+  type FriendProp,
+  type MessageChannel,
+  type ToolCategory,
+  type ToolOrigin,
+  type WorkerId,
+  type WorkerState
+} from "./crew-cast.js";
 
 export interface FarmWorker {
   id: WorkerId;
+  friend: FriendId;
   name: string;
-  roleTitle: string;
-  station: string;
-  kind: "omega_workflow" | "omega_agent" | "subagent_labourer" | "tool_worker" | "approval_desk";
+  omegaRole: string;
+  kind: "omega_workflow" | "omega_agent" | "omega_subagent";
   model: string;
+  prop: FriendProp;
   state: WorkerState;
   currentTask: string;
   currentTool?: string | undefined;
   currentToolOrigin?: ToolOrigin | undefined;
   speech: string;
   stats: {
-    tasksHandled: number;
     messagesSent: number;
     messagesReceived: number;
     toolCalls: number;
@@ -196,257 +201,10 @@ export interface FarmSnapshot {
   projects: FarmProjectSnapshot[];
 }
 
-interface WorkerBlueprint {
-  id: WorkerId;
-  name: string;
-  roleTitle: string;
-  station: string;
-  kind: FarmWorker["kind"];
-  model: string;
-  idleTask: string;
-  idleSpeech: string;
-}
-
-const WORKER_BLUEPRINTS: readonly WorkerBlueprint[] = [
-  {
-    id: "foreman",
-    name: "Foreman",
-    roleTitle: "Omega Workflow Supervisor",
-    station: "Farmhouse Dispatch",
-    kind: "omega_workflow",
-    model: "Omega Recipe 39",
-    idleTask: "Watching checkpoints and night ledger",
-    idleSpeech: "Checkpoints locked, ledger balanced."
-  },
-  {
-    id: "scout",
-    name: "Scout",
-    roleTitle: "Field Dependency Harvester",
-    station: "Lookout Watchtower",
-    kind: "tool_worker",
-    model: "npm / pnpm audit",
-    idleTask: "Scanning horizon for advisories",
-    idleSpeech: "Binoculars ready for vulnerable packages."
-  },
-  {
-    id: "triage",
-    name: "Triage",
-    roleTitle: "Reachability Botanist",
-    station: "Sorting Barn",
-    kind: "omega_agent",
-    model: AGENT_MODEL,
-    idleTask: "Waiting for next suspect crate",
-    idleSpeech: "Does it ship, is it called, does it run?"
-  },
-  {
-    id: "maintainer",
-    name: "Maintainer",
-    roleTitle: "Human Approval Gate",
-    station: "Porch Approval Desk",
-    kind: "approval_desk",
-    model: "Recipe 45 Handoff",
-    idleTask: "Holding risky major upgrades for morning",
-    idleSpeech: "No major jump crosses this gate at night."
-  },
-  {
-    id: "upgrader",
-    name: "Upgrader",
-    roleTitle: "Worktree Planter",
-    station: "Worktree Greenhouse",
-    kind: "tool_worker",
-    model: "git worktree + install",
-    idleTask: "Greenhouse plots clean",
-    idleSpeech: "One isolated branch plot per package."
-  },
-  {
-    id: "tester",
-    name: "Tester",
-    roleTitle: "Baseline Mill Inspector",
-    station: "Watermill Test Bench",
-    kind: "tool_worker",
-    model: "Baseline Runner",
-    idleTask: "Mill wheel steady against baseline",
-    idleSpeech: "Every baseline test must stay green."
-  },
-  {
-    id: "tirion",
-    name: "Tirion",
-    roleTitle: "Headless Blacksmith Fixer",
-    station: "Blacksmith Forge",
-    kind: "subagent_labourer",
-    model: FIXER_MODEL,
-    idleTask: "Anvil cool, sandbox ready",
-    idleSpeech: "Send me code to read or breakages to forge!"
-  },
-  {
-    id: "gatekeeper",
-    name: "Gatekeeper",
-    roleTitle: "CI & SonarQube Warden",
-    station: "Quality Silo",
-    kind: "tool_worker",
-    model: "GitHub + SonarQube",
-    idleTask: "Guarding draft pull requests",
-    idleSpeech: "Only green CI and SonarQube pass the silo."
-  },
-  {
-    id: "reporter",
-    name: "Reporter",
-    roleTitle: "Morning Rooster Crier",
-    station: "Rooster Press",
-    kind: "omega_agent",
-    model: AGENT_MODEL,
-    idleTask: "Press inked for morning handover",
-    idleSpeech: "Every claim needs an evidence link."
-  }
-];
-
-interface ToolSeed {
-  name: string;
-  label: string;
-  origin: ToolOrigin;
-  category: ToolCategory;
-  owner: WorkerId;
-  server?: string | undefined;
-  description: string;
-}
-
-const toolSeed = (
-  name: string,
-  label: string,
-  origin: ToolOrigin,
-  category: ToolCategory,
-  owner: WorkerId,
-  description: string
-): ToolSeed => ({ name, label, origin, category, owner, description });
-
-const PROVIDED_OMEGA_TOOLS: readonly ToolSeed[] = ([
-  ["scout", "scout", "scout", "Custom Omega night tool: runs npm/pnpm audit, outdated, ls and Node EOL checks."],
-  ["drain", "drain", "foreman", "Custom Omega night tool: drains ranked package queue with crash-safe atomic checkpoints."],
-  ["report", "report", "reporter", "Custom Omega night tool: compiles morning handover report, comic, webhook and email."],
-  ["upgrade", "upgrade", "upgrader", "Custom Omega item tool: prepares isolated nightshift/* git worktree and installs fixed version."],
-  ["test", "test", "tester", "Custom Omega item tool: executes target test suite and diffs failures against baseline."],
-  ["fix", "fix", "tirion", "Custom Omega item tool: dispatches Tirion in build mode (up to 3 tries) with test-integrity guard."],
-  ["draft_pr", "draft-pr", "gatekeeper", "Custom Omega item tool: verifies diff integrity, pushes branch and opens idempotent draft PR."],
-  ["gate", "gate", "gatekeeper", "Custom Omega item tool: polls GitHub Actions CI and SonarQube Cloud quality gate."],
-  ["ci_fix", "ci-fix", "tirion", "Custom Omega item tool: fetches failing GitHub Actions logs and dispatches Tirion repair."],
-  ["sonar_fix", "sonar-fix", "tirion", "Custom Omega item tool: fetches SonarQube PR violations/gaps and dispatches Tirion repair."],
-  ["publish", "publish", "gatekeeper", "Custom Omega item tool: marks verified PR ready or labels draft needs-human with changed test diff."]
-] as const).map(([name, label, owner, description]) =>
-  toolSeed(name, label, "provided", "omega_workflow", owner, description)
-);
-
-const BUILTIN_TOOL_SEEDS: readonly ToolSeed[] = [
-  ...(
-    [
-      ["omega_handoff", "omega_handoff", "triage", "Omega built-in handoff tool (recipe 45): routes risky upgrades to Maintainer with requireApproval."],
-      ["omega_llm_generate", "chatCompletionsModel", "triage", "Omega built-in OpenAI-compatible Gemini model turn generator for Triage and Reporter."],
-      ["omega_subagent_supervisor", "SubagentSupervisor", "foreman", "Omega built-in CLI subagent supervisor & LocalSandbox (recipe 52) isolating headless Tirion runs."],
-      ["omega_spend_ledger", "SpendBudgetLedger", "foreman", "Omega built-in spend guardrail (recipe 09) enforcing per-item ($1) and nightly ($20) caps."]
-    ] as const
-  ).map(([name, label, owner, description]) => toolSeed(name, label, "builtin", "omega_builtin", owner, description)),
-  ...(
-    [
-      ["read_slice", "Tirion native built-in tool: reads exact source file slices inside the target repository."],
-      ["grep", "Tirion native built-in tool: searches target source text with regex."],
-      ["glob", "Tirion native built-in tool: discovers target files by glob pattern."],
-      ["shell", "Tirion native built-in tool: runs sandboxed test, compiler and git inspection commands."],
-      ["apply_patch", "Tirion native built-in tool: applies atomic search/replace edits in the worktree."],
-      ["write_file", "Tirion native built-in tool: writes or replaces files in the worktree."],
-      ["definition_search", "Tirion native built-in semantic code-graph symbol definition lookup."],
-      ["reference_search", "Tirion native built-in semantic code-graph symbol reference lookup."],
-      ["repo_map", "Tirion native built-in semantic repository architecture mapper."],
-      ["list_dir", "Tirion native built-in directory entry inspector."]
-    ] as const
-  ).map(([name, description]) => toolSeed(name, name, "builtin", "tirion_builtin", "tirion", description))
-];
-
-const MCP_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  mcp__sonarqube__get_project_quality_gate_status:
-    "Provided SonarQube MCP tool: reads quality gate conditions and status for the target PR.",
-  mcp__sonarqube__search_sonar_issues_in_projects:
-    "Provided SonarQube MCP tool: searches code smells, bugs and vulnerabilities on the target project.",
-  mcp__sonarqube__show_rule:
-    "Provided SonarQube MCP tool: inspects rule documentation and compliant fix examples.",
-  mcp__sonarqube__get_component_measures:
-    "Provided SonarQube MCP tool: reads coverage, duplication and complexity metrics.",
-  mcp__sonarqube__get_file_coverage_details:
-    "Provided SonarQube MCP tool: inspects line-by-line uncovered branches on changed files."
-};
-
-/** Discovers MCP tools provisioned for Tirion in config/tirion-settings.toml or tirion-home. */
-export function discoverProvidedMcpTools(cwd: string, stateDir: string): ToolSeed[] {
-  const candidates = [
-    join(cwd, "config", "tirion-settings.toml"),
-    join(stateDir, "tirion-home", "config", "user-settings.toml")
-  ];
-  const found = new Map<string, ToolSeed>();
-  for (const file of candidates) {
-    if (!existsSync(file)) continue;
-    let text: string;
-    try {
-      text = readFileSync(file, "utf8");
-    } catch {
-      continue;
-    }
-    let currentServer: string | undefined;
-    for (const rawLine of text.split(/\r?\n/)) {
-      const line = rawLine.trim();
-      const header = /^\[mcp\.servers\.([\w-]+)\]$/.exec(line);
-      if (header) {
-        currentServer = header[1];
-        continue;
-      }
-      if (line.startsWith("[") && line.endsWith("]")) {
-        currentServer = undefined;
-        continue;
-      }
-      if (currentServer && line.startsWith("enabled_tools")) {
-        for (const match of line.matchAll(/"([^"]+)"/g)) {
-          const shortName = match[1];
-          if (!shortName) continue;
-          const fullName = shortName.startsWith("mcp__") ? shortName : `mcp__${currentServer}__${shortName}`;
-          found.set(fullName, {
-            name: fullName,
-            label: `${currentServer}:${shortName}`,
-            origin: "provided",
-            category: "mcp_provided",
-            owner: "tirion",
-            server: currentServer,
-            description:
-              MCP_DESCRIPTIONS[fullName] ?? `Provided ${currentServer} MCP tool (${shortName}) configured for Tirion.`
-          });
-        }
-      }
-      let cursor = 0;
-      const prefix = "MCP(mcp__";
-      while (cursor < line.length) {
-        const start = line.indexOf(prefix, cursor);
-        if (start === -1) break;
-        const innerStart = start + prefix.length;
-        const end = line.indexOf(")", innerStart);
-        if (end === -1) break;
-        cursor = end + 1;
-        const inner = line.slice(innerStart, end);
-        const sep = inner.indexOf("__");
-        if (sep <= 0 || sep + 2 >= inner.length) continue;
-        const server = inner.slice(0, sep);
-        const shortName = inner.slice(sep + 2);
-        if (!/^[\w-]+$/.test(server) || !/^[\w-]+$/.test(shortName)) continue;
-        const fullName = `mcp__${server}__${shortName}`;
-        if (found.has(fullName)) continue;
-        found.set(fullName, {
-          name: fullName,
-          label: `${server}:${shortName}`,
-          origin: "provided",
-          category: "mcp_provided",
-          owner: "tirion",
-          server,
-          description: MCP_DESCRIPTIONS[fullName] ?? `Provided ${server} MCP tool (${shortName}) allowed in Tirion policy.`
-        });
-      }
-    }
-  }
-  return [...found.values()];
+export function discoverConfigs(cwd: string): string[] {
+  if (!existsSync(cwd)) return [];
+  const names = readdirSync(cwd).filter((n) => /^nightshift(?:\..+)?\.config\.json$/.test(n));
+  return names.sort((a, b) => (a === "nightshift.config.json" ? -1 : b === "nightshift.config.json" ? 1 : a.localeCompare(b)));
 }
 
 interface CacheEntry<T> {
@@ -515,9 +273,7 @@ function classifyJobKind(mode: "ask" | "build", prompt: string): TirionLabourSes
 }
 
 function senderForJob(jobKind: TirionLabourSession["jobKind"]): WorkerId {
-  if (jobKind === "triage-read") return "triage";
-  if (jobKind === "ci-fix" || jobKind === "sonar-fix") return "gatekeeper";
-  return "tester";
+  return jobKind === "triage-read" ? "triage" : "night-shift-item";
 }
 
 function extractPkgFromPromptOrBranch(prompt: string, branch: string | undefined, itemFromResult: string | undefined): string | undefined {
@@ -530,29 +286,25 @@ function extractPkgFromPromptOrBranch(prompt: string, branch: string | undefined
 
 function stepWorker(step: string | undefined): WorkerId {
   switch (step) {
-    case "scout":
-      return "scout";
     case "triage":
       return "triage";
-    case "upgrade":
-      return "upgrader";
-    case "test":
-      return "tester";
     case "fix":
     case "ci-fix":
     case "ci_fix":
     case "sonar-fix":
     case "sonar_fix":
       return "tirion";
+    case "upgrade":
+    case "test":
     case "draft-pr":
     case "draft_pr":
     case "gate":
     case "publish":
-      return "gatekeeper";
+      return "night-shift-item";
     case "report":
       return "reporter";
     default:
-      return "foreman";
+      return "night-shift";
   }
 }
 
@@ -571,11 +323,9 @@ interface ParsedResultFile {
 
 function readTirionResultFiles(stateDir: string, secrets: readonly string[]): ParsedResultFile[] {
   const dir = join(stateDir, "tirion-results");
-  const names = safeReaddir(dir).filter((f) => f.endsWith(".json"));
   const out: ParsedResultFile[] = [];
-  for (const name of names) {
-    const full = join(dir, name);
-    const parsed = readCachedFile<ParsedResultFile | undefined>(full, (raw, mtimeMs) => {
+  for (const name of safeReaddir(dir).filter((f) => f.endsWith(".json"))) {
+    const parsed = readCachedFile<ParsedResultFile | undefined>(join(dir, name), (raw, mtimeMs) => {
       try {
         const json = JSON.parse(raw) as {
           session_id?: string;
@@ -607,13 +357,6 @@ function readTirionResultFiles(stateDir: string, secrets: readonly string[]): Pa
     if (parsed) out.push(parsed);
   }
   return out.sort((a, b) => b.mtimeMs - a.mtimeMs);
-}
-
-interface ParsedSessionArtifacts {
-  session: TirionLabourSession;
-  messages: AgentMessage[];
-  toolCalls: ToolCallEvent[];
-  discoveredMcpTools: string[];
 }
 
 function unwrapTirionTool(
@@ -652,14 +395,18 @@ function summarizeToolTarget(tool: string, args: Record<string, unknown> | undef
   return oneLine(JSON.stringify(args), 100);
 }
 
+interface ParsedSessionArtifacts {
+  session: TirionLabourSession;
+  messages: AgentMessage[];
+  toolCalls: ToolCallEvent[];
+}
+
 function parseTirionHomeSession(
   sessDir: string,
   resultBySession: ReadonlyMap<string, ParsedResultFile>,
   secrets: readonly string[],
   isNightAlive: boolean
 ): ParsedSessionArtifacts | undefined {
-  const metaFile = join(sessDir, "metadata.json");
-  const eventsFile = join(sessDir, "events.jsonl");
   const meta = readJson<{
     session_id?: string;
     started_at_ms?: number;
@@ -672,7 +419,7 @@ function parseTirionHomeSession(
     first_user_task?: string;
     cost?: { estimated_usd_micros?: number };
     metrics?: { tool_calls?: number; tool_denials?: number };
-  }>(metaFile);
+  }>(join(sessDir, "metadata.json"));
 
   const sessionId = meta?.session_id ?? basename(sessDir);
   if (!sessionId.startsWith("sess_")) return undefined;
@@ -689,19 +436,17 @@ function parseTirionHomeSession(
 
   const parsedEvents = readCachedFile<{
     promptText: string;
-    thoughts: { at: string; text: string }[];
+    thoughts: string[];
     finalReply: string;
     finalAt?: string | undefined;
     toolCalls: ToolCallEvent[];
     denials: number;
-    mcpServers: string[];
-  }>(eventsFile, (raw) => {
+  }>(join(sessDir, "events.jsonl"), (raw) => {
     let promptText = "";
-    const thoughts: { at: string; text: string }[] = [];
+    const thoughts: string[] = [];
     let finalReply = "";
     let finalAt: string | undefined;
     let denials = 0;
-    const mcpServers: string[] = [];
     const callsById = new Map<string, ToolCallEvent>();
     const callOrder: ToolCallEvent[] = [];
 
@@ -718,14 +463,11 @@ function parseTirionHomeSession(
 
       if (ev.kind === "user_message" && !promptText) {
         promptText = typeof ev.summary === "string" ? ev.summary : "";
-      } else if (ev.kind === "mcp_catalog_changed") {
-        const servers = asRecord(payload["servers"]);
-        if (servers) mcpServers.push(...Object.keys(servers));
       } else if (ev.kind === "reasoning") {
         const inner = asRecord(payload["payload"]);
         const summaries = Array.isArray(inner?.["summary"]) ? (inner["summary"] as unknown[]) : [];
-        const joined = summaries.filter((s): s is string => typeof s === "string" && s.trim().length > 0).join("\n").trim();
-        if (joined) thoughts.push({ at, text: joined });
+        const joined = summaries.filter((s): s is string => typeof s === "string" && s.trim().length > 0).join(" ").trim();
+        if (joined) thoughts.push(joined);
       } else if (ev.kind === "tool_call") {
         const callId = typeof payload["call_id"] === "string" ? payload["call_id"] : `${sessionId}-${callOrder.length}`;
         if (callsById.has(callId)) continue;
@@ -734,7 +476,6 @@ function parseTirionHomeSession(
         const pres = asRecord(payload["presentation"]);
         const unwrapped = unwrapTirionTool(rawTool, args);
         const action = typeof pres?.["action"] === "string" ? pres["action"] : unwrapped.origin === "provided" ? "mcp" : "run";
-        const target = summarizeToolTarget(unwrapped.tool, unwrapped.innerArgs, pres);
         const entry: ToolCallEvent = {
           id: callId,
           at,
@@ -743,7 +484,7 @@ function parseTirionHomeSession(
           origin: unwrapped.origin,
           category: unwrapped.category,
           action,
-          target,
+          target: summarizeToolTarget(unwrapped.tool, unwrapped.innerArgs, pres),
           status: endedMs === undefined && isNightAlive ? "running" : "ok",
           itemPkg,
           sessionId,
@@ -752,8 +493,7 @@ function parseTirionHomeSession(
         callsById.set(callId, entry);
         callOrder.push(entry);
       } else if (ev.kind === "tool_completed") {
-        const callId = typeof payload["call_id"] === "string" ? payload["call_id"] : "";
-        const existing = callsById.get(callId);
+        const existing = callsById.get(typeof payload["call_id"] === "string" ? payload["call_id"] : "");
         if (existing) {
           const st = payload["status"];
           existing.status = st === "error" || st === "failed" ? "error" : st === "denied" ? "denied" : "ok";
@@ -761,8 +501,7 @@ function parseTirionHomeSession(
         }
       } else if (ev.kind === "tool_result") {
         const outObj = asRecord(payload["output"]);
-        const callId = typeof outObj?.["call_id"] === "string" ? outObj["call_id"] : "";
-        const existing = callsById.get(callId);
+        const existing = callsById.get(typeof outObj?.["call_id"] === "string" ? outObj["call_id"] : "");
         if (existing && typeof outObj?.["output"] === "string" && outObj["output"].trim()) {
           const preview = outObj["output"].slice(0, 700);
           existing.detail = existing.detail ? `${existing.detail}\n\n--- result ---\n${preview}` : preview;
@@ -798,15 +537,12 @@ function parseTirionHomeSession(
             });
           }
         }
-      } else if (ev.kind === "assistant_completed") {
-        if (typeof payload["text"] === "string" && payload["text"].trim()) {
-          finalReply = payload["text"].trim();
-          finalAt = at;
-        }
+      } else if (ev.kind === "assistant_completed" && typeof payload["text"] === "string" && payload["text"].trim()) {
+        finalReply = payload["text"].trim();
+        finalAt = at;
       }
     }
-
-    return { promptText, thoughts, finalReply, finalAt, toolCalls: callOrder, denials, mcpServers };
+    return { promptText, thoughts, finalReply, finalAt, toolCalls: callOrder, denials };
   });
 
   const cleanPrompt = rawPrompt || redact(parsedEvents?.promptText ?? "", secrets);
@@ -832,7 +568,7 @@ function parseTirionHomeSession(
   const builtinToolCalls = rawTools.filter((t) => t.origin === "builtin").length;
   const totalCalls = rawTools.length || matchedResult?.toolCalls || meta?.metrics?.tool_calls || 0;
   const denials = Math.max(parsedEvents?.denials ?? 0, matchedResult?.denials ?? 0, meta?.metrics?.tool_denials ?? 0);
-  const latestThoughtRaw = parsedEvents?.thoughts.at(-1)?.text;
+  const latestThoughtRaw = parsedEvents?.thoughts.at(-1);
   const latestThought = latestThoughtRaw ? redact(latestThoughtRaw, secrets) : undefined;
 
   const messages: AgentMessage[] = [];
@@ -847,24 +583,10 @@ function parseTirionHomeSession(
       itemPkg,
       summary:
         jobKind === "triage-read"
-          ? `Inspect ${itemPkg ?? "dependency"} reachability in ask mode (read-only)`
-          : `Repair ${itemPkg ?? "worktree"} (${jobKind}) in sandboxed build mode`,
+          ? `Inspect ${itemPkg ?? "dependency"} reachability (--mode ask)`
+          : `Repair ${itemPkg ?? "worktree"} (${jobKind}, --mode build)`,
       body: cleanPrompt.slice(0, 2400),
       meta: { model: meta?.model ?? FIXER_MODEL, status }
-    });
-  }
-  for (const [idx, thought] of (parsedEvents?.thoughts ?? []).slice(-3).entries()) {
-    const cleanThought = redact(thought.text, secrets);
-    messages.push({
-      id: `${sessionId}-thought-${idx}`,
-      at: thought.at,
-      from: "tirion",
-      to: "tirion",
-      channel: "thinking",
-      itemPkg,
-      summary: oneLine(cleanThought.replaceAll(/\*\*/g, ""), 150),
-      body: cleanThought.slice(0, 2000),
-      meta: { model: meta?.model ?? FIXER_MODEL }
     });
   }
   if (cleanReply) {
@@ -878,12 +600,7 @@ function parseTirionHomeSession(
       itemPkg,
       summary: oneLine(cleanReply, 160),
       body: cleanReply.slice(0, 2400),
-      meta: {
-        model: meta?.model ?? FIXER_MODEL,
-        costUsd,
-        durationMs: Math.max(0, lastMs - startedMs),
-        status
-      }
+      meta: { model: meta?.model ?? FIXER_MODEL, costUsd, durationMs: Math.max(0, lastMs - startedMs), status }
     });
   }
 
@@ -909,8 +626,7 @@ function parseTirionHomeSession(
       verdictExcerpt: oneLine(cleanReply || (status === "running" ? "Working in sandbox..." : `Session ${status}`), 180)
     },
     messages,
-    toolCalls: rawTools,
-    discoveredMcpTools: parsedEvents?.mcpServers ?? []
+    toolCalls: rawTools
   };
 }
 
@@ -939,7 +655,6 @@ function collectTirionArtifacts(stateDir: string, secrets: readonly string[], is
     }
   }
 
-  // Fallback for result files without a tirion-home session directory (e.g. lightweight fixtures)
   for (const r of results) {
     if (r.sessionId && seenSessions.has(r.sessionId)) continue;
     const sid = r.sessionId ?? r.file.replace(/\.json$/, "");
@@ -1002,7 +717,7 @@ function collectTirionArtifacts(stateDir: string, secrets: readonly string[], is
     toolCalls.push({
       id: `sup-${s.sessionId}`,
       at: s.startedAt,
-      worker: "foreman",
+      worker: "night-shift",
       tool: "omega_subagent_supervisor",
       origin: "builtin",
       category: "omega_builtin",
@@ -1030,16 +745,15 @@ interface RawTraceEvent {
 }
 
 function readOmegaTraceEvents(stateDir: string): RawTraceEvent[] {
-  const file = join(stateDir, "omega-traces.json");
   return (
-    readCachedFile<RawTraceEvent[]>(file, (raw) => {
+    readCachedFile<RawTraceEvent[]>(join(stateDir, "omega-traces.json"), (raw) => {
       try {
         const parsed = JSON.parse(raw) as unknown;
         if (Array.isArray(parsed)) return parsed as RawTraceEvent[];
         const rec = asRecord(parsed);
         if (Array.isArray(rec?.["events"])) return rec["events"] as RawTraceEvent[];
       } catch {
-        // Fallback if read mid-append: parse line-by-line JSON objects
+        // Fallback when read mid-append
       }
       const recovered: RawTraceEvent[] = [];
       for (const line of raw.split("\n")) {
@@ -1061,7 +775,9 @@ function agentWorkerFromId(rawId: unknown): WorkerId {
   if (id.includes("triage")) return "triage";
   if (id.includes("maintainer")) return "maintainer";
   if (id.includes("reporter")) return "reporter";
-  return "foreman";
+  if (id.includes("item")) return "night-shift-item";
+  if (id.includes("tirion")) return "tirion";
+  return "night-shift";
 }
 
 function parseOmegaTraceArtifacts(stateDir: string, secrets: readonly string[], isNightAlive: boolean) {
@@ -1078,18 +794,16 @@ function parseOmegaTraceArtifacts(stateDir: string, secrets: readonly string[], 
     const runId = String(ev.runId ?? ev.traceId ?? `run_${idx}`);
 
     if (ev.kind === "run.started") {
-      const worker = agentWorkerFromId(data["agentId"] ?? data["agentName"]);
-      runAgentByRunId.set(runId, worker);
+      runAgentByRunId.set(runId, agentWorkerFromId(data["agentId"] ?? data["agentName"]));
     } else if (ev.kind === "tool.started") {
       const rawName = String(data["name"] ?? "tool");
       const normName = rawName.replaceAll("-", "_");
       const callId = String(data["callId"] ?? ev.id ?? `omega_tool_${idx}`);
       const isHandoff = normName === "omega_handoff";
-      const worker = isHandoff ? "triage" : stepWorker(normName);
       const entry: ToolCallEvent = {
         id: callId,
         at,
-        worker,
+        worker: isHandoff ? "triage" : stepWorker(normName),
         tool: normName,
         origin: isHandoff ? "builtin" : "provided",
         category: isHandoff ? "omega_builtin" : "omega_workflow",
@@ -1100,12 +814,11 @@ function parseOmegaTraceArtifacts(stateDir: string, secrets: readonly string[], 
       openTools.set(callId, entry);
       toolCalls.push(entry);
     } else if (ev.kind === "tool.finished") {
-      const callId = String(data["callId"] ?? "");
-      const existing = openTools.get(callId);
+      const existing = openTools.get(String(data["callId"] ?? ""));
       if (existing) {
         existing.status = data["ok"] === false ? "error" : "ok";
         if (typeof data["durationMs"] === "number") existing.durationMs = data["durationMs"];
-        openTools.delete(callId);
+        openTools.delete(String(data["callId"] ?? ""));
       }
     } else if (ev.kind === "model.requested") {
       const worker = runAgentByRunId.get(runId) ?? "triage";
@@ -1114,18 +827,15 @@ function parseOmegaTraceArtifacts(stateDir: string, secrets: readonly string[], 
       openModels.set(`${runId}:${turn}`, { at, worker, model, turn });
     } else if (ev.kind === "model.responded") {
       const turn = typeof data["turn"] === "number" ? data["turn"] : 0;
-      const key = `${runId}:${turn}`;
-      const req = openModels.get(key);
+      const req = openModels.get(`${runId}:${turn}`);
       const worker = req?.worker ?? runAgentByRunId.get(runId) ?? "triage";
       const model = String(data["responseModel"] ?? req?.model ?? AGENT_MODEL);
       const usage = asRecord(data["usage"]);
       const inTok = typeof usage?.["inputTokens"] === "number" ? usage["inputTokens"] : 0;
       const outTok = typeof usage?.["outputTokens"] === "number" ? usage["outputTokens"] : 0;
       const totalTok = typeof usage?.["totalTokens"] === "number" ? usage["totalTokens"] : inTok + outTok;
-      const dur =
-        req?.at && at ? Math.max(0, Date.parse(at) - Date.parse(req.at)) : undefined;
+      const dur = req?.at && at ? Math.max(0, Date.parse(at) - Date.parse(req.at)) : undefined;
       const hasHandoff = data["hasHandoff"] === true;
-      const truncated = data["outputTruncated"] === true;
 
       toolCalls.push({
         id: String(ev.id ?? `llm_${runId}_${turn}`),
@@ -1140,34 +850,39 @@ function parseOmegaTraceArtifacts(stateDir: string, secrets: readonly string[], 
         durationMs: dur
       });
 
-      messages.push({
-        id: `msg_llm_${ev.id ?? idx}`,
-        at,
-        from: worker,
-        to: hasHandoff ? "maintainer" : "foreman",
-        channel: hasHandoff ? "handoff" : "model",
-        summary: hasHandoff
-          ? `${worker} invoked omega_handoff to Maintainer via ${model}`
-          : `${worker} completed ${model} turn #${turn + 1} (${inTok} in / ${outTok} out tokens${truncated ? ", retrying limit" : ""})`,
-        meta: { model, tokens: totalTok, durationMs: dur, status: truncated ? "truncated" : "ok" }
-      });
+      const toWorker: WorkerId = hasHandoff ? "maintainer" : worker === "reporter" ? "maintainer" : "night-shift-item";
+      if (worker !== toWorker) {
+        messages.push({
+          id: `msg_llm_${ev.id ?? idx}`,
+          at,
+          from: worker,
+          to: toWorker,
+          channel: hasHandoff ? "handoff" : "model",
+          summary: hasHandoff
+            ? `omega_handoff escalated to Maintainer via ${model}`
+            : `${model} turn #${turn + 1} (${inTok} in / ${outTok} out tokens)`,
+          meta: { model, tokens: totalTok, durationMs: dur, status: "ok" }
+        });
+      }
     } else if (ev.kind === "agent.message.sent" || ev.kind === "agent.task.delegated") {
       const from = agentWorkerFromId(data["fromAgentId"] ?? data["sender"]);
       const to = agentWorkerFromId(data["toAgentId"] ?? data["recipient"] ?? "maintainer");
       const text = redact(String(data["summary"] ?? data["reason"] ?? ev.kind), secrets);
-      messages.push({
-        id: String(ev.id ?? `a2a_${idx}`),
-        at,
-        from,
-        to,
-        channel: "handoff",
-        summary: oneLine(text, 160),
-        body: text
-      });
+      if (from !== to) {
+        messages.push({
+          id: String(ev.id ?? `a2a_${idx}`),
+          at,
+          from,
+          to,
+          channel: "handoff",
+          summary: oneLine(text, 160),
+          body: text
+        });
+      }
     }
   }
 
-  return { messages, toolCalls, totalTraceEvents: events.length };
+  return { messages, toolCalls };
 }
 
 function toIso(ts: string | undefined, fallbackIso: string): string {
@@ -1207,9 +922,8 @@ interface ParkedHandoffNote {
 
 function readParkedHandoffs(stateDir: string, secrets: readonly string[]): ParkedHandoffNote[] {
   const dir = join(stateDir, "triage");
-  const names = safeReaddir(dir).filter((f) => f.startsWith("parked-") && f.endsWith(".json"));
   const notes: ParkedHandoffNote[] = [];
-  for (const name of names) {
+  for (const name of safeReaddir(dir).filter((f) => f.startsWith("parked-") && f.endsWith(".json"))) {
     const full = join(dir, name);
     const data = readJson<{ handoff?: string }>(full);
     if (!data?.handoff) continue;
@@ -1219,10 +933,9 @@ function readParkedHandoffs(stateDir: string, secrets: readonly string[]): Parke
     } catch {
       // keep fallback
     }
-    const pkg = name.slice("parked-".length, -".json".length);
     notes.push({
       file: name,
-      pkg,
+      pkg: name.slice("parked-".length, -".json".length),
       at: new Date(mtime).toISOString(),
       handoff: redact(data.handoff, secrets)
     });
@@ -1236,236 +949,109 @@ function deriveLogArtifacts(
   handoffNotes: readonly ParkedHandoffNote[],
   spendEntries: readonly SpendEntry[],
   fallbackIso: string
-): { messages: AgentMessage[]; fallbackTools: ToolCallEvent[]; riskyHandoffs: number } {
+): { messages: AgentMessage[]; fallbackTools: ToolCallEvent[]; riskyHandoffs: number; resumes: number } {
   const messages: AgentMessage[] = [];
   const fallbackTools: ToolCallEvent[] = [];
   let riskyHandoffs = handoffNotes.length;
+  let resumes = 0;
   const seenHandoffText = new Set<string>();
+
+  const pushWorkflowTool = (id: string, at: string, worker: WorkerId, tool: string, target: string, status: "ok" | "error" = "ok", itemPkg?: string) => {
+    if (!hasOmegaWorkflowToolSpans) {
+      fallbackTools.push({ id, at, worker, tool, origin: "provided", category: "omega_workflow", action: "workflow", target, status, itemPkg });
+    }
+  };
 
   for (const [idx, ev] of events.entries()) {
     const at = toIso(ev.at, fallbackIso);
     const pkg = ev.item?.pkg;
 
     if (ev.kind === "START" && ev.message === "new night") {
-      messages.push({
-        id: `log-start-${idx}`,
-        at,
-        from: "foreman",
-        to: "scout",
-        channel: "workflow",
-        summary: "New night shift opened: harvest vulnerable and outdated packages"
-      });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push(
-          {
-            id: `fb-scout-${idx}`,
-            at,
-            worker: "scout",
-            tool: "scout",
-            origin: "provided",
-            category: "omega_workflow",
-            action: "workflow",
-            target: "npm/pnpm audit + outdated + ls",
-            status: "ok"
-          },
-          {
-            id: `fb-drain-${idx}`,
-            at,
-            worker: "foreman",
-            tool: "drain",
-            origin: "provided",
-            category: "omega_workflow",
-            action: "workflow",
-            target: "queue drain supervisor",
-            status: "ok"
-          }
-        );
-      }
+      pushWorkflowTool(`fb-scout-${idx}`, at, "night-shift", "scout", "audit + outdated + dependency tree");
+      pushWorkflowTool(`fb-drain-${idx}`, at, "night-shift", "drain", "atomic queue drain");
     } else if (ev.kind === "RESUME") {
-      messages.push({
-        id: `log-resume-${idx}`,
-        at,
-        from: "foreman",
-        to: "foreman",
-        channel: "workflow",
-        summary: `Crash recovery: ${ev.message}`,
-        body: ev.message
-      });
+      resumes += 1;
     } else if (ev.kind === "START" && ev.message === "triage" && pkg) {
       messages.push({
         id: `log-triage-req-${idx}`,
         at,
-        from: "foreman",
+        from: "night-shift",
         to: "triage",
         channel: "workflow",
         itemPkg: pkg,
-        summary: `Dispatch item ${ev.item?.index}/${ev.item?.total}: triage ${pkg} (${ev.item?.from} -> ${ev.item?.to})`
+        summary: `Triage ${pkg} (${ev.item?.from} -> ${ev.item?.to})`
       });
     } else if (ev.kind === "STEP" && ev.step === "triage") {
       messages.push({
         id: `log-triage-out-${idx}`,
         at,
         from: "triage",
-        to: "upgrader",
+        to: "night-shift-item",
         channel: "verdict",
         itemPkg: pkg,
         summary: oneLine(ev.message, 160),
         body: ev.message
       });
     } else if (ev.kind === "STEP" && ev.step === "upgrade") {
-      messages.push({
-        id: `log-upgrade-${idx}`,
-        at,
-        from: "upgrader",
-        to: "tester",
-        channel: "workflow",
-        itemPkg: pkg,
-        summary: `Planted worktree branch: ${ev.message}`
-      });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-upgrade-${idx}`,
-          at,
-          worker: "upgrader",
-          tool: "upgrade",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"} (${ev.message})`,
-          status: "ok",
-          itemPkg: pkg
-        });
-      }
+      pushWorkflowTool(`fb-upgrade-${idx}`, at, "night-shift-item", "upgrade", `${pkg ?? "item"} (${ev.message})`, "ok", pkg);
     } else if (ev.kind === "STEP" && ev.step === "test") {
       const passed = ev.message.startsWith("PASS");
-      messages.push({
-        id: `log-test-${idx}`,
-        at,
-        from: "tester",
-        to: passed ? "gatekeeper" : "tirion",
-        channel: "workflow",
-        itemPkg: pkg,
-        summary: `Baseline test bench: ${ev.message}`
-      });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-test-${idx}`,
+      pushWorkflowTool(`fb-test-${idx}`, at, "night-shift-item", "test", `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`, passed ? "ok" : "error", pkg);
+      if (!passed) {
+        messages.push({
+          id: `log-test-fail-${idx}`,
           at,
-          worker: "tester",
-          tool: "test",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`,
-          status: passed ? "ok" : "error",
-          itemPkg: pkg
+          from: "night-shift-item",
+          to: "tirion",
+          channel: "workflow",
+          itemPkg: pkg,
+          summary: `Baseline regression on ${pkg ?? "item"}: ${oneLine(ev.message, 130)}`
         });
       }
     } else if (ev.kind === "STEP" && (ev.step === "fix" || ev.step === "ci-fix" || ev.step === "sonar-fix")) {
       const toolName = ev.step.replace("-", "_");
+      pushWorkflowTool(`fb-${toolName}-${idx}`, at, "tirion", toolName, `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`, ev.message.startsWith("no fix") ? "error" : "ok", pkg);
       messages.push({
         id: `log-fix-${idx}`,
         at,
         from: "tirion",
-        to: ev.step === "fix" ? "tester" : "gatekeeper",
+        to: "night-shift-item",
         channel: "verdict",
         itemPkg: pkg,
         summary: `${ev.step}: ${ev.message}`
       });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-${toolName}-${idx}`,
-          at,
-          worker: "tirion",
-          tool: toolName,
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`,
-          status: ev.message.startsWith("no fix") ? "error" : "ok",
-          itemPkg: pkg
-        });
-      }
     } else if (ev.kind === "STEP" && ev.step === "draft-pr") {
-      messages.push({
-        id: `log-pr-${idx}`,
-        at,
-        from: "gatekeeper",
-        to: "gatekeeper",
-        channel: "gate",
-        itemPkg: pkg,
-        summary: `Opened draft pull request: ${ev.message}`
-      });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-draft-pr-${idx}`,
-          at,
-          worker: "gatekeeper",
-          tool: "draft_pr",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"}: ${ev.message}`,
-          status: "ok",
-          itemPkg: pkg
-        });
-      }
+      pushWorkflowTool(`fb-draft-pr-${idx}`, at, "night-shift-item", "draft_pr", `${pkg ?? "item"}: ${ev.message}`, "ok", pkg);
     } else if (ev.kind === "STEP" && ev.step === "gate") {
-      const failedCi = ev.message.includes("CI failure");
-      const failedSonar = ev.message.includes("SonarQube ERROR");
-      const nextTo: WorkerId = failedCi || failedSonar ? "tirion" : "gatekeeper";
-      messages.push({
-        id: `log-gate-${idx}`,
-        at,
-        from: "gatekeeper",
-        to: nextTo,
-        channel: "gate",
-        itemPkg: pkg,
-        summary: oneLine(ev.message, 160),
-        body: ev.message
-      });
-      if (!hasOmegaWorkflowToolSpans && !ev.message.startsWith("waiting")) {
-        fallbackTools.push({
-          id: `fb-gate-${idx}`,
+      const failed = ev.message.includes("CI failure") || ev.message.includes("SonarQube ERROR");
+      if (!ev.message.startsWith("waiting")) {
+        pushWorkflowTool(`fb-gate-${idx}`, at, "night-shift-item", "gate", `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`, failed ? "error" : "ok", pkg);
+      }
+      if (failed) {
+        messages.push({
+          id: `log-gate-${idx}`,
           at,
-          worker: "gatekeeper",
-          tool: "gate",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`,
-          status: failedCi || failedSonar ? "error" : "ok",
-          itemPkg: pkg
+          from: "night-shift-item",
+          to: "tirion",
+          channel: "gate",
+          itemPkg: pkg,
+          summary: oneLine(ev.message, 160)
         });
       }
     } else if (ev.kind === "STEP" && ev.step === "item") {
+      pushWorkflowTool(`fb-publish-${idx}`, at, "night-shift-item", "publish", `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`, "ok", pkg);
       messages.push({
         id: `log-publish-${idx}`,
         at,
-        from: "gatekeeper",
-        to: "foreman",
+        from: "night-shift-item",
+        to: "maintainer",
         channel: "gate",
         itemPkg: pkg,
         summary: oneLine(ev.message, 160),
         body: ev.message
       });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-publish-${idx}`,
-          at,
-          worker: "gatekeeper",
-          tool: "publish",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: `${pkg ?? "item"}: ${oneLine(ev.message, 90)}`,
-          status: "ok",
-          itemPkg: pkg
-        });
-      }
     } else if (ev.kind === "PARK") {
-      const isHandoff = /Triage handed it to a person|needs a person/i.test(ev.message);
-      if (isHandoff) {
+      if (/Triage handed it to a person|needs a person/i.test(ev.message)) {
         seenHandoffText.add(ev.message);
         if (handoffNotes.length === 0) riskyHandoffs += 1;
         messages.push({
@@ -1491,11 +1077,13 @@ function deriveLogArtifacts(
           itemPkg: pkg
         });
       } else {
+        const fromWorker = stepWorker(ev.step);
+        const toWorker: WorkerId = fromWorker === "night-shift" ? "maintainer" : "night-shift";
         messages.push({
           id: `log-park-${idx}`,
           at,
-          from: stepWorker(ev.step),
-          to: "foreman",
+          from: fromWorker,
+          to: toWorker,
           channel: "workflow",
           itemPkg: pkg,
           summary: oneLine(ev.message, 160),
@@ -1503,27 +1091,15 @@ function deriveLogArtifacts(
         });
       }
     } else if (ev.kind === "END" && !ev.item) {
+      pushWorkflowTool(`fb-report-${idx}`, at, "reporter", "report", ev.message);
       messages.push({
         id: `log-night-end-${idx}`,
         at,
-        from: "foreman",
+        from: "night-shift",
         to: "reporter",
         channel: "workflow",
         summary: `Shift complete: ${ev.message}`
       });
-      if (!hasOmegaWorkflowToolSpans) {
-        fallbackTools.push({
-          id: `fb-report-${idx}`,
-          at,
-          worker: "reporter",
-          tool: "report",
-          origin: "provided",
-          category: "omega_workflow",
-          action: "workflow",
-          target: ev.message,
-          status: "ok"
-        });
-      }
     }
   }
 
@@ -1557,7 +1133,7 @@ function deriveLogArtifacts(
     fallbackTools.push({
       id: `ledger-${idx}-${entry.itemId}`,
       at: toIso(entry.at, fallbackIso),
-      worker: "foreman",
+      worker: "tirion",
       tool: "omega_spend_ledger",
       origin: "builtin",
       category: "omega_builtin",
@@ -1568,15 +1144,14 @@ function deriveLogArtifacts(
     });
   }
 
-  return { messages, fallbackTools, riskyHandoffs };
+  return { messages, fallbackTools, riskyHandoffs, resumes };
 }
 
 function buildToolInventory(cwd: string, stateDir: string, toolCalls: readonly ToolCallEvent[]): ToolInventoryItem[] {
   const mcpSeeds = discoverProvidedMcpTools(cwd, stateDir);
   const map = new Map<string, ToolInventoryItem>();
 
-  const seedAll = [...PROVIDED_OMEGA_TOOLS, ...mcpSeeds, ...BUILTIN_TOOL_SEEDS];
-  for (const seed of seedAll) {
+  for (const seed of [...PROVIDED_OMEGA_TOOLS, ...mcpSeeds, ...BUILTIN_TOOL_SEEDS]) {
     map.set(seed.name, {
       name: seed.name,
       label: seed.label,
@@ -1611,7 +1186,7 @@ function buildToolInventory(cwd: string, stateDir: string, toolCalls: readonly T
         server,
         description: isMcp
           ? `Provided ${server ?? "MCP"} tool invoked during headless session.`
-          : `Native ${call.worker} built-in tool invoked autonomously during execution.`,
+          : `Built-in ${call.worker} tool invoked during execution.`,
         used: false,
         calls: 0,
         successes: 0,
@@ -1681,106 +1256,154 @@ function buildWorkers(options: {
   sessions: readonly TirionLabourSession[];
   messages: readonly AgentMessage[];
   toolCalls: readonly ToolCallEvent[];
-  spendEntries: readonly SpendEntry[];
-  riskyHandoffs: number;
+  counts: FarmProjectSnapshot["counts"];
+  parkedQueueCount: number;
+  spend: FarmProjectSnapshot["spend"];
+  resumes: number;
   hasReport: boolean;
 }): FarmWorker[] {
-  const { status, activeItem, activeCommands, sessions, messages, toolCalls, spendEntries, riskyHandoffs, hasReport } = options;
-  const activeWorkerId =
-    status === "running" && activeItem ? stepWorker(activeItem.activeStep) : undefined;
+  const { status, activeItem, activeCommands, sessions, messages, toolCalls, counts, parkedQueueCount, spend, resumes, hasReport } = options;
+  const activeWorkerId = status === "running" && activeItem ? stepWorker(activeItem.activeStep) : undefined;
   const runningTirion = sessions.find((s) => s.status === "running");
+  const suspects = counts.queued + parkedQueueCount;
+  const needsTotal = counts.needsHuman + counts.riskyHandoffs;
+  const spentText = `$${spend.totalUsd.toFixed(2)} of $${spend.capNightUsd.toFixed(2)}`;
 
-  const agentSpend = spendEntries.filter((e) => e.source === "agent").reduce((acc, e) => acc + e.usd, 0);
-  const tirionSpend = spendEntries.filter((e) => e.source === "tirion").reduce((acc, e) => acc + e.usd, 0);
-
-  return WORKER_BLUEPRINTS.map((bp) => {
+  return CREW_BLUEPRINTS.map((bp) => {
     const sent = messages.filter((m) => m.from === bp.id && m.to !== bp.id);
     const recv = messages.filter((m) => m.to === bp.id && m.from !== bp.id);
     const myTools = toolCalls.filter((t) => t.worker === bp.id);
-    const lastSent = sent[0];
     const lastTool = myTools[0];
 
     let state: WorkerState = "resting";
-    let currentTask = bp.idleTask;
-    let speech = bp.idleSpeech;
+    let prop: FriendProp = bp.defaultProp;
     let currentTool = lastTool?.tool;
     let currentToolOrigin = lastTool?.origin;
+    let currentTask: string;
+    let speech: string;
 
-    if (status === "running") {
-      if (bp.id === "foreman") {
+    if (bp.id === "night-shift") {
+      if (status === "interrupted") {
+        state = "alert";
+        prop = "plug";
+        currentTask = "Interrupted; atomic checkpoints ready to resume";
+        speech = "Someone pulled the plug! Ready to resume and skip what was already done.";
+      } else if (status === "running") {
         state = "communicating";
-        currentTask = activeItem
-          ? `Supervising ${activeItem.name} (${activeItem.activeStep})`
-          : "Coordinating night workflow checkpoints";
-        speech = activeItem
-          ? `Keep ${activeItem.name} moving through ${activeItem.activeStep}!`
-          : "Dispatching next crate down the lane.";
-      } else if (bp.id === "tirion" && (runningTirion || activeWorkerId === "tirion")) {
+        prop = resumes > 0 ? "plug" : "guitar";
+        currentTask = activeItem ? `Draining ${activeItem.name} (${activeItem.activeStep})` : "Running night-shift workflow";
+        speech =
+          resumes > 0
+            ? `Someone pulled the plug ${resumes} time(s). We came back and skipped what was already done.`
+            : `I wrote a song about your ${counts.queued} package(s). It's called "Smelly Dependency".`;
+      } else {
+        prop = resumes > 0 ? "plug" : "guitar";
+        currentTask = counts.queued > 0 ? `${counts.queued} queued package(s)` : "Waiting for night run";
+        speech =
+          resumes > 0
+            ? `Someone pulled the plug ${resumes} time(s). Checkpoints kept every finished step.`
+            : counts.queued > 0
+              ? `I wrote a song about your ${counts.queued} package(s). It's called "Smelly Dependency".`
+              : "No packages on tonight's setlist yet.";
+      }
+    } else if (bp.id === "triage") {
+      if (activeWorkerId === "triage" && activeItem) {
         state = "toiling";
+        currentTask = `Triaging ${activeItem.name} (${activeItem.from} -> ${activeItem.to})`;
+        speech = `Checking if ${activeItem.name} actually ships and runs. That's a BIG difference!`;
+      } else {
+        currentTask = suspects > 0 ? `${suspects} suspect(s) triaged` : "Waiting for Scout queue";
+        speech =
+          counts.parked > 0
+            ? `${counts.parked} parked tonight. WE WERE ON A BREAK!`
+            : suspects > 0
+              ? `${suspects} suspect(s) on the board. Reachability makes a BIG difference!`
+              : "No suspects tonight. I'm almost disappointed.";
+      }
+    } else if (bp.id === "maintainer") {
+      if (needsTotal > 0) {
+        state = "alert";
+        currentTask = `${needsTotal} item(s) waiting for human signature`;
+        speech = `Wait. Did anyone merge anything? ${needsTotal} waiting for human approval.`;
+      } else if (counts.ready > 0) {
+        currentTask = `${counts.ready} verified PR(s) ready to review`;
+        speech = `${counts.ready} upgrade(s) ready to merge. Before coffee, even.`;
+      } else {
+        currentTask = "Human approval gate (never auto-merges)";
+        speech = "Wait. Did anyone merge anything?";
+      }
+    } else if (bp.id === "night-shift-item") {
+      if (activeWorkerId === "night-shift-item" && activeItem) {
+        state = activeItem.activeStep === "gate" ? "waiting" : "toiling";
+        currentTask = `${activeItem.activeStep} on ${activeItem.name} (${activeItem.from} -> ${activeItem.to})`;
+        if (activeCommands[0]) {
+          speech = `Running ${activeCommands[0].command} (pid ${activeCommands[0].pid}) — rules control the fun!`;
+        } else if (state === "waiting") {
+          speech = `Checking CI & SonarQube for ${activeItem.name}${activeItem.prNumber ? ` PR #${activeItem.prNumber}` : ""}...`;
+        } else {
+          speech = `Running ${activeItem.activeStep} on ${activeItem.name}. Not one smudge!`;
+        }
+      } else {
+        prop = counts.ready > 0 ? "spray" : "papers";
+        currentTask = counts.ready > 0 ? `${counts.ready} PR(s) passed CI & SonarQube` : "8-step item & quality gate workflow";
+        speech =
+          counts.ready > 0
+            ? `${counts.ready} pull request(s) passed the gate. Not one smudge!`
+            : `${counts.queued} package(s) on the list. Rules control the fun!`;
+      }
+    } else if (bp.id === "tirion") {
+      if (status === "running" && (runningTirion || activeWorkerId === "tirion")) {
+        state = "toiling";
+        prop = "laptop";
         const activeCall = myTools.find((t) => t.status === "running") ?? lastTool;
         currentTool = activeCall?.tool ?? "shell";
         currentToolOrigin = activeCall?.origin ?? "builtin";
         currentTask = runningTirion
-          ? `${runningTirion.jobKind} on ${runningTirion.itemPkg ?? "worktree"} (${runningTirion.mode} mode)`
-          : `Forging fix for ${activeItem?.name ?? "package"}`;
+          ? `${runningTirion.jobKind} on ${runningTirion.itemPkg ?? "worktree"} (--mode ${runningTirion.mode})`
+          : `Patching ${activeItem?.name ?? "package"}`;
         speech =
           runningTirion?.latestThought ??
-          (activeCall ? `Swinging ${activeCall.tool}: ${oneLine(activeCall.target, 70)}` : "Hammering out a clean patch!");
-      } else if (bp.id === activeWorkerId && activeItem) {
-        state = bp.id === "gatekeeper" && activeItem.activeStep === "gate" ? "waiting" : "toiling";
-        currentTask = `${activeItem.activeStep} on ${activeItem.name} (${activeItem.from} -> ${activeItem.to})`;
+          (activeCall ? `${activeCall.tool}: ${oneLine(activeCall.target, 64)}` : `${spentText} spent. Patching in sandbox!`);
+      } else {
+        currentTask = `${sessions.length} Tirion session(s) · ${spentText}`;
+        speech = `${spentText} spent. Joey doesn't share budget!`;
+      }
+    } else {
+      if (activeWorkerId === "reporter") {
+        state = "toiling";
+        currentTask = "Writing morning handover report";
+        speech = "Writing the handover report through the 4-gate firewall.";
+      } else if (hasReport) {
+        currentTask = "Morning handover report & comic delivered";
         speech =
-          state === "waiting"
-            ? `Polling CI & SonarQube for ${activeItem.name}${activeItem.prNumber ? ` PR #${activeItem.prNumber}` : ""}...`
-            : `Working ${activeItem.name} at ${bp.station}!`;
-        if (activeCommands[0] && (bp.id === "upgrader" || bp.id === "tester" || bp.id === "scout")) {
-          speech = `Running ${activeCommands[0].command} (pid ${activeCommands[0].pid})`;
-        }
-      }
-    } else if (status === "interrupted" && bp.id === "foreman") {
-      state = "alert";
-      currentTask = "Shift interrupted; ready to resume from last atomic checkpoint";
-      speech = "Power cut! Ready to resume without duplicate PRs.";
-    }
-
-    if (bp.id === "maintainer" && riskyHandoffs > 0 && state === "resting") {
-      state = "alert";
-      currentTask = `Holding ${riskyHandoffs} risky upgrade handoff(s) for human signature`;
-      speech = `${riskyHandoffs} risky upgrade(s) parked safely at my gate.`;
-    }
-
-    if (state === "resting" && (lastSent || lastTool)) {
-      currentTask = lastSent ? lastSent.summary : `${lastTool?.tool}: ${lastTool?.target ?? ""}`;
-      if (bp.id === "reporter" && hasReport) {
-        speech = "Morning edition printed and delivered!";
-      } else if (lastSent) {
-        speech = oneLine(lastSent.summary, 84);
+          needsTotal > 0
+            ? `NO! ${needsTotal} need your signature. We're going to bed.`
+            : counts.ready > 0
+              ? `NO! ${counts.ready} ready for you. We're going to bed.`
+              : "NO! Nothing to sign. We're going to bed.";
+      } else {
+        prop = "laptop";
+        currentTask = "Waiting for shift completion";
+        speech = `Could this night BE any busier? ${counts.ready + counts.needsHuman + counts.parked} item(s) handled so far.`;
       }
     }
 
-    const costUsd =
-      bp.id === "tirion"
-        ? tirionSpend
-        : bp.id === "triage"
-          ? agentSpend * 0.8
-          : bp.id === "reporter"
-            ? agentSpend * 0.2
-            : 0;
+    const costUsd = bp.id === "tirion" ? spend.tirionUsd : bp.id === "triage" || bp.id === "reporter" ? spend.agentUsd : 0;
 
     return {
       id: bp.id,
+      friend: bp.friend,
       name: bp.name,
-      roleTitle: bp.roleTitle,
-      station: bp.station,
+      omegaRole: bp.omegaRole,
       kind: bp.kind,
       model: bp.model,
+      prop,
       state,
       currentTask,
       currentTool,
       currentToolOrigin,
       speech,
       stats: {
-        tasksHandled: Math.max(sent.length, myTools.filter((t) => t.category === "omega_workflow").length),
         messagesSent: sent.length,
         messagesReceived: recv.length,
         toolCalls: myTools.length,
@@ -1790,10 +1413,7 @@ function buildWorkers(options: {
   });
 }
 
-/**
- * Builds a complete, strictly read-only snapshot of every target project's Omega workers,
- * inter-agent message passing, and provided vs built-in tool usage.
- */
+/** Builds a read-only Friends × real Omega Crew snapshot for one or all configured target repositories. */
 export function buildFarmSnapshot(options: {
   cwd?: string;
   env?: Env;
@@ -1805,10 +1425,9 @@ export function buildFarmSnapshot(options: {
   const projects: FarmProjectSnapshot[] = [];
 
   for (const name of discoverConfigs(cwd)) {
-    const full = join(cwd, name);
     let cfg;
     try {
-      cfg = loadConfig(full, env);
+      cfg = loadConfig(join(cwd, name), env);
     } catch {
       continue;
     }
@@ -1840,12 +1459,11 @@ export function buildFarmSnapshot(options: {
     const logEvents = night ? readEvents(join(runsDir, night.date, "events.jsonl")) : [];
     const lastItemEvent = [...logEvents].reverse().find((e) => e.item?.pkg === runningItem?.name);
     const doneSteps = runningItem?.done ?? [];
-    const activeStep =
-      runningItem
-        ? lastItemEvent?.kind === "START" && lastItemEvent.message === "triage"
-          ? "triage"
-          : (STEPS.find((s) => !doneSteps.includes(s)) ?? "publish")
-        : undefined;
+    const activeStep = runningItem
+      ? lastItemEvent?.kind === "START" && lastItemEvent.message === "triage"
+        ? "triage"
+        : (STEPS.find((s) => !doneSteps.includes(s)) ?? "publish")
+      : undefined;
 
     const spendEntries = night
       ? (readJson<{ entries: SpendEntry[] }>(join(stateDir, `budget-${night.date}.json`))?.entries ?? [])
@@ -1863,9 +1481,9 @@ export function buildFarmSnapshot(options: {
     const allToolCalls = [...tirion.toolCalls, ...omega.toolCalls, ...logDerived.fallbackTools].sort(
       (a, b) => timeMs(b.at) - timeMs(a.at)
     );
-    const allMessages = [...tirion.messages, ...omega.messages, ...logDerived.messages].sort(
-      (a, b) => timeMs(b.at) - timeMs(a.at)
-    );
+    const allMessages = [...tirion.messages, ...omega.messages, ...logDerived.messages]
+      .filter((m) => m.from !== m.to)
+      .sort((a, b) => timeMs(b.at) - timeMs(a.at));
 
     const toolInventory = buildToolInventory(cwd, stateDir, allToolCalls);
     const providedItems = toolInventory.filter((t) => t.origin === "provided");
@@ -1892,6 +1510,21 @@ export function buildFarmSnapshot(options: {
       (queue?.parked ?? []).filter((p) => p.shipped && p.severity !== undefined).length
     );
 
+    const counts: FarmProjectSnapshot["counts"] = {
+      queued: queue?.items.length ?? 0,
+      ready: savedItems.filter((s) => s.status === "ready").length,
+      needsHuman: savedItems.filter((s) => s.status === "needs_human").length,
+      parked: savedItems.filter((s) => s.status === "parked").length,
+      running: savedItems.filter((s) => s.status === "running").length,
+      riskyHandoffs: riskyCount
+    };
+    const spend: FarmProjectSnapshot["spend"] = {
+      totalUsd: tirionUsd + agentUsd,
+      capNightUsd: cfg.budgets.maxNightUsd,
+      agentUsd,
+      tirionUsd
+    };
+
     const workers = buildWorkers({
       status,
       activeItem: activeItemObj,
@@ -1899,8 +1532,10 @@ export function buildFarmSnapshot(options: {
       sessions: tirion.sessions,
       messages: allMessages,
       toolCalls: allToolCalls,
-      spendEntries,
-      riskyHandoffs: riskyCount,
+      counts,
+      parkedQueueCount: queue?.parked.length ?? 0,
+      spend,
+      resumes: logDerived.resumes,
       hasReport
     });
 
@@ -1916,20 +1551,8 @@ export function buildFarmSnapshot(options: {
       pid: isRunning ? pid : undefined,
       activeCommands,
       activeItem: activeItemObj,
-      counts: {
-        queued: queue?.items.length ?? 0,
-        ready: savedItems.filter((s) => s.status === "ready").length,
-        needsHuman: savedItems.filter((s) => s.status === "needs_human").length,
-        parked: savedItems.filter((s) => s.status === "parked").length,
-        running: savedItems.filter((s) => s.status === "running").length,
-        riskyHandoffs: riskyCount
-      },
-      spend: {
-        totalUsd: tirionUsd + agentUsd,
-        capNightUsd: cfg.budgets.maxNightUsd,
-        agentUsd,
-        tirionUsd
-      },
+      counts,
+      spend,
       toolSummary: {
         providedTotal: providedItems.length,
         providedUsed: providedItems.filter((t) => t.used).length,
@@ -1941,10 +1564,10 @@ export function buildFarmSnapshot(options: {
       },
       workers,
       edges,
-      messages: allMessages.slice(0, 220),
+      messages: allMessages.slice(0, 160),
       toolInventory,
-      toolCalls: allToolCalls.slice(0, 260),
-      labourSessions: tirion.sessions.slice(0, 32)
+      toolCalls: allToolCalls.slice(0, 200),
+      labourSessions: tirion.sessions.slice(0, 24)
     });
   }
 
@@ -1954,7 +1577,3 @@ export function buildFarmSnapshot(options: {
     projects
   };
 }
-
-
-
-

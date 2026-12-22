@@ -152,12 +152,29 @@ describe("Future AGI tracing, Omega Studio entries & Mission Control dashboard",
       expect(html).toContain("<title>Vampire Agents</title>");
       expect(html).toContain("<span>Vampire Agents</span>");
       expect(html).toContain('data-view="pipeline">Queue</button>');
+      expect(html).toContain('data-view="crew">Central Perk Crew</button>');
       expect(html).toContain("Tirion &amp; Omega");
       expect(html).toContain('data-view="logs">Log</button>');
       // The shared Doodle theme: light, with the skill's tokens and fonts
       expect(html).toContain("color-scheme:light");
       expect(html).toContain("--color-primary:#49B6E5");
       expect(html).toContain("family=Delius+Swash+Caps");
+
+      const crewRouteRes = await fetch(`${srv.url}/crew`);
+      expect(crewRouteRes.status).toBe(200);
+      expect(await crewRouteRes.text()).toContain("Central Perk &middot; Real Omega Crew");
+
+      const farmApiRes = await fetch(`${srv.url}/api/farm`);
+      expect(farmApiRes.status).toBe(200);
+      const farmJson = (await farmApiRes.json()) as { projects: { workers: { friend: string; id: string }[] }[] };
+      expect(farmJson.projects[0]?.workers.map((w) => w.friend)).toEqual([
+        "phoebe",
+        "ross",
+        "rachel",
+        "monica",
+        "joey",
+        "chandler"
+      ]);
 
       const apiRes = await fetch(`${srv.url}/api/dashboard`);
       const apiJson = (await apiRes.json()) as { projects: { repo: string }[] };
