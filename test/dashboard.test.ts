@@ -162,7 +162,19 @@ describe("Future AGI tracing, Omega Studio entries & Mission Control dashboard",
 
       const crewRouteRes = await fetch(`${srv.url}/crew`);
       expect(crewRouteRes.status).toBe(200);
-      expect(await crewRouteRes.text()).toContain("Central Perk &middot; Real Omega Crew");
+      const crewHtml = await crewRouteRes.text();
+      expect(crewHtml).toContain("Central Perk &middot; Real Omega Crew");
+      expect(crewHtml).toContain("Live Watch");
+      expect(crewHtml).toContain("Replay Shift");
+
+      // Verify live dashboard SSE stream pushes immediate JSON snapshot
+      const sseAbort = new AbortController();
+      const dashSse = await fetch(`${srv.url}/api/dashboard/stream`, { signal: sseAbort.signal });
+      expect(dashSse.status).toBe(200);
+      expect(dashSse.headers.get("content-type")).toContain("text/event-stream");
+      const firstDashChunk = await dashSse.body!.getReader().read();
+      expect(new TextDecoder().decode(firstDashChunk.value)).toContain("TirthNandha/express-nightshift");
+      sseAbort.abort();
 
       const farmApiRes = await fetch(`${srv.url}/api/farm`);
       expect(farmApiRes.status).toBe(200);

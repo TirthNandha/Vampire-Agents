@@ -362,11 +362,21 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     log.write({ kind: "STEP", item, step: "item", message: "ready: PR #5 passed CI and the quality gate" });
     log.write({ kind: "PARK", message: "express 4.17.1: Triage handed it to a person, approval needed: major upgrade" });
     log.write({ kind: "PARK", item, step: "upgrade", message: "parked: nothing to change" });
+    log.write({ kind: "RETRY", item, step: "fix", message: "retrying transient failure" });
+    log.write({ kind: "BUDGET-STOP", message: "night cap reached" });
+    log.write({ kind: "END", item, message: "ready, spent $0.12 on this item" });
     log.write({ kind: "END", message: "night finished: 1 items, $0.12 spent" });
 
     const snap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
     const proj = snap.projects[0]!;
     expect(proj.status).toBe("interrupted");
+    // Whole-log timeline retains every chronological log event for Replay mode + packet transfer routes
+    expect(proj.timeline.length).toBeGreaterThanOrEqual(16);
+    expect(proj.timeline[0]).toMatchObject({ logKind: "START", from: "night-shift", to: "triage" });
+    expect(proj.timeline.some((f) => f.logKind === "RESUME" && f.from === "night-shift" && f.to === "night-shift-item")).toBe(true);
+    expect(proj.timeline.some((f) => f.logKind === "BUDGET-STOP" && f.from === "tirion" && f.to === "night-shift")).toBe(true);
+    expect(proj.timeline.some((f) => f.logKind === "RETRY" && f.to === "tirion")).toBe(true);
+    expect(proj.timeline.at(-1)).toMatchObject({ logKind: "END", from: "night-shift", to: "reporter" });
     const phoebe = proj.workers.find((w) => w.id === "night-shift")!;
     expect(phoebe.state).toBe("alert");
     expect(phoebe.speech).toContain("Someone pulled the plug");
@@ -380,6 +390,10 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     const html = farmHtml();
     expect(html).toContain("<title>Vampire Agents</title>");
     expect(html).toContain("Central Perk Crew");
+    expect(html).toContain("Live Watch");
+    expect(html).toContain("Replay Shift");
+    expect(html).toContain("crew-replay-bar");
+    expect(html).toContain("animateMotion");
     expect(html).toContain("--color-primary:#49B6E5");
 
     const srv = await startFarmServer({ cwd: dir, env: {}, port: 0, alive: () => false, streamIntervalMs: 5000 });

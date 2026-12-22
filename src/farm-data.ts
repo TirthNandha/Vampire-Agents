@@ -141,6 +141,22 @@ export interface TirionLabourSession {
   verdictExcerpt: string;
 }
 
+export interface CrewLogFrame {
+  id: string;
+  at: string;
+  source: "log" | "omega" | "tirion";
+  logKind: string;
+  from: WorkerId;
+  to?: WorkerId | undefined;
+  channel: MessageChannel;
+  itemPkg?: string | undefined;
+  step?: string | undefined;
+  tool?: string | undefined;
+  toolOrigin?: ToolOrigin | undefined;
+  rawLog: string;
+  summary: string;
+}
+
 export interface FarmProjectSnapshot {
   configFile: string;
   repo: string;
@@ -193,6 +209,7 @@ export interface FarmProjectSnapshot {
   toolInventory: ToolInventoryItem[];
   toolCalls: ToolCallEvent[];
   labourSessions: TirionLabourSession[];
+  timeline: CrewLogFrame[];
 }
 
 export interface FarmSnapshot {
@@ -1147,6 +1164,242 @@ function deriveLogArtifacts(
   return { messages, fallbackTools, riskyHandoffs, resumes };
 }
 
+function formatRawLogLine(ev: LogEvent, at: string): string {
+  const hhmmss = at.slice(11, 19);
+  const pkg = ev.item?.pkg ? ` ${ev.item.pkg}` : "";
+  const step = ev.step ? ` [${ev.step}]` : "";
+  return `${hhmmss} ${ev.kind}${pkg}${step} ${ev.message}`;
+}
+
+function buildWholeLogTimeline(options: {
+  logEvents: readonly LogEvent[];
+  tirionMessages: readonly AgentMessage[];
+  tirionTools: readonly ToolCallEvent[];
+  omegaMessages: readonly AgentMessage[];
+  handoffNotes: readonly ParkedHandoffNote[];
+  hasReport: boolean;
+  fallbackIso: string;
+}): CrewLogFrame[] {
+  const { logEvents, tirionMessages, tirionTools, omegaMessages, handoffNotes, hasReport, fallbackIso } = options;
+  const frames: (CrewLogFrame & { _ord: number })[] = [];
+  let ord = 0;
+  const seenHandoffText = new Set<string>();
+
+  for (const [idx, ev] of logEvents.entries()) {
+    const at = toIso(ev.at, fallbackIso);
+    const pkg = ev.item?.pkg;
+    const rawLog = formatRawLogLine(ev, at);
+    let from: WorkerId = stepWorker(ev.step);
+    let to: WorkerId | undefined;
+    let channel: MessageChannel = "workflow";
+    let tool: string | undefined;
+    let toolOrigin: ToolOrigin | undefined;
+    let summary = ev.message;
+
+    if (ev.kind === "START" && ev.message === "new night") {
+      from = "night-shift";
+      to = "triage";
+      tool = "scout";
+      toolOrigin = "provided";
+      summary = "Night shift opened: Scout built the ranked dependency queue";
+    } else if (ev.kind === "RESUME") {
+      from = "night-shift";
+      to = "night-shift-item";
+      tool = "drain";
+      toolOrigin = "provided";
+      summary = `Resumed from checkpoint: ${ev.message}`;
+    } else if (ev.kind === "START" && ev.message === "triage") {
+      from = "night-shift";
+      to = "triage";
+      summary = `Dispatch ${pkg ?? "package"} (${ev.item?.from ?? ""} -> ${ev.item?.to ?? ""}) for reachability triage`;
+    } else if (ev.kind === "STEP" && ev.step === "triage") {
+      from = "triage";
+      to = "night-shift-item";
+      channel = "verdict";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "upgrade") {
+      from = "night-shift-item";
+      tool = "upgrade";
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "test") {
+      from = "night-shift-item";
+      const passed = ev.message.startsWith("PASS");
+      if (!passed) to = "tirion";
+      tool = "test";
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && (ev.step === "fix" || ev.step === "ci-fix" || ev.step === "sonar-fix")) {
+      from = "tirion";
+      to = "night-shift-item";
+      channel = "verdict";
+      tool = ev.step.replace("-", "_");
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg} ` : ""}${ev.step}: ${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "draft-pr") {
+      from = "night-shift-item";
+      to = "maintainer";
+      channel = "gate";
+      tool = "draft_pr";
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "gate") {
+      from = "night-shift-item";
+      const failed = ev.message.includes("CI failure") || ev.message.includes("SonarQube ERROR");
+      if (failed) to = "tirion";
+      else if (!ev.message.startsWith("waiting")) to = "maintainer";
+      channel = "gate";
+      tool = "gate";
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "item") {
+      from = "night-shift-item";
+      to = "maintainer";
+      channel = "gate";
+      tool = "publish";
+      toolOrigin = "provided";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "STEP" && ev.step === "report") {
+      from = "reporter";
+      to = "maintainer";
+      tool = "report";
+      toolOrigin = "provided";
+      summary = `Morning handover report: ${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "PARK") {
+      if (/Triage handed it to a person|needs a person/i.test(ev.message)) {
+        seenHandoffText.add(ev.message);
+        from = "triage";
+        to = "maintainer";
+        channel = "handoff";
+        tool = "omega_handoff";
+        toolOrigin = "builtin";
+      } else {
+        from = stepWorker(ev.step);
+        to = from === "night-shift" ? "maintainer" : "night-shift";
+      }
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "BUDGET-STOP") {
+      from = "tirion";
+      to = "night-shift";
+      tool = "omega_spend_ledger";
+      toolOrigin = "builtin";
+      summary = oneLine(ev.message, 140);
+    } else if (ev.kind === "RETRY") {
+      from = stepWorker(ev.step);
+      to = "tirion";
+      summary = `${pkg ? `${pkg}: ` : ""}${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "END" && ev.item) {
+      from = "night-shift-item";
+      to = "night-shift";
+      summary = `${pkg}: ${oneLine(ev.message, 140)}`;
+    } else if (ev.kind === "END") {
+      from = "night-shift";
+      to = "reporter";
+      tool = "report";
+      toolOrigin = "provided";
+      summary = `Shift complete: ${oneLine(ev.message, 140)}`;
+    }
+
+    frames.push({
+      id: `tl-log-${idx}`,
+      at,
+      source: "log",
+      logKind: ev.kind,
+      from,
+      to,
+      channel,
+      itemPkg: pkg,
+      step: ev.step,
+      tool,
+      toolOrigin,
+      rawLog,
+      summary,
+      _ord: ord++
+    });
+  }
+
+  for (const m of [...tirionMessages, ...omegaMessages]) {
+    frames.push({
+      id: `tl-msg-${m.id}`,
+      at: m.at,
+      source: m.id.startsWith("msg_llm_") || m.id.startsWith("a2a_") ? "omega" : "tirion",
+      logKind: m.channel.toUpperCase(),
+      from: m.from,
+      to: m.to,
+      channel: m.channel,
+      itemPkg: m.itemPkg,
+      rawLog: `${m.at.slice(11, 19)} ${m.channel.toUpperCase()} ${m.from} -> ${m.to} ${m.summary}`,
+      summary: m.summary,
+      _ord: ord++
+    });
+  }
+
+  for (const tc of tirionTools) {
+    if (tc.tool === "omega_subagent_supervisor") continue;
+    frames.push({
+      id: `tl-tool-${tc.id}`,
+      at: tc.at,
+      source: "tirion",
+      logKind: "TOOL",
+      from: tc.worker,
+      channel: "workflow",
+      itemPkg: tc.itemPkg,
+      tool: tc.tool,
+      toolOrigin: tc.origin,
+      rawLog: `${tc.at.slice(11, 19)} TOOL [${tc.origin.toUpperCase()}] ${tc.tool} ${tc.target}`,
+      summary: `${tc.tool}: ${oneLine(tc.target, 120)}`,
+      _ord: ord++
+    });
+  }
+
+  for (const note of handoffNotes) {
+    if ([...seenHandoffText].some((t) => t.includes(note.handoff.slice(0, 32)))) continue;
+    frames.push({
+      id: `tl-handoff-${note.file}`,
+      at: note.at,
+      source: "omega",
+      logKind: "HANDOFF",
+      from: "triage",
+      to: "maintainer",
+      channel: "handoff",
+      itemPkg: note.pkg,
+      tool: "omega_handoff",
+      toolOrigin: "builtin",
+      rawLog: `${note.at.slice(11, 19)} HANDOFF ${note.pkg} triage -> maintainer ${oneLine(note.handoff, 120)}`,
+      summary: `Approval required (${note.pkg}): ${oneLine(note.handoff, 130)}`,
+      _ord: ord++
+    });
+  }
+
+  frames.sort((a, b) => {
+    const dt = timeMs(a.at) - timeMs(b.at);
+    return dt !== 0 ? dt : a._ord - b._ord;
+  });
+
+  if (hasReport && frames.length > 0) {
+    const lastAt = frames.at(-1)!.at;
+    frames.push({
+      id: "tl-report-delivered",
+      at: lastAt,
+      source: "log",
+      logKind: "REPORT",
+      from: "reporter",
+      to: "maintainer",
+      channel: "verdict",
+      tool: "report",
+      toolOrigin: "provided",
+      rawLog: `${lastAt.slice(11, 19)} REPORT reporter -> maintainer Morning handover report & Friends comic delivered`,
+      summary: "Morning handover report & Friends comic delivered for review",
+      _ord: ord
+    });
+  }
+
+  return frames.map(({ _ord: _unused, ...rest }) => {
+    void _unused;
+    return rest;
+  });
+}
+
 function buildToolInventory(cwd: string, stateDir: string, toolCalls: readonly ToolCallEvent[]): ToolInventoryItem[] {
   const mcpSeeds = discoverProvidedMcpTools(cwd, stateDir);
   const map = new Map<string, ToolInventoryItem>();
@@ -1456,7 +1709,13 @@ export function buildFarmSnapshot(options: {
     const savedItems: ItemState[] = (queue?.items ?? []).flatMap((q) => savedState(stateDir, q.id) ?? []);
     const runningItem = savedItems.find((s) => s.status === "running");
 
-    const logEvents = night ? readEvents(join(runsDir, night.date, "events.jsonl")) : [];
+    const logDate =
+      night?.date ??
+      safeReaddir(runsDir)
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && existsSync(join(runsDir, d, "events.jsonl")))
+        .sort()
+        .at(-1);
+    const logEvents = logDate ? readEvents(join(runsDir, logDate, "events.jsonl")) : [];
     const lastItemEvent = [...logEvents].reverse().find((e) => e.item?.pkg === runningItem?.name);
     const doneSteps = runningItem?.done ?? [];
     const activeStep = runningItem
@@ -1503,7 +1762,16 @@ export function buildFarmSnapshot(options: {
           }
         : undefined;
 
-    const hasReport = night ? existsSync(join(runsDir, night.date, "morning-report.html")) : false;
+    const hasReport = logDate ? existsSync(join(runsDir, logDate, "morning-report.html")) : false;
+    const timeline = buildWholeLogTimeline({
+      logEvents,
+      tirionMessages: tirion.messages,
+      tirionTools: tirion.toolCalls,
+      omegaMessages: omega.messages,
+      handoffNotes,
+      hasReport,
+      fallbackIso: nowIso
+    });
     const edges = summarizeEdges(allMessages);
     const riskyCount = Math.max(
       logDerived.riskyHandoffs,
@@ -1567,7 +1835,8 @@ export function buildFarmSnapshot(options: {
       messages: allMessages.slice(0, 160),
       toolInventory,
       toolCalls: allToolCalls.slice(0, 200),
-      labourSessions: tirion.sessions.slice(0, 24)
+      labourSessions: tirion.sessions.slice(0, 24),
+      timeline
     });
   }
 

@@ -1,7 +1,8 @@
 /**
  * Clean Friends × real Omega Crew tab embedded directly into the main Vampire Agents dashboard
  * (src/dashboard.ts). Preserves 100% of the existing Doodle UI & design tokens while drawing the
- * six Friends characters from src/report/friends.ts as the six real Omega runtime entities.
+ * six Friends characters from src/report/friends.ts as the six real Omega runtime entities, with
+ * live SSE log tracking, whole-log Replay mode, and real SVG packet-transfer animations.
  */
 
 export const CREW_CSS = `
@@ -10,7 +11,7 @@ export const CREW_CSS = `
   .friend-node{cursor:pointer}
   .friend-node:hover .friend-ring{stroke:var(--color-primary);stroke-width:2.4}
   .friend-node.selected .friend-ring{stroke:var(--color-secondary);stroke-width:2.8;stroke-dasharray:none}
-  .trail-active{stroke-dasharray:6 5;animation:perk-march 1s linear infinite}
+  .trail-active{stroke-dasharray:6 5;animation:perk-march .9s linear infinite}
   @keyframes perk-march{to{stroke-dashoffset:-22}}
   .origin-tag{display:inline-flex;align-items:center;padding:0 var(--space-8);border-radius:var(--radius-pill);font:var(--text-14)/1.6 var(--font-mono);border:1.5px solid var(--color-line);white-space:nowrap}
   .origin-tag.provided{background:var(--color-success-soft);border-color:var(--color-success);color:var(--color-success-text)}
@@ -18,15 +19,54 @@ export const CREW_CSS = `
   .crew-table td.reason{overflow-wrap:anywhere;word-break:break-word;max-width:420px}
   .agent-cell strong{display:block;color:var(--color-secondary);background:none}
   .agent-cell code{font-size:12px;color:var(--color-muted)}
+  .btn.active-mode{background:var(--color-success-soft);border-color:var(--color-success);color:var(--color-success-text)}
+  .live-bar,.replay-bar{display:grid;gap:var(--space-8);padding:var(--space-12) var(--space-16);margin-bottom:var(--space-16);background:var(--color-wash);border:1.5px dashed var(--color-line);border-radius:var(--radius-doodle)}
+  .replay-bar{border-color:var(--color-ink)}
+  .live-bar-row,.replay-controls{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);flex-wrap:wrap}
+  .replay-slider{flex:1;min-width:180px;accent-color:var(--color-secondary)}
+  .log-readout{font:13px/1.5 var(--font-mono);color:var(--color-secondary);overflow-wrap:anywhere}
+  .log-readout .raw{display:block;color:var(--color-muted);font-size:12px;margin-top:2px}
 `;
 
 export const CREW_VIEW_HTML = `
     <div id="view-crew" class="hidden">
       <div class="card" style="margin-bottom:var(--space-24)">
         <div class="card-head">
-          <h2 class="card-title">Central Perk &middot; Real Omega Crew</h2>
-          <span class="muted">Click any Friend to inspect their Omega role, tools &amp; handoffs</span>
+          <div>
+            <h2 class="card-title">Central Perk &middot; Real Omega Crew</h2>
+            <span class="muted">Click any Friend to inspect their Omega role, tools &amp; handoffs &middot; <kbd>Space</kbd> replay/pause</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn active-mode" id="crew-live-btn">&#9679; Live Watch</button>
+            <button type="button" class="btn" id="crew-replay-btn">&#9654; Replay Shift</button>
+          </div>
         </div>
+
+        <div id="crew-live-bar" class="live-bar">
+          <div class="live-bar-row">
+            <div class="row" style="align-items:center">
+              <span id="crew-live-badge" class="badge">live logs</span>
+              <span id="crew-live-summary" class="log-readout"></span>
+            </div>
+            <span id="crew-live-total" class="muted nowrap"></span>
+          </div>
+          <code id="crew-live-raw" class="muted" style="font-size:12px;overflow-wrap:anywhere"></code>
+        </div>
+
+        <div id="crew-replay-bar" class="replay-bar hidden">
+          <div class="replay-controls">
+            <div class="row">
+              <button type="button" class="btn" id="rp-prev" title="Previous log step">&larr;</button>
+              <button type="button" class="btn primary" id="rp-play">Pause</button>
+              <button type="button" class="btn" id="rp-next" title="Next log step">&rarr;</button>
+              <button type="button" class="btn" id="rp-speed">1&times;</button>
+            </div>
+            <input type="range" id="rp-slider" class="replay-slider" min="0" max="0" value="0" aria-label="Replay whole night logs">
+            <span id="rp-caption" class="muted nowrap">Step 0 / 0</span>
+          </div>
+          <div id="rp-summary" class="log-readout"></div>
+        </div>
+
         <div id="crew-stage-box" class="perk-stage"></div>
         <div id="crew-inspector" class="hidden" style="margin-top:var(--space-16);padding-top:var(--space-16);border-top:1.5px dashed var(--color-line)"></div>
       </div>
@@ -76,7 +116,6 @@ const FRIEND_HAIR = {
   joey: { color: "#231A15", top: "M-15,-3 L-14,-12 L-9,-10 L-7,-19 L-2,-13 L2,-21 L5,-13 L10,-18 L11,-10 L15,-12 L15,-3 Q0,-10 -15,-3Z" }
 };
 
-// Symmetric 3x2 grid with a dedicated open Central Perk lounge corridor (y = 232..332)
 const FRIEND_POS = {
   "night-shift":      { x: 190, y: 98,  row: 0 },
   "triage":           { x: 540, y: 98,  row: 0 },
@@ -143,7 +182,7 @@ function drawFriendSvg(w, selected, suspects) {
   const hair = FRIEND_HAIR[w.friend] || FRIEND_HAIR.ross;
   const active = w.state === "toiling" || w.state === "communicating";
   const ringStroke = w.state === "toiling" ? "#16A34A" : w.state === "communicating" ? "#49B6E5" : w.state === "alert" || w.state === "waiting" ? "#D97706" : "#CBD5E1";
-  const ringFill = w.state === "toiling" ? "#DCFCE7" : w.state === "alert" || w.state === "waiting" ? "#FEF3C7" : "#F7F9FB";
+  const ringFill = w.state === "toiling" ? "#DCFCE7" : w.state === "communicating" ? "#E8F6FC" : w.state === "alert" || w.state === "waiting" ? "#FEF3C7" : "#F7F9FB";
   const mouth = w.state === "alert"
     ? '<path d="M-4,8 Q0,4 4,8" fill="none" stroke="#1F2937" stroke-width="1.6"/>'
     : w.friend === "chandler"
@@ -158,10 +197,16 @@ function drawFriendSvg(w, selected, suspects) {
   const tspans = lines.length === 1
     ? '<tspan x="0" y="-45">' + esc(lines[0]) + '</tspan>'
     : '<tspan x="0" y="-53">' + esc(lines[0]) + '</tspan><tspan x="0" y="-37">' + esc(lines[1]) + '</tspan>';
+  const activeToolChip = active && w.currentTool
+    ? '<g transform="translate(0 83)">' +
+        '<rect x="-56" y="-8" width="112" height="16" rx="8" fill="' + (w.currentToolOrigin === "provided" ? "#DCFCE7" : "#E8F6FC") + '" stroke="' + (w.currentToolOrigin === "provided" ? "#16A34A" : "#263D5B") + '" stroke-width="1.3"/>' +
+        '<text x="0" y="3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#111827">' +
+        esc((w.currentToolOrigin === "provided" ? "[P] " : "[B] ") + String(w.currentTool).slice(0, 14)) + '</text>' +
+      '</g>'
+    : '';
 
   return '<g class="friend-node ' + (selected ? "selected" : "") + '" transform="translate(' + pos.x + ' ' + pos.y + ')" data-crew-worker="' + esc(w.id) + '" role="button" tabindex="0" aria-label="' + esc(w.name + " (" + w.id + ")") + '">' +
-    '<!-- Grounded floor pad beneath feet -->' +
-    '<ellipse class="friend-ring" cx="0" cy="76" rx="54" ry="11" fill="' + ringFill + '" stroke="' + ringStroke + '" stroke-width="' + (active ? "2.4" : "1.6") + '" stroke-dasharray="' + (active ? "none" : "5 4") + '"/>' +
+    '<ellipse class="friend-ring" cx="0" cy="76" rx="54" ry="11" fill="' + ringFill + '" stroke="' + ringStroke + '" stroke-width="' + (active ? "2.5" : "1.6") + '" stroke-dasharray="' + (active ? "none" : "5 4") + '"/>' +
     (hair.back ? '<path d="' + hair.back + '" fill="' + hair.color + '" fill-opacity=".88"/>' : '') +
     '<g stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M0,15 L0,50 M0,50 L-10,76 l-6,0 M0,50 L10,76 l6,0" fill="none"/>' +
@@ -174,10 +219,9 @@ function drawFriendSvg(w, selected, suspects) {
     '<path d="M1,1 q2,2.5 0,4.5" fill="none" stroke="#1F2937" stroke-width="1.3"/>' +
     mouth +
     '<g transform="' + propTx + '">' + friendPropSvg(w.prop, suspects) + '</g>' +
-    '<!-- Clear non-overlapping name & Omega entity caption below pad -->' +
-    '<text x="0" y="104" text-anchor="middle" font-family="Delius Swash Caps, Delius, sans-serif" font-size="15" fill="#263D5B">' + esc(w.name) + '</text>' +
-    '<text x="0" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#4B5563">' + esc(w.id) + '</text>' +
-    '<!-- Wrapped 2-line speech bubble strictly above hair -->' +
+    activeToolChip +
+    '<text x="0" y="106" text-anchor="middle" font-family="Delius Swash Caps, Delius, sans-serif" font-size="15" fill="#263D5B">' + esc(w.name) + '</text>' +
+    '<text x="0" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#4B5563">' + esc(w.id) + '</text>' +
     '<rect x="-148" y="-71" width="296" height="44" rx="10" fill="#FFFFFF" stroke="#263D5B" stroke-width="1.5"/>' +
     '<path d="M-5,-27 L0,-20 L5,-27" fill="#FFFFFF" stroke="#263D5B" stroke-width="1.5"/>' +
     '<path d="M-4.2,-27 H4.2" stroke="#FFFFFF" stroke-width="2"/>' +
@@ -188,9 +232,7 @@ function drawFriendSvg(w, selected, suspects) {
 function edgeCurve(fromId, toId) {
   const a = FRIEND_POS[fromId];
   const b = FRIEND_POS[toId];
-  if (!a || !b) return "";
-  // Anchor top row from bottom of their label (y+126) and bottom row from top of their bubble (y-76),
-  // or side-to-side along the open lounge corridor so lines never cross faces or speech text.
+  if (!a || !b || fromId === toId) return "";
   if (a.row === 0 && b.row === 0) {
     const ay = a.y + 128;
     const by = b.y + 128;
@@ -213,23 +255,177 @@ function edgeCurve(fromId, toId) {
     : "M" + a.x + "," + by + " Q" + cx + ",284 " + b.x + "," + ty;
 }
 
+function packetTransferSvg(pathD, channel, tagText, durSec, repeat) {
+  if (!pathD) return "";
+  const fill = channel === "handoff" ? "#FEF3C7" : (channel === "verdict" || channel === "gate") ? "#DCFCE7" : "#E8F6FC";
+  const stroke = channel === "handoff" ? "#D97706" : (channel === "verdict" || channel === "gate") ? "#16A34A" : "#263D5B";
+  const tag = String(tagText || channel || "LOG").slice(0, 12).toUpperCase();
+  return '<g class="flying-packet">' +
+    '<rect x="-13" y="-9" width="26" height="18" rx="3.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8"/>' +
+    '<path d="M-12,-8 L0,2 L12,-8" fill="none" stroke="' + stroke + '" stroke-width="1.5"/>' +
+    '<rect x="-26" y="-25" width="52" height="13" rx="6.5" fill="#FFFFFF" stroke="' + stroke + '" stroke-width="1.2"/>' +
+    '<text x="0" y="-15.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#111827">' + esc(tag) + '</text>' +
+    '<animateMotion dur="' + durSec + 's" repeatCount="' + repeat + '" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.25 0.1 0.25 1" path="' + pathD + '"/>' +
+  '</g>';
+}
+
+function getCrewTimeline(crew) {
+  return Array.isArray(crew?.timeline) ? crew.timeline : [];
+}
+
+function stopCrewReplayTimer() {
+  if (S.replayTimer) {
+    clearInterval(S.replayTimer);
+    S.replayTimer = null;
+  }
+  S.replayPlaying = false;
+}
+
+function startCrewReplayTimer() {
+  stopCrewReplayTimer();
+  const p = currentProject();
+  const frames = getCrewTimeline(p?.crew);
+  if (!frames.length) return;
+  S.replayPlaying = true;
+  S.replayTimer = setInterval(() => {
+    const cur = currentProject();
+    const list = getCrewTimeline(cur?.crew);
+    if (!list.length) { stopCrewReplayTimer(); renderCrew(cur); return; }
+    S.replayIndex = S.replayIndex >= list.length - 1 ? 0 : S.replayIndex + 1;
+    renderCrew(cur);
+  }, Math.max(320, Math.round(1350 / S.replaySpeed)));
+}
+
+function setCrewMode(mode) {
+  S.crewMode = mode;
+  S._stageSig = null;
+  document.getElementById("crew-live-btn").classList.toggle("active-mode", mode === "live");
+  document.getElementById("crew-replay-btn").classList.toggle("active-mode", mode === "replay");
+  document.getElementById("crew-live-bar").classList.toggle("hidden", mode !== "live");
+  document.getElementById("crew-replay-bar").classList.toggle("hidden", mode !== "replay");
+  if (mode === "replay") {
+    S.replayIndex = 0;
+    startCrewReplayTimer();
+  } else {
+    stopCrewReplayTimer();
+  }
+  renderCrew(currentProject());
+}
+
 function renderCrew(p) {
-  const crew = p.crew;
+  const crew = p?.crew;
   if (!crew) return;
-  const leadKey = S.crewEdge || (crew.edges[0] ? crew.edges[0].from + "->" + crew.edges[0].to : "");
-  const trails = crew.edges.slice(0, 7).map((ed) => {
-    const k = ed.from + "->" + ed.to;
-    if (S.crewEdge && S.crewEdge !== k) return "";
-    const d = edgeCurve(ed.from, ed.to);
+
+  const timeline = getCrewTimeline(crew);
+  const latestLog = timeline.length ? timeline[timeline.length - 1] : null;
+  const isReplay = S.crewMode === "replay";
+
+  // Track genuine newly-arrived live log lines so Live Watch triggers a real packet burst on arrival
+  if (!S._liveTailByCfg) S._liveTailByCfg = {};
+  const prevTail = S._liveTailByCfg[p.configFile];
+  if (latestLog) {
+    if (prevTail && prevTail !== latestLog.id) {
+      S._liveBurstUntil = Date.now() + 2400;
+      S._liveBurstId = latestLog.id;
+      setTimeout(() => { if (S.crewMode === "live" && S.view === "crew") renderCrew(currentProject()); }, 2500);
+    }
+    S._liveTailByCfg[p.configFile] = latestLog.id;
+  }
+  const hasLiveBurst = Boolean(S._liveBurstUntil && Date.now() < S._liveBurstUntil);
+  const isLiveActive = p.status === "running" || hasLiveBurst;
+
+  if (!isReplay) {
+    const liveBadge = document.getElementById("crew-live-badge");
+    liveBadge.className = "badge " + (p.status === "running" ? "ok" : p.status === "interrupted" ? "warn" : "");
+    liveBadge.textContent = p.status === "running" ? "live stream · active" : ("live watch · " + p.status);
+    document.getElementById("crew-live-total").textContent = timeline.length + " log steps recorded";
+    if (latestLog) {
+      const routeTxt = (FRIEND_NAMES[latestLog.from] || latestLog.from) + (latestLog.to ? " → " + (FRIEND_NAMES[latestLog.to] || latestLog.to) : "");
+      document.getElementById("crew-live-summary").textContent = routeTxt + " — " + latestLog.summary;
+      document.getElementById("crew-live-raw").textContent = latestLog.rawLog;
+    } else {
+      document.getElementById("crew-live-summary").textContent = "Waiting for live run logs in " + p.runsDir + "/";
+      document.getElementById("crew-live-raw").textContent = "";
+    }
+  } else {
+    const maxIdx = Math.max(0, timeline.length - 1);
+    const clamped = Math.min(S.replayIndex, maxIdx);
+    const frame = timeline.length ? timeline[clamped] : null;
+    const slider = document.getElementById("rp-slider");
+    slider.max = String(maxIdx);
+    slider.value = String(clamped);
+    document.getElementById("rp-play").textContent = S.replayPlaying ? "Pause" : "Play";
+    document.getElementById("rp-speed").textContent = S.replaySpeed + "×";
+    document.getElementById("rp-caption").textContent = timeline.length
+      ? ("Step " + (clamped + 1) + " / " + timeline.length + (frame?.at ? " · " + frame.at.slice(11, 19) : ""))
+      : "0 steps";
+    document.getElementById("rp-summary").innerHTML = frame
+      ? (esc((FRIEND_NAMES[frame.from] || frame.from) + (frame.to ? " → " + (FRIEND_NAMES[frame.to] || frame.to) : "") + ": " + frame.summary) +
+         '<span class="raw">' + esc(frame.rawLog) + '</span>')
+      : "No recorded night logs for this target yet.";
+  }
+
+  const activeFrame = isReplay
+    ? (timeline.length ? timeline[Math.min(S.replayIndex, timeline.length - 1)] : null)
+    : (isLiveActive ? latestLog : null);
+
+  const packetPath = activeFrame?.to && activeFrame.to !== activeFrame.from
+    ? edgeCurve(activeFrame.from, activeFrame.to)
+    : "";
+  const activeEdgeKey = activeFrame?.to && activeFrame.to !== activeFrame.from
+    ? (activeFrame.from + "->" + activeFrame.to)
+    : (S.crewEdge || (crew.edges[0] ? crew.edges[0].from + "->" + crew.edges[0].to : ""));
+
+  const routePairs = new Map();
+  for (const ed of crew.edges.slice(0, 7)) routePairs.set(ed.from + "->" + ed.to, ed.channels);
+  if (activeFrame?.to && activeFrame.to !== activeFrame.from) {
+    const k = activeFrame.from + "->" + activeFrame.to;
+    if (!routePairs.has(k)) routePairs.set(k, [activeFrame.channel]);
+  }
+
+  const trails = [...routePairs.entries()].map(([k, channels]) => {
+    if (S.crewEdge && S.crewEdge !== k && !isReplay) return "";
+    const parts = k.split("->");
+    const d = edgeCurve(parts[0], parts[1]);
     if (!d) return "";
-    const hot = k === leadKey;
-    const stroke = ed.channels.includes("handoff") ? "#D97706" : hot ? "#49B6E5" : "#D1D5DB";
-    return '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + (hot ? "2.3" : "1.5") + '" stroke-dasharray="6 5" class="' + (hot ? "trail-active" : "") + '" opacity="' + (hot ? "0.95" : "0.65") + '"/>';
+    const hot = k === activeEdgeKey;
+    const stroke = channels.includes("handoff") ? "#D97706" : hot ? "#49B6E5" : "#D1D5DB";
+    const animCls = hot && (isReplay || isLiveActive) ? "trail-active" : "";
+    return '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + (hot ? "2.4" : "1.5") + '" stroke-dasharray="6 5" class="' + animCls + '" opacity="' + (hot ? "0.96" : "0.52") + '"/>';
   }).join("");
+
+  const packetDur = isReplay ? Math.max(0.28, +(1.15 / S.replaySpeed).toFixed(2)) : 1.7;
+  const packetRepeat = isReplay ? "1" : (p.status === "running" ? "indefinite" : "1");
+  const packetHtml = packetPath && activeFrame
+    ? packetTransferSvg(packetPath, activeFrame.channel, activeFrame.step || activeFrame.logKind, packetDur, packetRepeat)
+    : "";
+
+  const stageWorkers = crew.workers.map((w) => {
+    if (!activeFrame) return w;
+    if (w.id === activeFrame.from) {
+      return {
+        ...w,
+        state: activeFrame.tool && !activeFrame.to ? "toiling" : "communicating",
+        currentTool: isReplay ? activeFrame.tool : (activeFrame.tool || w.currentTool),
+        currentToolOrigin: isReplay ? activeFrame.toolOrigin : (activeFrame.toolOrigin || w.currentToolOrigin),
+        speech: isReplay ? activeFrame.summary : (p.status === "running" ? w.speech : activeFrame.summary)
+      };
+    }
+    if (activeFrame.to && w.id === activeFrame.to) {
+      return {
+        ...w,
+        state: activeFrame.channel === "handoff" ? "alert" : "communicating",
+        currentTool: isReplay ? undefined : w.currentTool,
+        speech: isReplay
+          ? ("From " + (FRIEND_NAMES[activeFrame.from] || activeFrame.from) + ": " + activeFrame.summary)
+          : w.speech
+      };
+    }
+    return isReplay ? { ...w, state: "resting", currentTool: undefined } : w;
+  });
 
   const suspects = crew.counts.queued + p.counts.parkedQueue;
   const stageDecor =
-    '<!-- Dedicated Central Perk lounge corridor (y = 248..322, zero overlap with rows) -->' +
     '<g transform="translate(540 278)" stroke="#1F2937" stroke-width="1.7">' +
       '<rect x="-64" y="-20" width="128" height="16" rx="5" fill="#E58A4E" fill-opacity=".88"/>' +
       '<rect x="-64" y="-6" width="128" height="22" rx="5" fill="#E58A4E" fill-opacity=".94"/>' +
@@ -238,10 +434,25 @@ function renderCrew(p) {
       '<text x="0" y="34" text-anchor="middle" stroke="none" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.06em" fill="#4B5563">CENTRAL PERK &middot; OMEGA CREW</text>' +
     '</g>';
 
-  document.getElementById("crew-stage-box").innerHTML =
-    '<svg class="perk-svg" viewBox="0 0 1080 556" role="img" aria-label="Friends Omega Crew at Central Perk">' +
-      trails + stageDecor + crew.workers.map((w) => drawFriendSvg(w, S.crewWorker === w.id, suspects)).join("") +
-    '</svg>';
+  // Signature check prevents background polls from resetting flying SVG <animateMotion> packets mid-flight
+  const stageSig = [
+    p.configFile,
+    S.crewMode,
+    isReplay ? S.replayIndex : (latestLog?.id || "empty"),
+    isReplay ? S.replaySpeed : p.status,
+    hasLiveBurst ? S._liveBurstId : "",
+    S.crewWorker || "",
+    S.crewEdge || "",
+    stageWorkers.map((w) => w.id + ":" + w.state + ":" + w.speech + ":" + (w.currentTool || "")).join("|")
+  ].join("::");
+
+  if (S._stageSig !== stageSig) {
+    S._stageSig = stageSig;
+    document.getElementById("crew-stage-box").innerHTML =
+      '<svg class="perk-svg" viewBox="0 0 1080 556" role="img" aria-label="Friends Omega Crew at Central Perk">' +
+        trails + stageDecor + stageWorkers.map((w) => drawFriendSvg(w, S.crewWorker === w.id, suspects)).join("") + packetHtml +
+      '</svg>';
+  }
 
   const insp = document.getElementById("crew-inspector");
   const chosen = crew.workers.find((w) => w.id === S.crewWorker);

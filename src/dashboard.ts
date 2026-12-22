@@ -598,7 +598,17 @@ const S = {
   expandedCrewMsgs: new Set(),
   crewToolFilter: "all",
   crewToolQuery: "",
-  expandedCrewTools: new Set()
+  expandedCrewTools: new Set(),
+  crewMode: "live",
+  replayPlaying: false,
+  replayIndex: 0,
+  replaySpeed: 1,
+  replayTimer: null,
+  _stageSig: null,
+  _liveTailByCfg: null,
+  _liveBurstUntil: 0,
+  _liveBurstId: null,
+  sseConnected: false
 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -636,6 +646,8 @@ document.addEventListener("click", (e) => {
   if (repoBtn) {
     S.selectedConfig = repoBtn.getAttribute("data-repo-config");
     S.selectedItemId = null;
+    S.replayIndex = 0;
+    S._stageSig = null;
     render();
     return;
   }
@@ -711,6 +723,33 @@ document.getElementById("pkg-search").addEventListener("input", (e) => { S.pkgQu
 document.getElementById("log-search").addEventListener("input", (e) => { S.logQuery = e.target.value; renderLogs(); });
 document.getElementById("crew-msg-search").addEventListener("input", (e) => { S.crewMsgQuery = e.target.value; renderCrew(currentProject()); });
 document.getElementById("crew-tool-search").addEventListener("input", (e) => { S.crewToolQuery = e.target.value; renderCrew(currentProject()); });
+document.getElementById("crew-live-btn").addEventListener("click", () => setCrewMode("live"));
+document.getElementById("crew-replay-btn").addEventListener("click", () => setCrewMode("replay"));
+document.getElementById("rp-play").addEventListener("click", () => {
+  if (S.replayPlaying) { stopCrewReplayTimer(); renderCrew(currentProject()); }
+  else startCrewReplayTimer();
+});
+document.getElementById("rp-prev").addEventListener("click", () => {
+  stopCrewReplayTimer();
+  S.replayIndex = Math.max(0, S.replayIndex - 1);
+  renderCrew(currentProject());
+});
+document.getElementById("rp-next").addEventListener("click", () => {
+  stopCrewReplayTimer();
+  const max = Math.max(0, getCrewTimeline(currentProject()?.crew).length - 1);
+  S.replayIndex = Math.min(max, S.replayIndex + 1);
+  renderCrew(currentProject());
+});
+document.getElementById("rp-speed").addEventListener("click", () => {
+  S.replaySpeed = S.replaySpeed === 1 ? 2 : S.replaySpeed === 2 ? 4 : 1;
+  if (S.replayPlaying) startCrewReplayTimer();
+  else renderCrew(currentProject());
+});
+document.getElementById("rp-slider").addEventListener("input", (e) => {
+  stopCrewReplayTimer();
+  S.replayIndex = Number(e.target.value) || 0;
+  renderCrew(currentProject());
+});
 document.getElementById("refresh-btn").addEventListener("click", () => pollNow());
 document.getElementById("follow-btn").addEventListener("click", () => {
   S.followLogs = !S.followLogs;
@@ -736,6 +775,12 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "3") setView("traces");
   else if (e.key === "4") setView("logs");
   else if (e.key === "5") setView("report");
+  else if (e.key === " " && S.view === "crew") {
+    e.preventDefault();
+    if (S.crewMode !== "replay") setCrewMode("replay");
+    else if (S.replayPlaying) { stopCrewReplayTimer(); renderCrew(currentProject()); }
+    else startCrewReplayTimer();
+  }
   else if (e.key === "Escape") {
     if (S.selectedItemId) { S.selectedItemId = null; renderQueue(); }
     if (S.crewWorker) { S.crewWorker = null; renderCrew(currentProject()); }
@@ -992,23 +1037,49 @@ function render() {
   else if (S.view === "report") renderReport();
 }
 
-async function pollNow() {
-  try {
-    const res = await fetch("/api/dashboard");
-    S.data = await res.json();
-    const pill = document.getElementById("live-pill");
-    pill.className = "badge ok";
-    pill.textContent = "live " + new Date(S.data.generatedAt).toLocaleTimeString();
+function applySnapshot(snap) {
+  S.data = snap;
+  const pill = document.getElementById("live-pill");
+  pill.className = "badge ok";
+  const prefix = S.view === "crew" && S.crewMode === "replay" ? "replay · " : "live ";
+  pill.textContent = prefix + new Date(snap.generatedAt).toLocaleTimeString();
+  if (!(S.view === "crew" && S.crewMode === "replay")) {
     render();
-  } catch {
-    const pill = document.getElementById("live-pill");
-    pill.className = "badge err";
-    pill.textContent = "offline";
+  } else {
+    renderSidebar();
   }
 }
 
+async function pollNow() {
+  try {
+    const res = await fetch("/api/dashboard");
+    applySnapshot(await res.json());
+  } catch {
+    if (!S.sseConnected) {
+      const pill = document.getElementById("live-pill");
+      pill.className = "badge err";
+      pill.textContent = "offline";
+    }
+  }
+}
+
+function connectLiveStream() {
+  if (typeof EventSource === "undefined") return;
+  const es = new EventSource("/api/dashboard/stream");
+  es.onopen = () => { S.sseConnected = true; };
+  es.onmessage = (ev) => {
+    try {
+      applySnapshot(JSON.parse(ev.data));
+    } catch {
+      // ignore malformed frame
+    }
+  };
+  es.onerror = () => { S.sseConnected = false; };
+}
+
 pollNow();
-setInterval(pollNow, 2000);
+connectLiveStream();
+setInterval(() => { if (!S.sseConnected) pollNow(); }, 2000);
 </script>
 </body>
 </html>`;
@@ -1042,12 +1113,32 @@ export function startDashboardServer(options: {
   const farmOpts = { cwd, env, ...(alive ? { alive } : {}) };
   const sseTimers = new Set<ReturnType<typeof setInterval>>();
 
+  const streamSse = (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, build: () => unknown) => {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-store",
+      Connection: "keep-alive"
+    });
+    const push = () => res.write(`data: ${JSON.stringify(build())}\n\n`);
+    push();
+    const timer = setInterval(push, streamIntervalMs);
+    sseTimers.add(timer);
+    req.on("close", () => {
+      clearInterval(timer);
+      sseTimers.delete(timer);
+    });
+  };
+
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", `http://${host}`);
     if (url.pathname === "/api/dashboard") {
       const payload = JSON.stringify(buildDashboardSnapshot(farmOpts));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       res.end(payload);
+      return;
+    }
+    if (url.pathname === "/api/dashboard/stream") {
+      streamSse(req, res, () => buildDashboardSnapshot(farmOpts));
       return;
     }
     if (url.pathname === "/api/farm") {
@@ -1057,19 +1148,7 @@ export function startDashboardServer(options: {
       return;
     }
     if (url.pathname === "/api/farm/stream") {
-      res.writeHead(200, {
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-store",
-        Connection: "keep-alive"
-      });
-      const push = () => res.write(`data: ${JSON.stringify(buildFarmSnapshot(farmOpts))}\n\n`);
-      push();
-      const timer = setInterval(push, streamIntervalMs);
-      sseTimers.add(timer);
-      req.on("close", () => {
-        clearInterval(timer);
-        sseTimers.delete(timer);
-      });
+      streamSse(req, res, () => buildFarmSnapshot(farmOpts));
       return;
     }
     if (url.pathname.startsWith("/report/")) {
