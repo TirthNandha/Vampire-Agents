@@ -59,8 +59,8 @@ ${THEME_CSS}
   .proj-title{margin:0;font-size:var(--text-32);line-height:1.2;display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
   .proj-meta{font-size:var(--text-14);color:var(--color-muted);margin-top:var(--space-4)}
 
-  .subnav{display:flex;gap:var(--space-24);border-bottom:1.5px solid var(--color-line);flex-wrap:wrap}
-  .subtab{padding:var(--space-8) 0;border:0;background:none;color:var(--color-muted);font:var(--text-18) var(--font-display)}
+  .subnav{display:flex;gap:var(--space-16);border-bottom:1.5px solid var(--color-line);flex-wrap:wrap}
+  .subtab{padding:var(--space-8) 0;border:0;background:none;color:var(--color-muted);font:var(--text-16) var(--font-display)}
   .subtab:hover{color:var(--color-text)}
   .subtab.active{color:var(--color-secondary);text-decoration:underline wavy var(--color-primary);text-decoration-thickness:2px;text-underline-offset:8px}
 
@@ -78,7 +78,7 @@ ${THEME_CSS}
   .plot-group{cursor:pointer;transition:transform .16s ease}
   .plot-group:hover .plot-ring{stroke:var(--color-primary);stroke-width:3}
   .plot-group.selected .plot-ring{stroke:var(--color-secondary);stroke-width:3.5;stroke-dasharray:none}
-  .worker-arm-swing{transform-origin:center;animation:swing .75s ease-in-out infinite alternate}
+  .worker-arm-swing{transform-box:fill-box;transform-origin:left center;animation:swing .75s ease-in-out infinite alternate}
   @keyframes swing{0%{transform:rotate(-14deg)}100%{transform:rotate(18deg)}}
   .spark{animation:sparkle .9s ease-in-out infinite alternate}
   @keyframes sparkle{0%{opacity:.25;transform:translateY(0)}100%{opacity:1;transform:translateY(-4px)}}
@@ -111,7 +111,7 @@ ${THEME_CSS}
   .pill{padding:0 var(--space-12);border:1.5px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);font-size:var(--text-14);line-height:1.85}
   .pill:hover{border-color:var(--color-ink)}
   .pill.active{background:var(--color-secondary);border-color:var(--color-secondary);color:var(--color-surface)}
-  .search{font:var(--text-14) var(--font-primary);color:var(--color-text);background:var(--color-surface);border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-4) var(--space-12);min-width:220px}
+  .search{font:var(--text-14) var(--font-primary);color:var(--color-text);background:var(--color-surface);border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-4) var(--space-12);min-width:276px}
 
   .msg-list{display:flex;flex-direction:column;gap:var(--space-8);max-height:38rem;overflow-y:auto;padding-right:4px}
   .msg-item{border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16);background:var(--color-surface);cursor:pointer}
@@ -550,7 +550,7 @@ function originBadge(origin, category) {
 
 function renderSidebar() {
   const projects = S.data.projects;
-  document.getElementById("repo-list").innerHTML = projects.map((p) => {
+  const repoHtml = projects.map((p) => {
     const done = p.counts.ready + p.counts.needsHuman + p.counts.parked;
     return '<button type="button" class="repo-btn ' + (p.configFile === S.selectedConfig ? "active" : "") + '" data-repo-config="' + esc(p.configFile) + '">' +
       '<div class="repo-name"><i class="dot ' + esc(p.status) + '"></i>' + esc(p.repo.split("/")[1] || p.repo) + '</div>' +
@@ -558,6 +558,10 @@ function renderSidebar() {
       '<div class="repo-sub"><span>' + p.messages.length + ' msgs</span><span>' + (p.toolSummary.providedCalls + p.toolSummary.builtinCalls) + ' tools</span></div>' +
     '</button>';
   }).join("");
+  if (S._repoHtml !== repoHtml) {
+    S._repoHtml = repoHtml;
+    document.getElementById("repo-list").innerHTML = repoHtml;
+  }
 
   const p = currentProject();
   if (!p) return;
