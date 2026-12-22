@@ -6,6 +6,7 @@ import { loadConfig, runsDirFor, stateDirFor, type Env } from "./config.js";
 import { buildFarmSnapshot, discoverConfigs, type FarmProjectSnapshot } from "./farm-data.js";
 import { CREW_CLIENT_JS, CREW_CSS, CREW_VIEW_HTML } from "./farm-ui.js";
 import type { Queue } from "./queue.js";
+import { savedNight } from "./saved-night.js";
 import { isAlive, type Night } from "./state/night.js";
 import { FONT_LINKS, THEME_CSS } from "./theme.js";
 import { readEvents, redact, secretsFrom, type LogEvent } from "./tools/log.js";
@@ -67,6 +68,8 @@ export interface ProjectDashboard {
   capNightUsd: number;
   capItemUsd: number;
   nightDate: string | undefined;
+  /** True when this machine has no crew state for the project, so the night is rebuilt from its run log. */
+  fromLog: boolean;
   status: "idle" | "running" | "finished" | "interrupted";
   pid: number | undefined;
   counts: { queued: number; parkedQueue: number; ready: number; needsHuman: number; parked: number; running: number };
@@ -221,6 +224,33 @@ function readOmegaTraces(stateDir: string): { totalEvents: number; runs: OmegaTr
   return { totalEvents: events.length, runs: runs.slice(0, 20) };
 }
 
+/** Fills a project that has no crew state with its latest logged night, if there is one. */
+function withSavedNight(project: ProjectDashboard, runsDir: string): ProjectDashboard {
+  const saved = savedNight(runsDir);
+  if (!saved) return project;
+  const count = (status: ItemState["status"]) => saved.items.filter((item) => item.status === status).length;
+  return {
+    ...project,
+    fromLog: true,
+    nightDate: saved.date,
+    status: saved.status,
+    capNightUsd: saved.capUsd ?? project.capNightUsd,
+    counts: {
+      queued: saved.queued,
+      parkedQueue: 0,
+      ready: count("ready"),
+      needsHuman: count("needs_human"),
+      parked: count("parked"),
+      running: count("running")
+    },
+    spend: { totalUsd: saved.totalUsd, tirionUsd: 0, agentUsd: 0, tirionRuns: saved.tirionRuns, agentRuns: 0 },
+    items: saved.items,
+    activeItem: undefined,
+    recentEvents: [...saved.events].reverse(),
+    hasReport: existsSync(join(runsDir, saved.date, "morning-report.html"))
+  };
+}
+
 export function buildDashboardSnapshot(options: {
   cwd?: string;
   env?: Env;
@@ -280,7 +310,7 @@ export function buildDashboardSnapshot(options: {
     const isDefault = basename(name) === "nightshift.config.json";
     const envPrefix = isDefault ? "" : `NIGHTSHIFT_CONFIG=${basename(name)} `;
 
-    projects.push({
+    const project: ProjectDashboard = {
       configFile: basename(name),
       repo: cfg.target.repo,
       baseBranch: cfg.target.baseBranch,
@@ -290,6 +320,7 @@ export function buildDashboardSnapshot(options: {
       capNightUsd: cfg.budgets.maxNightUsd,
       capItemUsd: cfg.budgets.maxItemUsd,
       nightDate: night?.date,
+      fromLog: false,
       status,
       pid: isRunning ? pid : undefined,
       counts: {
@@ -323,7 +354,8 @@ export function buildDashboardSnapshot(options: {
         itemPrefix: `${envPrefix}npm run nightshift -- item`
       },
       crew: crewByConfig.get(basename(name))
-    });
+    };
+    projects.push(night ? project : withSavedNight(project, runsDir));
   }
 
   return {
@@ -616,6 +648,10 @@ const badgeTone = (s) => (s === "ready" || s === "running" || s === "completed" 
 
 const LABELS = { needs_human: "needs you", parked: "parked", ready: "ready", running: "running", finished: "finished", idle: "idle", interrupted: "interrupted" };
 const label = (s) => LABELS[s] || s;
+// Nothing runs in a saved log: an item without an outcome was cut short
+const itemBadge = (p, s) => p.fromLog && s === "running"
+  ? '<span class="badge warn">unfinished</span>'
+  : '<span class="badge ' + badgeTone(s) + '">' + esc(label(s)) + '</span>';
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -833,6 +869,7 @@ function renderHeader(p) {
   document.getElementById("proj-header").innerHTML =
     '<div><h1 class="proj-title"><span>' + esc(p.repo) + '</span>' +
       '<span class="badge ' + badgeTone(p.status) + '">' + esc(label(p.status)) + (p.pid ? " &middot; pid " + p.pid : "") + '</span>' +
+      (p.fromLog ? '<span class="badge">saved run log &middot; ' + esc(p.nightDate) + '</span>' : '') +
       '<span class="badge">base ' + esc(p.baseBranch) + '</span></h1>' +
       '<div class="proj-meta"><code>' + esc(p.configFile) + '</code> &middot; logs in <code>' + esc(p.runsDir) + '/</code> &middot; state in <code>' + esc(p.stateDir) + '/</code></div></div>' +
     '<div class="row">' +
@@ -863,7 +900,8 @@ function renderSpotlightAndKpis(p) {
 
   const cap = Math.max(0.01, p.capNightUsd);
   const wAgent = Math.min(100, (p.spend.agentUsd / cap) * 100);
-  const wTirion = Math.min(100 - wAgent, (p.spend.tirionUsd / cap) * 100);
+  // A saved run log has the night's total only, not the split
+  const wTirion = Math.min(100 - wAgent, ((p.fromLog ? p.spend.totalUsd : p.spend.tirionUsd) / cap) * 100);
   const doneCount = p.counts.ready + p.counts.needsHuman + p.counts.parked;
 
   const mark = (color) => '<i class="mark" style="background:var(' + color + ')" aria-hidden="true"></i>';
@@ -871,11 +909,11 @@ function renderSpotlightAndKpis(p) {
     '<div class="kpi"><span>' + mark("--color-success") + 'Ready</span><b>' + p.counts.ready + '</b><small>CI and SonarQube passed</small></div>' +
     '<div class="kpi"><span>' + mark("--color-warning") + 'Need you</span><b>' + p.counts.needsHuman + '</b><small>drafts waiting for a person</small></div>' +
     '<div class="kpi"><span>' + mark("--color-danger") + 'Parked</span><b>' + p.counts.parked + '</b><small>rolled back cleanly</small></div>' +
-    '<div class="kpi"><span>Done</span><b>' + doneCount + ' of ' + p.counts.queued + '</b><small>' + p.counts.parkedQueue + ' major upgrades left for later</small></div>' +
+    '<div class="kpi"><span>Done</span><b>' + doneCount + ' of ' + p.counts.queued + '</b><small>' + (p.fromLog ? 'packages in the queue' : p.counts.parkedQueue + ' major upgrades left for later') + '</small></div>' +
     '<div class="kpi"><span>Spent of $' + p.capNightUsd.toFixed(0) + '</span><b>$' + p.spend.totalUsd.toFixed(2) + '</b>' +
       '<div class="budget-meter" aria-hidden="true"><i style="width:' + wAgent + '%;background:var(--color-secondary)"></i><i style="width:' + wTirion + '%;background:var(--color-primary)"></i></div>' +
-      '<small>Omega $' + p.spend.agentUsd.toFixed(2) + ' &middot; Tirion $' + p.spend.tirionUsd.toFixed(2) + '</small></div>' +
-    '<div class="kpi"><span>Runs</span><b>' + p.spend.tirionRuns + '</b><small>Tirion runs &middot; ' + p.omegaTraceEvents + ' Omega trace events</small></div>';
+      '<small>' + (p.fromLog ? 'Omega and Tirion together' : 'Omega $' + p.spend.agentUsd.toFixed(2) + ' &middot; Tirion $' + p.spend.tirionUsd.toFixed(2)) + '</small></div>' +
+    '<div class="kpi"><span>Runs</span><b>' + p.spend.tirionRuns + '</b><small>Tirion runs' + (p.fromLog ? '' : ' &middot; ' + p.omegaTraceEvents + ' Omega trace events') + '</small></div>';
 }
 
 function renderQueue() {
@@ -888,7 +926,7 @@ function renderQueue() {
     parked: p.items.filter((i) => i.status === "parked").length,
     running: p.items.filter((i) => i.status === "running").length
   };
-  const labels = [["all", "All"], ["ready", "Ready"], ["needs_human", "Need you"], ["parked", "Parked"], ["running", "Waiting"]];
+  const labels = [["all", "All"], ["ready", "Ready"], ["needs_human", "Need you"], ["parked", "Parked"], ["running", p.fromLog ? "Unfinished" : "Waiting"]];
   document.getElementById("status-pills").innerHTML = labels.map(([k, label]) =>
     '<button type="button" class="pill ' + (S.statusFilter === k ? "active" : "") + '" data-status-filter="' + k + '">' +
     label + ' ' + counts[k] + '</button>'
@@ -906,7 +944,7 @@ function renderQueue() {
     '<tr class="clickable ' + (S.selectedItemId === it.id ? "selected" : "") + '" data-item-id="' + esc(it.id) + '">' +
       '<td><code>' + esc(it.name) + '</code></td>' +
       '<td class="nowrap"><code>' + esc(it.from + " → " + it.to) + '</code></td>' +
-      '<td><span class="badge ' + badgeTone(it.status) + '">' + esc(label(it.status)) + '</span></td>' +
+      '<td>' + itemBadge(p, it.status) + '</td>' +
       '<td>' + (it.pr ? '<a href="' + esc(it.pr.url) + '" target="_blank" rel="noreferrer" onclick="event.stopPropagation()">#' + it.pr.number + '</a>' : '<span class="muted">&ndash;</span>') + '</td>' +
       '<td><div class="row">' + (it.ci ? '<span class="badge ' + badgeTone(it.ci) + '">CI ' + esc(it.ci === "success" ? "passed" : it.ci) + '</span>' : '') +
         (it.gate ? '<span class="badge ' + badgeTone(it.gate.status) + '">Sonar ' + esc(it.gate.status) + '</span>' : '') +
@@ -930,7 +968,7 @@ function renderQueue() {
     '<div class="card-head"><h2 class="card-title"><code>' + esc(chosen.name) + '</code></h2>' +
     '<button type="button" class="copy-btn" aria-label="Close" onclick="S.selectedItemId=null;renderQueue()">Close</button></div>' +
     '<div class="row" style="margin-bottom:var(--space-16)">' +
-      '<span class="badge ' + badgeTone(chosen.status) + '">' + esc(label(chosen.status)) + '</span>' +
+      itemBadge(p, chosen.status) +
       '<span class="badge">' + esc(chosen.from + " → " + chosen.to) + '</span>' +
       (chosen.fixAttempts ? '<span class="badge">Tirion tries ' + chosen.fixAttempts + '</span>' : '') +
       (chosen.ciFixed ? '<span class="badge ok">CI repaired</span>' : '') +

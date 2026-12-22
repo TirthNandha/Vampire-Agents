@@ -17,6 +17,7 @@ import {
 } from "./crew-cast.js";
 import { AGENT_MODEL } from "./models.js";
 import type { Queue } from "./queue.js";
+import { savedNight } from "./saved-night.js";
 import { isAlive, type Night } from "./state/night.js";
 import { readEvents, redact, secretsFrom, type LogEvent } from "./tools/log.js";
 import { FIXER_MODEL } from "./tools/tirion.js";
@@ -1694,8 +1695,10 @@ export function buildFarmSnapshot(options: {
     const lockPid = Number(readJson<number>(join(stateDir, "crew.lock")) ?? Number.NaN);
     const pid = Number.isInteger(lockPid) && lockPid > 0 ? lockPid : undefined;
     const isRunning = pid !== undefined && alive(pid);
+    // No crew state here (reset, or the night ran on another machine): use the latest run log
+    const saved = night ? undefined : savedNight(runsDir);
     const status: FarmProjectSnapshot["status"] = !night
-      ? "idle"
+      ? (saved?.status ?? "idle")
       : night.finished
         ? "finished"
         : isRunning
@@ -1704,10 +1707,13 @@ export function buildFarmSnapshot(options: {
 
     const queue = night
       ? (readJson<Queue>(join(stateDir, `queue-${night.key}.json`)) ?? readJson<Queue>(join(stateDir, "queue.json")))
-      : readJson<Queue>(join(stateDir, "queue.json"));
+      : saved
+        ? undefined
+        : readJson<Queue>(join(stateDir, "queue.json"));
 
-    const savedItems: ItemState[] = (queue?.items ?? []).flatMap((q) => savedState(stateDir, q.id) ?? []);
-    const runningItem = savedItems.find((s) => s.status === "running");
+    const savedItems: ItemState[] =
+      saved?.items ?? (queue?.items ?? []).flatMap((q) => savedState(stateDir, q.id) ?? []);
+    const runningItem = saved ? undefined : savedItems.find((s) => s.status === "running");
 
     const logDate =
       night?.date ??
@@ -1779,7 +1785,7 @@ export function buildFarmSnapshot(options: {
     );
 
     const counts: FarmProjectSnapshot["counts"] = {
-      queued: queue?.items.length ?? 0,
+      queued: saved?.queued ?? queue?.items.length ?? 0,
       ready: savedItems.filter((s) => s.status === "ready").length,
       needsHuman: savedItems.filter((s) => s.status === "needs_human").length,
       parked: savedItems.filter((s) => s.status === "parked").length,
@@ -1787,8 +1793,8 @@ export function buildFarmSnapshot(options: {
       riskyHandoffs: riskyCount
     };
     const spend: FarmProjectSnapshot["spend"] = {
-      totalUsd: tirionUsd + agentUsd,
-      capNightUsd: cfg.budgets.maxNightUsd,
+      totalUsd: saved?.totalUsd ?? tirionUsd + agentUsd,
+      capNightUsd: saved?.capUsd ?? cfg.budgets.maxNightUsd,
       agentUsd,
       tirionUsd
     };
@@ -1814,7 +1820,7 @@ export function buildFarmSnapshot(options: {
       sonarProjectKey: cfg.target.sonarProjectKey,
       runsDir: relRuns,
       stateDir: relState,
-      nightDate: night?.date,
+      nightDate: night?.date ?? saved?.date,
       status,
       pid: isRunning ? pid : undefined,
       activeCommands,
