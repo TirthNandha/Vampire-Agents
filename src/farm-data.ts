@@ -310,210 +310,54 @@ interface ToolSeed {
   description: string;
 }
 
-const PROVIDED_OMEGA_TOOLS: readonly ToolSeed[] = [
-  {
-    name: "scout",
-    label: "scout",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "scout",
-    description: "Custom Omega night tool: runs npm/pnpm audit, outdated, ls and Node EOL checks."
-  },
-  {
-    name: "drain",
-    label: "drain",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "foreman",
-    description: "Custom Omega night tool: drains ranked package queue with crash-safe atomic checkpoints."
-  },
-  {
-    name: "report",
-    label: "report",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "reporter",
-    description: "Custom Omega night tool: compiles morning handover report, comic, webhook and email."
-  },
-  {
-    name: "upgrade",
-    label: "upgrade",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "upgrader",
-    description: "Custom Omega item tool: prepares isolated nightshift/* git worktree and installs fixed version."
-  },
-  {
-    name: "test",
-    label: "test",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "tester",
-    description: "Custom Omega item tool: executes target test suite and diffs failures against baseline."
-  },
-  {
-    name: "fix",
-    label: "fix",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "tirion",
-    description: "Custom Omega item tool: dispatches Tirion in build mode (up to 3 tries) with test-integrity guard."
-  },
-  {
-    name: "draft_pr",
-    label: "draft-pr",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "gatekeeper",
-    description: "Custom Omega item tool: verifies diff integrity, pushes branch and opens idempotent draft PR."
-  },
-  {
-    name: "gate",
-    label: "gate",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "gatekeeper",
-    description: "Custom Omega item tool: polls GitHub Actions CI and SonarQube Cloud quality gate."
-  },
-  {
-    name: "ci_fix",
-    label: "ci-fix",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "tirion",
-    description: "Custom Omega item tool: fetches failing GitHub Actions logs and dispatches Tirion repair."
-  },
-  {
-    name: "sonar_fix",
-    label: "sonar-fix",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "tirion",
-    description: "Custom Omega item tool: fetches SonarQube PR violations/gaps and dispatches Tirion repair."
-  },
-  {
-    name: "publish",
-    label: "publish",
-    origin: "provided",
-    category: "omega_workflow",
-    owner: "gatekeeper",
-    description: "Custom Omega item tool: marks verified PR ready or labels draft needs-human with changed test diff."
-  }
-];
+const toolSeed = (
+  name: string,
+  label: string,
+  origin: ToolOrigin,
+  category: ToolCategory,
+  owner: WorkerId,
+  description: string
+): ToolSeed => ({ name, label, origin, category, owner, description });
+
+const PROVIDED_OMEGA_TOOLS: readonly ToolSeed[] = ([
+  ["scout", "scout", "scout", "Custom Omega night tool: runs npm/pnpm audit, outdated, ls and Node EOL checks."],
+  ["drain", "drain", "foreman", "Custom Omega night tool: drains ranked package queue with crash-safe atomic checkpoints."],
+  ["report", "report", "reporter", "Custom Omega night tool: compiles morning handover report, comic, webhook and email."],
+  ["upgrade", "upgrade", "upgrader", "Custom Omega item tool: prepares isolated nightshift/* git worktree and installs fixed version."],
+  ["test", "test", "tester", "Custom Omega item tool: executes target test suite and diffs failures against baseline."],
+  ["fix", "fix", "tirion", "Custom Omega item tool: dispatches Tirion in build mode (up to 3 tries) with test-integrity guard."],
+  ["draft_pr", "draft-pr", "gatekeeper", "Custom Omega item tool: verifies diff integrity, pushes branch and opens idempotent draft PR."],
+  ["gate", "gate", "gatekeeper", "Custom Omega item tool: polls GitHub Actions CI and SonarQube Cloud quality gate."],
+  ["ci_fix", "ci-fix", "tirion", "Custom Omega item tool: fetches failing GitHub Actions logs and dispatches Tirion repair."],
+  ["sonar_fix", "sonar-fix", "tirion", "Custom Omega item tool: fetches SonarQube PR violations/gaps and dispatches Tirion repair."],
+  ["publish", "publish", "gatekeeper", "Custom Omega item tool: marks verified PR ready or labels draft needs-human with changed test diff."]
+] as const).map(([name, label, owner, description]) =>
+  toolSeed(name, label, "provided", "omega_workflow", owner, description)
+);
 
 const BUILTIN_TOOL_SEEDS: readonly ToolSeed[] = [
-  {
-    name: "omega_handoff",
-    label: "omega_handoff",
-    origin: "builtin",
-    category: "omega_builtin",
-    owner: "triage",
-    description: "Omega built-in handoff tool (recipe 45): routes risky upgrades to Maintainer with requireApproval."
-  },
-  {
-    name: "omega_llm_generate",
-    label: "chatCompletionsModel",
-    origin: "builtin",
-    category: "omega_builtin",
-    owner: "triage",
-    description: "Omega built-in OpenAI-compatible Gemini model turn generator for Triage and Reporter."
-  },
-  {
-    name: "omega_subagent_supervisor",
-    label: "SubagentSupervisor",
-    origin: "builtin",
-    category: "omega_builtin",
-    owner: "foreman",
-    description: "Omega built-in CLI subagent supervisor & LocalSandbox (recipe 52) isolating headless Tirion runs."
-  },
-  {
-    name: "omega_spend_ledger",
-    label: "SpendBudgetLedger",
-    origin: "builtin",
-    category: "omega_builtin",
-    owner: "foreman",
-    description: "Omega built-in spend guardrail (recipe 09) enforcing per-item ($1) and nightly ($20) caps."
-  },
-  {
-    name: "read_slice",
-    label: "read_slice",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: reads exact source file slices inside the target repository."
-  },
-  {
-    name: "grep",
-    label: "grep",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: searches target source text with regex."
-  },
-  {
-    name: "glob",
-    label: "glob",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: discovers target files by glob pattern."
-  },
-  {
-    name: "shell",
-    label: "shell",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: runs sandboxed test, compiler and git inspection commands."
-  },
-  {
-    name: "apply_patch",
-    label: "apply_patch",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: applies atomic search/replace edits in the worktree."
-  },
-  {
-    name: "write_file",
-    label: "write_file",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in tool: writes or replaces files in the worktree."
-  },
-  {
-    name: "definition_search",
-    label: "definition_search",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in semantic code-graph symbol definition lookup."
-  },
-  {
-    name: "reference_search",
-    label: "reference_search",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in semantic code-graph symbol reference lookup."
-  },
-  {
-    name: "repo_map",
-    label: "repo_map",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in semantic repository architecture mapper."
-  },
-  {
-    name: "list_dir",
-    label: "list_dir",
-    origin: "builtin",
-    category: "tirion_builtin",
-    owner: "tirion",
-    description: "Tirion native built-in directory entry inspector."
-  }
+  ...(
+    [
+      ["omega_handoff", "omega_handoff", "triage", "Omega built-in handoff tool (recipe 45): routes risky upgrades to Maintainer with requireApproval."],
+      ["omega_llm_generate", "chatCompletionsModel", "triage", "Omega built-in OpenAI-compatible Gemini model turn generator for Triage and Reporter."],
+      ["omega_subagent_supervisor", "SubagentSupervisor", "foreman", "Omega built-in CLI subagent supervisor & LocalSandbox (recipe 52) isolating headless Tirion runs."],
+      ["omega_spend_ledger", "SpendBudgetLedger", "foreman", "Omega built-in spend guardrail (recipe 09) enforcing per-item ($1) and nightly ($20) caps."]
+    ] as const
+  ).map(([name, label, owner, description]) => toolSeed(name, label, "builtin", "omega_builtin", owner, description)),
+  ...(
+    [
+      ["read_slice", "Tirion native built-in tool: reads exact source file slices inside the target repository."],
+      ["grep", "Tirion native built-in tool: searches target source text with regex."],
+      ["glob", "Tirion native built-in tool: discovers target files by glob pattern."],
+      ["shell", "Tirion native built-in tool: runs sandboxed test, compiler and git inspection commands."],
+      ["apply_patch", "Tirion native built-in tool: applies atomic search/replace edits in the worktree."],
+      ["write_file", "Tirion native built-in tool: writes or replaces files in the worktree."],
+      ["definition_search", "Tirion native built-in semantic code-graph symbol definition lookup."],
+      ["reference_search", "Tirion native built-in semantic code-graph symbol reference lookup."],
+      ["repo_map", "Tirion native built-in semantic repository architecture mapper."],
+      ["list_dir", "Tirion native built-in directory entry inspector."]
+    ] as const
+  ).map(([name, description]) => toolSeed(name, name, "builtin", "tirion_builtin", "tirion", description))
 ];
 
 const MCP_DESCRIPTIONS: Readonly<Record<string, string>> = {
@@ -573,11 +417,23 @@ export function discoverProvidedMcpTools(cwd: string, stateDir: string): ToolSee
           });
         }
       }
-      for (const allowMatch of line.matchAll(/MCP\((mcp__([\w-]+)__([\w-]+))\)/g)) {
-        const fullName = allowMatch[1];
-        const server = allowMatch[2];
-        const shortName = allowMatch[3];
-        if (!fullName || !server || !shortName || found.has(fullName)) continue;
+      let cursor = 0;
+      const prefix = "MCP(mcp__";
+      while (cursor < line.length) {
+        const start = line.indexOf(prefix, cursor);
+        if (start === -1) break;
+        const innerStart = start + prefix.length;
+        const end = line.indexOf(")", innerStart);
+        if (end === -1) break;
+        cursor = end + 1;
+        const inner = line.slice(innerStart, end);
+        const sep = inner.indexOf("__");
+        if (sep <= 0 || sep + 2 >= inner.length) continue;
+        const server = inner.slice(0, sep);
+        const shortName = inner.slice(sep + 2);
+        if (!/^[\w-]+$/.test(server) || !/^[\w-]+$/.test(shortName)) continue;
+        const fullName = `mcp__${server}__${shortName}`;
+        if (found.has(fullName)) continue;
         found.set(fullName, {
           name: fullName,
           label: `${server}:${shortName}`,

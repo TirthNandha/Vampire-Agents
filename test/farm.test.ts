@@ -439,4 +439,112 @@ describe("Night Farm: Workers, Message Passing, and Provided vs Built-in Tool Ob
     expect(gatekeeper.state).toBe("waiting");
     expect(gatekeeper.speech).toContain("PR #10");
   });
+
+  it("parses ci-fix, sonar-fix, cancelled/failed Tirion sessions, dynamic tool inventory, cache hits, and finished worker states", () => {
+    writeJsonAtomic(join(dir, "nightshift.config.json"), sampleConfig("TirthNandha/express-nightshift"));
+    const stateDir = join(dir, "runs", "state");
+    writeJsonAtomic(join(stateDir, "current-night.json"), { date: "2026-12-24", key: "k4", finished: false });
+    writeFileSync(join(stateDir, "crew.lock"), String(process.pid));
+    mkdirSync(join(stateDir, "children"), { recursive: true });
+    writeFileSync(join(stateDir, "children", String(process.pid)), "pnpm install");
+
+    writeJsonAtomic(join(stateDir, "queue-k4.json"), {
+      items: [{ id: "nanoid-3.3.20", name: "nanoid", from: "3.3.16", to: "3.3.20" }],
+      parked: []
+    });
+    writeJsonAtomic(join(stateDir, "items", "nanoid-3.3.20.json"), {
+      id: "nanoid-3.3.20",
+      name: "nanoid",
+      from: "3.3.16",
+      to: "3.3.20",
+      status: "running",
+      done: []
+    });
+
+    // Malformed result file ignored safely + valid result file
+    mkdirSync(join(stateDir, "tirion-results"), { recursive: true });
+    writeFileSync(join(stateDir, "tirion-results", "corrupt.json"), "{not-json");
+
+    // Session 1: sonar-fix cancelled session with dynamic MCP + builtin tools, requests array, and standalone denial
+    const sess1 = join(stateDir, "tirion-home", "workspaces", "ws1", "state", "sessions", "sess_sonar_1");
+    mkdirSync(sess1, { recursive: true });
+    writeJsonAtomic(join(sess1, "metadata.json"), {
+      session_id: "sess_sonar_1",
+      started_at_ms: 1797900000000,
+      ended_at_ms: 1797900005000,
+      branch: "nightshift/nanoid-3.3.20",
+      mode: "build",
+      status: "cancelled",
+      first_user_task: "Fix SonarQube quality gate issues on Package: @scope/nanoid",
+      cost: { estimated_usd_micros: 45000 },
+      metrics: { tool_calls: 3, tool_denials: 1 }
+    });
+    writeFileSync(
+      join(sess1, "events.jsonl"),
+      [
+        "not-valid-json-line",
+        JSON.stringify({ kind: "user_message", summary: "Fix SonarQube quality gate" }),
+        JSON.stringify({ ts_unix_ms: 1797900001000, kind: "mcp_catalog_changed", payload: { servers: { sonarqube: {}, custom: {} } } }),
+        JSON.stringify({ ts_unix_ms: 1797900001200, kind: "reasoning", payload: { payload: { summary: ["Checking **SonarQube** rule", "Applying fix"] } } }),
+        JSON.stringify({ ts_unix_ms: 1797900001400, kind: "approval_requested", payload: { capability: "network", permission: { target: "gh run list" }, reason: "Blocked network" } }),
+        JSON.stringify({
+          ts_unix_ms: 1797900001600,
+          kind: "tool_call",
+          payload: {
+            call_id: "c1",
+            tool: "invoke_deferred_tool",
+            arguments: { name: "mcp__dyn__check_gate", arguments: { requests: [{ path: "src/a.ts" }, { path: "src/b.ts" }] } }
+          }
+        }),
+        JSON.stringify({ ts_unix_ms: 1797900001700, kind: "tool_call", payload: { call_id: "c1", tool: "duplicate_ignored" } }),
+        JSON.stringify({ ts_unix_ms: 1797900001900, kind: "tool_completed", payload: { call_id: "c1", status: "error", duration_ms: 300 } }),
+        JSON.stringify({ ts_unix_ms: 1797900002000, kind: "tool_result", payload: { output: { call_id: "c1", output: "gate error detail" } } }),
+        JSON.stringify({
+          ts_unix_ms: 1797900002200,
+          kind: "tool_call",
+          payload: { call_id: "c2", tool: "custom_native_tool", arguments: { foo: 123 } }
+        }),
+        JSON.stringify({ ts_unix_ms: 1797900002400, kind: "tool_completed", payload: { call_id: "c2", status: "denied", duration_ms: 100 } }),
+        JSON.stringify({ ts_unix_ms: 1797900002600, kind: "assistant_completed", payload: { text: "SonarQube analysis complete " + "x".repeat(220) } })
+      ].join("\n")
+    );
+
+    // Session 2: ci-fix failed session extracted from nightshift/* branch
+    const sess2 = join(stateDir, "tirion-home", "workspaces", "ws1", "state", "sessions", "sess_ci_2");
+    mkdirSync(sess2, { recursive: true });
+    writeJsonAtomic(join(sess2, "metadata.json"), {
+      session_id: "sess_ci_2",
+      started_at_ms: 1797900010000,
+      ended_at_ms: 1797900014000,
+      branch: "nightshift/vite-6.4.6",
+      mode: "build",
+      status: "failed",
+      first_user_task: "The GitHub Actions CI pipeline failed on this PR"
+    });
+    writeFileSync(join(sess2, "events.jsonl"), JSON.stringify({ ts_unix_ms: 1797900011000, kind: "tool_call", payload: { call_id: "c3", tool: "shell" } }) + "\n");
+
+    // Non-sess directory ignored cleanly
+    mkdirSync(join(stateDir, "tirion-home", "workspaces", "ws1", "state", "sessions", "ignore_dir"), { recursive: true });
+
+    const log = createRunLog({ runsDir: join(dir, "runs"), night: "2026-12-24" });
+    const item = { index: 1, total: 1, pkg: "nanoid", from: "3.3.16", to: "3.3.20" };
+    log.write({ kind: "STEP", item, step: "ci-fix", message: "retrying CI" });
+    log.write({ kind: "STEP", item, step: "sonar-fix", message: "fixing Sonar" });
+    log.write({ kind: "STEP", step: "report", message: "wrote report" });
+    log.write({ kind: "END", message: "night finished: 1 items, $0.05 spent" });
+
+    const firstSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => true });
+    const proj = firstSnap.projects[0]!;
+    expect(proj.workers.find((w) => w.id === "upgrader")?.speech).toContain("pnpm install");
+    expect(proj.labourSessions.map((s) => s.jobKind)).toEqual(expect.arrayContaining(["sonar-fix", "ci-fix"]));
+    expect(proj.labourSessions.map((s) => s.status)).toEqual(expect.arrayContaining(["cancelled", "failed"]));
+    expect(proj.toolInventory.find((t) => t.name === "mcp__dyn__check_gate")?.errors).toBe(1);
+    expect(proj.toolInventory.find((t) => t.name === "custom_native_tool")?.denials).toBe(1);
+
+    // Second snapshot hits FILE_CACHE cleanly, and finished night activates reporter delivery speech
+    writeJsonAtomic(join(stateDir, "current-night.json"), { date: "2026-12-24", key: "k4", finished: true });
+    writeFileSync(join(dir, "runs", "2026-12-24", "morning-report.html"), "<h1>Done</h1>");
+    const secondSnap = buildFarmSnapshot({ cwd: dir, env: {}, alive: () => false });
+    expect(secondSnap.projects[0]!.workers.find((w) => w.id === "reporter")?.speech).toContain("Morning edition printed");
+  });
 });
