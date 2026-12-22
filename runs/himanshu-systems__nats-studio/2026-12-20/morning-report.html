@@ -1,49 +1,93 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Shift handover · himanshu-systems/nats-studio 2026-12-20</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.3rem;margin-top:1.75rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.4rem 1rem;color:#d8d3bf;background:#171b24;border-radius:0 .4rem .4rem 0}.tagline{font-style:italic;color:#c9a227;font-size:1.15rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:1.9rem;color:#fff}.tile span{color:#9aa3b5;font-size:.82rem}details.case-card{background:#161b26;border:1px solid #2b3242;border-radius:.45rem;padding:.55rem .8rem;margin:.5rem 0}details.case-card summary{cursor:pointer;font-weight:500}details.case-card ul{margin:.5rem 0 .2rem 1.2rem;color:#c8d0e0;font-size:.93rem}</style></head><body>
-<h1>Shift handover · himanshu-systems/nats-studio 2026-12-20</h1><p class="tagline">In a world where the power cord is only a suggestion, one crew refused to stay dead.</p>
-<p><strong>0 PRs ready, 14 need your decision, 1 parked. Nothing was merged without you.</strong></p>
-<div class="tiles"><div class="tile"><b>0</b><span>ready for you</span></div><div class="tile"><b>14</b><span>need your decision</span></div><div class="tile"><b>1</b><span>parked</span></div><div class="tile"><b>15</b><span>of 20 queued handled</span></div><div class="tile"><b>0</b><span>advisories in ready PRs</span></div><div class="tile"><b>$10.03</b><span>of $10.00 spent</span></div></div>
+<title>Shift handover · himanshu-systems/nats-studio 2026-12-20</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Delius&family=Delius+Swash+Caps&family=JetBrains+Mono:wght@400;600&display=swap"><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Patrick+Hand+SC&display=swap" rel="stylesheet"><style>
+:root{
+  color-scheme:light;
+  --color-primary:#49B6E5;--color-primary-soft:#E8F6FC;
+  --color-secondary:#263D5B;--color-secondary-hover:#1B2C42;
+  --color-text:#111827;--color-muted:#4B5563;
+  --color-surface:#FFFFFF;--color-wash:#F7F9FB;--color-line:#E5E7EB;--color-ink:#263D5B;
+  --color-success:#16A34A;--color-success-soft:#DCFCE7;--color-success-text:#15803D;
+  --color-warning:#D97706;--color-warning-soft:#FEF3C7;--color-warning-text:#92400E;
+  --color-danger:#DC2626;--color-danger-soft:#FEE2E2;--color-danger-text:#B91C1C;
+  /* Swash capitals turn "CI" into "CJ", so body text uses plain Delius; Swash Caps is for display only */
+  --font-primary:"Delius",system-ui,sans-serif;
+  --font-display:"Delius Swash Caps","Delius",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --text-14:14px;--text-16:16px;--text-18:18px;--text-24:24px;--text-32:32px;--text-40:40px;
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;
+  --radius-sm:4px;--radius-md:8px;
+  /* radius-md drawn by hand: each corner a little off */
+  --radius-doodle:8px 10px 7px 11px / 10px 7px 11px 8px;
+  --radius-pill:999px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-surface);color:var(--color-text);font:var(--text-16)/1.55 var(--font-primary)}
+code,pre,kbd{font-family:var(--font-mono);font-size:var(--text-14)}
+a{color:var(--color-secondary);text-decoration:underline;text-decoration-color:var(--color-primary);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--color-secondary)}
+h1,h2,h3{font-family:var(--font-display);font-weight:400}
+/* Delius has one weight, so emphasis is a highlighter stroke instead of faux bold */
+strong,b{font-weight:400}
+strong{background:linear-gradient(transparent 60%,rgb(73 182 229 / .35) 60%)}
+:focus-visible{outline:2px solid var(--color-secondary);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:var(--space-4);padding:0 var(--space-8);border:1.5px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font-size:var(--text-14);line-height:1.6;white-space:nowrap}
+.badge.ok,.badge.warn,.badge.err{padding-left:var(--space-8)}
+.badge.ok::before,.badge.warn::before,.badge.err::before{content:"";width:8px;height:8px;border-radius:50%}
+.badge.ok{background:var(--color-success-soft);border-color:var(--color-success)}.badge.ok::before{background:var(--color-success)}
+.badge.warn{background:var(--color-warning-soft);border-color:var(--color-warning)}.badge.warn::before{background:var(--color-warning)}
+.badge.err{background:var(--color-danger-soft);border-color:var(--color-danger)}.badge.err::before{background:var(--color-danger)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-<h2>While you were asleep (the 30-second brief)</h2>
-<ul>
-<li><strong>Shift window &amp; scope</strong>: 2026-12-20T19:03:22+05:30 -&gt; 2026-12-21T00:02:24+05:30 · scanned 28 packages, attempted 20, deferred 8 major/runtime jumps.</li>
-<li><strong>Packages updated &amp; ready</strong>: 0 pull requests cleared CI and SonarQube (none).</li>
-<li><strong>Tirion code surgery</strong>: 11 broken upgrades repaired by Tirion (react-router-dom, source-map-js, undici, @vitest/mocker, +7 more) across 24 headless Tirion runs.</li>
-<li><strong>SonarQube quality gate</strong>: 13 pull requests analysed — 13 cleared, 0 blocked.</li>
-<li><strong>Crash &amp; resume log</strong>: process stopped and resumed 2 times (resumed at 2026-12-20T19:55:09+05:30, 2026-12-20T22:36:37+05:30; 12 items picked up from its last checkpoint without repeating finished work).</li>
-<li><strong>Needs your attention</strong>: 13 draft PRs to review (react-router-dom, vite, source-map-js, undici, +9 more) + 1 shipped major upgrade to plan (react-router); 1 item parked.</li>
-</ul>
-<h2>Tonight's cast</h2>
-<ul>
-<li><strong>The Scout</strong> (Samuel L. Jackson — fed-up night-commander detective): &quot;Enough is enough! 28 suspects walked into my office tonight. 8 could not be upgraded before sunrise without a major-version stunt, so I let them walk.&quot;</li>
-<li><strong>Triage</strong> (Jenna Ortega — deadpan gothic analyst): &quot;I stared into your dependency graph without blinking. 1 could really hurt you in production. 8 only work in development, so I made them an offer they could refuse — eternal irrelevance.&quot;</li>
-<li><strong>The Tester</strong> (Ryan Reynolds — sarcastic fourth-wall action hero): &quot;Maximum effort. I ran the whole suite after every upgrade. 11 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
-<li><strong>Tirion, the Fixer</strong> (Robert Downey Jr. — smug genius mechanic): &quot;I solve problems. Fixed 11 of 11. Everything I touched is waiting for your review, not merged — try not to smudge the craftsmanship.&quot;</li>
-<li><strong>The Gatekeeper</strong> (Meryl Streep — icy editor-in-chief on the bridge): &quot;14 pull requests came to my bridge. 0 crossed with CI and SonarQube on their side. 13: you shall not pass — that's all.&quot;</li>
-<li><strong>The Accountant</strong> (Margot Robbie — glamorous Wall-Street CFO): &quot;Show me the money, darling? $10.03 of $10.00 went on models; the other $0.00 is still yours. Then the money ran out before the work did, so I cut off the tab.&quot;</li>
-<li><strong>The Crew</strong> (Bill Murray — cynical time-loop survivor): &quot;Killed 2 times tonight. Woke up each time, skipped the work already done, and carried on. Groundhog Day, but productive.&quot;</li>
-</ul>
-<h2>Awards of the night</h2>
-<ul>
-<li><strong>Best Comeback</strong>: react-router-dom, broken by its own upgrade and put back together by Tirion in 2 attempts. <a href="https://github.com/himanshu-systems/nats-studio/pull/58">PR #58</a></li>
-<li><strong>Most Dramatic Exit</strong>: nanoid, who stormed off set: draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nat.</li>
-<li><strong>Lifetime Achievement</strong>: the SonarQube quality gate, which judged 13 pull requests and found nothing to complain about. Suspicious, honestly.</li>
-</ul>
-<h2>Ready to merge</h2>
-<p>Nothing.</p>
+.episode{margin:0 0 var(--space-16)}
+.episode h2.ep-title{margin:var(--space-24) 0 var(--space-12);text-align:center;text-decoration:none;font:400 var(--text-24) 'Patrick Hand SC',var(--font-display);letter-spacing:.06em;color:var(--color-ink)}
+.fstrip{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-16)}
+@media (max-width:560px){.fstrip{grid-template-columns:1fr}}
+.fpanel{margin:0;border:2px solid var(--color-ink);background:#fff;padding:var(--space-8) var(--space-8) 0}
+.fpanel figcaption{font:var(--text-18)/1.2 'Patrick Hand SC',var(--font-display);letter-spacing:.03em;text-transform:uppercase;color:var(--color-ink);padding:var(--space-4) var(--space-8) 0;min-height:2.4em}
+.fpanel svg{display:block;width:100%;height:auto}
+.fpanel .say{font:13px 'Patrick Hand',var(--font-primary)}
+.fpanel .board{font:700 28px 'Patrick Hand',var(--font-primary)}
+
+main{max-width:52rem;margin:0 auto;padding:var(--space-32) var(--space-24)}
+.kicker{margin:0;font:var(--text-14)/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--color-muted)}
+h1{margin:var(--space-8) 0 var(--space-16);font-size:var(--text-32);font-weight:400;line-height:1.2;color:var(--color-secondary)}
+.card{border:2px solid var(--color-ink);border-radius:var(--radius-doodle);padding:var(--space-16) var(--space-24);margin:0 0 var(--space-24);box-shadow:4px 4px 0 var(--color-primary-soft)}
+.card .greeting{margin:0 0 var(--space-12);font:var(--text-24)/1.3 var(--font-display);color:var(--color-secondary)}
+.card ul{list-style:none;padding:0}.card li{margin:var(--space-8) 0;padding-left:var(--space-24);position:relative}
+.card li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--color-primary)}
+.card li:first-child::before{background:var(--color-danger)}
+blockquote{margin:0 0 var(--space-24);padding:var(--space-12) var(--space-16);background:var(--color-primary-soft);border-radius:var(--radius-doodle)}
+h2{margin:var(--space-32) 0 var(--space-16);font-size:var(--text-24);font-weight:400;color:var(--color-secondary);text-decoration:underline wavy var(--color-primary);text-decoration-thickness:2px;text-underline-offset:8px}
+ul{padding-left:var(--space-24);margin:0}li{margin:var(--space-8) 0}li::marker{color:var(--color-primary)}
+details.case-card{border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16);margin:var(--space-12) 0}
+details.case-card[open]{border-color:var(--color-ink)}
+details.case-card summary{cursor:pointer}details.case-card summary::marker{color:var(--color-primary)}
+details.case-card ul{margin-top:var(--space-12);color:var(--color-muted);font-size:var(--text-14)}
+</style></head><body><main>
+<p class="kicker">Vampire Agents · morning report</p>
+<h1>Shift handover · himanshu-systems/nats-studio 2026-12-20</h1>
+<section class="card"><p class="greeting">Good morning. While you slept, the gang worked through 15 of the 20 packages on tonight's list.</p><ul>
+<li><strong>14 need your signature</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/58">react-router-dom #58</a>, <a href="https://github.com/himanshu-systems/nats-studio/pull/59">vite #59</a>, <a href="https://github.com/himanshu-systems/nats-studio/pull/60">source-map-js #60</a>, +10 more; 1 major upgrade to plan by hand</li>
+<li><strong>1 wouldn't behave</strong>: nanoid. Parked, nothing pushed.</li>
+<li><strong>Unplugged 2 times</strong>: the power died mid-shift; the gang came back and skipped the work already done.</li>
+<li><strong>0 ready to merge</strong>: none tonight.</li>
+<li><strong>SonarQube</strong>: 13 of 13 pull requests cleared the quality gate.</li>
+<li><strong>$10.03 of $10.00</strong> spent, then the money ran out and we started no new work. Nothing merged without you.</li>
+</ul></section>
+<blockquote>Could this shift *be* any rougher—we lost power 2 times, had to park nanoid, and watched 12 pull requests trip in CI, leaving 0 ready to go. Still, we worked through 15 of the 20 packages and all 13 pull requests cleared SonarQube, so grab a coffee and check the 14 waiting for your signature.</blockquote>
+<section class="episode"><h2 class="ep-title">The One Where Someone Pulled the Plug</h2><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="wash"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="2"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg><div class="fstrip"><figure class="fpanel"><figcaption>Ross counted the suspects</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Ross says: 28 suspects tonight. 1 can actually hurt you. I checked. Twice." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#9BC48A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><rect x="152" y="58" width="86" height="60" rx="2" fill="#fff"/><path d="M164,118 L158,170 M226,118 L232,170" fill="none"/><path d="M160,70 h28 M160,77 h20" stroke-width="1.5" fill="none"/></g><text x="196" y="106" text-anchor="middle" class="board" fill="#DC2626" stroke="none" font-family="Patrick Hand, sans-serif" font-size="28">28</text><g filter="url(#wobble)"><path d="M92,89 L92,136 M92,136 L82,176 l-7,0 M92,136 L102,176 l7,0" fill="none"/><path d="M92,100 L126,88 M92,100 L80,132" fill="none"/><g transform="translate(92 74)"><circle r="15" fill="#fff"/><path d="M-15,-2 Q-16,-19 0,-18 Q16,-19 15,-3 Q8,-11 0,-10 Q-8,-11 -15,-2Z" fill="#4A3426" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="12">28 suspects tonight. 1 can</tspan><tspan x="8" y="26">actually hurt you. I checked.</tspan><tspan x="8" y="40">Twice.</tspan></text><path d="M110,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>The plug got pulled</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Phoebe says: Someone pulled the plug 2 times. We came back and skipped what was already done." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M256,140 Q226,180 196,168" fill="none"/><rect x="178" y="160" width="18" height="14" rx="2" fill="#fff"/><path d="M178,164 h-8 M178,170 h-8" fill="none"/><path d="M160,140 l-8,10 h7 l-8,12" fill="none" stroke="#D97706"/></g><g filter="url(#wobble)"><path d="M92,89 L92,136 M92,136 L82,176 l-7,0 M92,136 L102,176 l7,0" fill="none"/><path d="M92,100 L74,112 L64,98 M92,100 L110,112 L120,98" fill="none"/><g transform="translate(92 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q22,8 18,18 Q24,28 18,42 L12,42 Q14,26 12,8 L-12,8 Q-14,26 -12,42 L-18,42 Q-24,28 -18,18 Q-22,8 -16,-4Z" fill="#E8C766" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-12,-19 0,-19 Q12,-19 15,-3 Q4,-11 -15,-3Z" fill="#E8C766" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="12">Someone pulled the plug 2 times.</tspan><tspan x="8" y="26">We came back and skipped what was</tspan><tspan x="8" y="40">already done.</tspan></text><path d="M110,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>1 upgrade wouldn't behave</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Rachel says: nanoid broke again?. Ross says: It's PARKED! WE WERE ON A BREAK!" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M72,89 L72,136 M72,136 L62,176 l-7,0 M72,136 L82,176 l7,0" fill="none"/><path d="M72,100 L60,134 M72,100 L84,134" fill="none"/><g transform="translate(72 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q19,10 25,24 Q17,20 14,27 Q12,16 12,6 L-12,6 Q-12,16 -14,27 Q-17,20 -25,24 Q-19,10 -16,-4Z" fill="#B98552" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-13,-19 2,-19 Q16,-18 15,-2 Q5,-13 -15,-3Z" fill="#B98552" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-6,-8 L0,-5 M10,-8 L4,-5"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-3,10 Q2,5 7,10" fill="none"/></g></g><g filter="url(#wobble)"><path d="M188,89 L188,136 M188,136 L178,176 l-7,0 M188,136 L198,176 l7,0" fill="none"/><path d="M188,100 L168,64 M188,100 L208,64" fill="none"/><g transform="translate(188 74)"><circle r="15" fill="#fff"/><path d="M-15,-2 Q-16,-19 0,-18 Q16,-19 15,-3 Q8,-11 0,-10 Q-8,-11 -15,-2Z" fill="#4A3426" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-10,-8 L-4,-5 M6,-8 L0,-5"/><path d="M-3,1 q-3,3 0,5" fill="none"/><ellipse cx="-2" cy="8" rx="4" ry="5" fill="#fff"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="40">nanoid broke again?</tspan></text><path d="M90,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="26">It's PARKED! WE WERE</tspan><tspan x="252" y="40">ON A BREAK!</tspan></text><path d="M170,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>Something went sideways</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Phoebe says: nanoid had a weird night: &quot;draft-pr failed&quot;. It's a sign." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#9BD3EC" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M120,89 L120,136 M120,136 L110,176 l-7,0 M120,136 L130,176 l7,0" fill="none"/><path d="M120,100 L102,112 L92,98 M120,100 L138,112 L148,98" fill="none"/><g transform="translate(120 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q22,8 18,18 Q24,28 18,42 L12,42 Q14,26 12,8 L-12,8 Q-14,26 -12,42 L-18,42 Q-24,28 -18,18 Q-22,8 -16,-4Z" fill="#E8C766" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-12,-19 0,-19 Q12,-19 15,-3 Q4,-11 -15,-3Z" fill="#E8C766" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-1,8 Q5,10 9,4" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">nanoid had a weird night:</tspan><tspan x="8" y="40">&quot;draft-pr failed&quot;. It's a sign.</tspan></text><path d="M138,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>CI said no</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Chandler says: 12 pull requests failed CI. Could CI BE any more red?" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M120,89 L120,136 M120,136 L110,176 l-7,0 M120,136 L130,176 l7,0" fill="none"/><path d="M111,94 L129,94 L127,128 L113,128Z" fill="#6B7FA3" fill-opacity=".8"/><path d="M115,94 L120,104 L125,94" fill="#fff"/><path d="M120,100 L144,116 M120,100 L128,120 L140,118" fill="none"/><g transform="translate(120 74)"><circle r="15" fill="#fff"/><path d="M-15,-1 Q-16,-19 0,-18 Q16,-19 15,-2 Q10,-9 -3,-11 Q-9,-8 -15,-1Z" fill="#7A5536" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-6,-8 L0,-5 M10,-8 L4,-5"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-3,10 Q2,5 7,10" fill="none"/></g><g transform="translate(144 116)"><rect x="-14" y="-20" width="28" height="18" rx="2" fill="#fff"/><path d="M-18,-2 h36 l-3,4 h-30z" fill="#E5E7EB"/><path d="M-5,-15 l10,8 M5,-15 l-10,8" stroke="#DC2626"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">12 pull requests failed CI. Could</tspan><tspan x="8" y="40">CI BE any more red?</tspan></text><path d="M138,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>Morning at the coffee shop</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Rachel says: Wait. Did anyone merge anything?. Chandler says: NO! 14 need your signature. We're going to bed." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F2B8A0" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M72,89 L72,136 M72,136 L62,176 l-7,0 M72,136 L82,176 l7,0" fill="none"/><path d="M72,100 L96,116 M72,100 L80,120 L92,118" fill="none"/><g transform="translate(72 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q19,10 25,24 Q17,20 14,27 Q12,16 12,6 L-12,6 Q-12,16 -14,27 Q-17,20 -25,24 Q-19,10 -16,-4Z" fill="#B98552" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-13,-19 2,-19 Q16,-18 15,-2 Q5,-13 -15,-3Z" fill="#B98552" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g><g transform="translate(96 116)"><path d="M-7,-9 h14 v12 q0,4 -4,4 h-6 q-4,0 -4,-4z" fill="#fff"/><path d="M7,-5 q5,0 5,4 q0,4 -5,3" fill="none"/><path d="M-2,-13 q2,-3 0,-6 M3,-13 q2,-3 0,-6" fill="none" stroke-width="1.5"/></g></g><g filter="url(#wobble)"><path d="M188,89 L188,136 M188,136 L178,176 l-7,0 M188,136 L198,176 l7,0" fill="none"/><path d="M179,94 L197,94 L195,128 L181,128Z" fill="#6B7FA3" fill-opacity=".8"/><path d="M183,94 L188,104 L193,94" fill="#fff"/><path d="M188,100 L164,116 M188,100 L180,120 L168,118" fill="none"/><g transform="translate(188 74)"><circle r="15" fill="#fff"/><path d="M-15,-1 Q-16,-19 0,-18 Q16,-19 15,-2 Q10,-9 -3,-11 Q-9,-8 -15,-1Z" fill="#7A5536" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-3,1 q-3,3 0,5" fill="none"/><path d="M-5,8 Q1,10 5,4" fill="none"/></g><g transform="translate(164 116) scale(-1 1)"><rect x="-10" y="-14" width="20" height="24" rx="1" fill="#fff" transform="rotate(-8)"/><rect x="-10" y="-14" width="20" height="24" rx="1" fill="#fff"/><path d="M-6,-8 h12 M-6,-3 h12 M-6,2 h8" stroke-width="1.5" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">Wait. Did anyone</tspan><tspan x="8" y="40">merge anything?</tspan></text><path d="M90,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="12">NO! 14 need your</tspan><tspan x="252" y="26">signature. We're</tspan><tspan x="252" y="40">going to bed.</tspan></text><path d="M170,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure></div></section>
 <h2>Needs you</h2>
-<details class="case-card" open><summary>react-router-dom 6.30.4 -&gt; 6.30.6 (moderate, ships) <a href="https://github.com/advisories/GHSA-jjmj-jmhj-qwj2">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/58">PR #58</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>react-router-dom 6.30.4 -&gt; 6.30.6 (moderate, ships) <a href="https://github.com/advisories/GHSA-jjmj-jmhj-qwj2">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/58">PR #58</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: apps/desktop &gt; react-router-dom</li>
 <li><strong>Advisory (moderate)</strong>: React Router: Open redirect leading to XSS (affects &gt;=6.30.2 &lt;=6.30.5) — <a href="https://github.com/advisories/GHSA-jjmj-jmhj-qwj2">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: reachable: not checked (Tirion needed a permission that nobody grants at night (non-interactive prompt requested permission))</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/58">PR #58</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/58/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>vite 6.4.3 -&gt; 6.4.6 (critical, development only) <a href="https://github.com/advisories/GHSA-698v-4r3x-3vcv">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/59">PR #59</a>: cut off 2 times, so a person should look. Suggested: look at the PR before merging; tests: 178/178 passing, 0 failing</summary>
+<details class="case-card" open><summary>vite 6.4.3 -&gt; 6.4.6 (critical, development only) <a href="https://github.com/advisories/GHSA-698v-4r3x-3vcv">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/59">PR #59</a>: cut off 2 times, so a person should look</summary>
 <ul>
 <li><strong>Scope</strong>: Direct development-only dependency · chain: apps/desktop &gt; @vitejs/plugin-react &gt; vite; apps/desktop &gt; vite; apps/desktop &gt; vitest &gt; @vitest/mocker &gt; vite</li>
 <li><strong>Advisory (moderate)</strong>: launch-editor: escapeCmdArgs() omits % escaping on Windows (affects &lt;=6.4.3) — <a href="https://github.com/advisories/GHSA-698v-4r3x-3vcv">view advisory</a></li>
@@ -56,17 +100,16 @@
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/59">PR #59</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/59/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: look at the PR before merging</li>
 </ul></details>
-<details class="case-card" open><summary>source-map-js 1.2.1 -&gt; 1.3.0 (high, development only) <a href="https://github.com/advisories/GHSA-68fv-2mgg-jv7q">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/60">PR #60</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>source-map-js 1.2.1 -&gt; 1.3.0 (high, development only) <a href="https://github.com/advisories/GHSA-68fv-2mgg-jv7q">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/60">PR #60</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; @vitejs/plugin-react &gt; vite &gt; postcss &gt; source-map-js; apps/desktop &gt; autoprefixer &gt; postcss &gt; source-map-js; apps/desktop &gt; jsdom &gt; @asamuzakjp/dom-selector &gt; css-tree &gt; source-map-js</li>
 <li><strong>Advisory (high)</strong>: source-map-js allows event-loop denial of service through indexed source-map section offsets (affects &gt;=1.0.0 &lt;1.2.2) — <a href="https://github.com/advisories/GHSA-68fv-2mgg-jv7q">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/60">PR #60</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/60/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>undici 7.29.0 -&gt; 7.30.5 (high, development only) <a href="https://github.com/advisories/GHSA-3wwx-pv8p-q78v">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/61">PR #61</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>undici 7.29.0 -&gt; 7.30.5 (high, development only) <a href="https://github.com/advisories/GHSA-3wwx-pv8p-q78v">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/61">PR #61</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; jsdom &gt; undici; apps/desktop &gt; vitest &gt; jsdom &gt; undici</li>
 <li><strong>Advisory (moderate)</strong>: undici vulnerable to Denial of Service via unhandled error in WebSocket permessage-deflate decompression (affects &gt;=7.28.0 &lt;7.29.1) — <a href="https://github.com/advisories/GHSA-3wwx-pv8p-q78v">view advisory</a></li>
@@ -76,88 +119,79 @@
 <li><strong>More advisories</strong>: +14 additional advisories fixed by 7.30.5</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/61">PR #61</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/61/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@vitest/mocker 4.1.10 -&gt; 4.1.12 (moderate, development only) <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/62">PR #62</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>@vitest/mocker 4.1.10 -&gt; 4.1.12 (moderate, development only) <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/62">PR #62</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; vitest &gt; @vitest/mocker</li>
 <li><strong>Advisory (moderate)</strong>: Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock (affects &gt;=2.1.0 &lt;4.1.11) — <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">view advisory</a></li>
 <li><strong>Advisory (moderate)</strong>: Vitest: Code injection via unauthenticated manual mock registration (affects &gt;=2.1.0-beta.7 &lt;4.1.12) — <a href="https://github.com/advisories/GHSA-qxg6-89mg-rqv8">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/62">PR #62</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/62/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>postcss-selector-parser 6.1.4 -&gt; 6.1.6 (moderate, development only) <a href="https://github.com/advisories/GHSA-rj75-hqrm-r3gf">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/63">PR #63</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>postcss-selector-parser 6.1.4 -&gt; 6.1.6 (moderate, development only) <a href="https://github.com/advisories/GHSA-rj75-hqrm-r3gf">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/63">PR #63</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; tailwindcss &gt; postcss-nested &gt; postcss-selector-parser; apps/desktop &gt; tailwindcss &gt; postcss-selector-parser</li>
 <li><strong>Advisory (moderate)</strong>: PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion (affects &lt;6.1.5) — <a href="https://github.com/advisories/GHSA-rj75-hqrm-r3gf">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/63">PR #63</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/63/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>semver 6.3.1 -&gt; 6.3.2 (moderate, development only) <a href="https://github.com/advisories/GHSA-rfgr-cjwv-66j6">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/64">PR #64</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>semver 6.3.1 -&gt; 6.3.2 (moderate, development only) <a href="https://github.com/advisories/GHSA-rfgr-cjwv-66j6">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/64">PR #64</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: apps/desktop &gt; @vitejs/plugin-react &gt; @babel/core &gt; @babel/helper-compilation-targets &gt; semver; apps/desktop &gt; @vitejs/plugin-react &gt; @babel/core &gt; semver; apps/desktop &gt; @vitejs/plugin-react &gt; @babel/plugin-transform-react-jsx-self &gt; @babel/core &gt; @babel/helper-compilation-targets &gt; semver</li>
 <li><strong>Advisory (moderate)</strong>: node-semver has Regular Expression Denial of Service (ReDoS) in range parsing (affects &gt;=6.0.0 &lt;6.3.2) — <a href="https://github.com/advisories/GHSA-rfgr-cjwv-66j6">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/64">PR #64</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/64/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>vitest 4.1.10 -&gt; 4.1.12 (moderate, development only) <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/65">PR #65</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>vitest 4.1.10 -&gt; 4.1.12 (moderate, development only) <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">advisory</a> <a href="https://github.com/himanshu-systems/nats-studio/pull/65">PR #65</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct development-only dependency · chain: apps/desktop &gt; vitest</li>
 <li><strong>Advisory (moderate)</strong>: Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock (affects &gt;=2.1.0 &lt;4.1.11) — <a href="https://github.com/advisories/GHSA-82fw-gwwq-j7x9">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/65">PR #65</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/65/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@tanstack/react-query 5.101.2 -&gt; 5.108.9 <a href="https://github.com/himanshu-systems/nats-studio/pull/66">PR #66</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>@tanstack/react-query 5.101.2 -&gt; 5.108.9 <a href="https://github.com/himanshu-systems/nats-studio/pull/66">PR #66</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: nats-studio-desktop &gt; @tanstack/react-query</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/66">PR #66</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/66/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@tauri-apps/api 2.11.1 -&gt; 2.13.0 <a href="https://github.com/himanshu-systems/nats-studio/pull/67">PR #67</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>@tauri-apps/api 2.11.1 -&gt; 2.13.0 <a href="https://github.com/himanshu-systems/nats-studio/pull/67">PR #67</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: @nats-studio/bindings &gt; @tauri-apps/api</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/67">PR #67</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/67/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@tauri-apps/cli 2.13.0 -&gt; 2.13.1 <a href="https://github.com/himanshu-systems/nats-studio/pull/68">PR #68</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>@tauri-apps/cli 2.13.0 -&gt; 2.13.1 <a href="https://github.com/himanshu-systems/nats-studio/pull/68">PR #68</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct development-only dependency · chain: nats-studio-desktop &gt; @tauri-apps/cli</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/68">PR #68</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/68/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@testing-library/jest-dom 7.0.0 -&gt; 7.0.1 <a href="https://github.com/himanshu-systems/nats-studio/pull/69">PR #69</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing; Tirion fixed the break in 2 attempts</summary>
+<details class="case-card" open><summary>@testing-library/jest-dom 7.0.0 -&gt; 7.0.1 <a href="https://github.com/himanshu-systems/nats-studio/pull/69">PR #69</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct development-only dependency · chain: nats-studio-desktop &gt; @testing-library/jest-dom</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Tirion Fixer</strong>: repaired the break in 2 attempts</li>
 <li><strong>Verification</strong>: <a href="https://github.com/himanshu-systems/nats-studio/pull/69">PR #69</a> · <a href="https://github.com/himanshu-systems/nats-studio/pull/69/checks">CI: failure, SonarQube gate: OK</a></li>
 <li><strong>Your move</strong>: open the CI run on the PR</li>
 </ul></details>
-<details class="case-card" open><summary>@testing-library/react 16.3.2 -&gt; 16.3.3 <a href="https://github.com/himanshu-systems/nats-studio/pull/70">PR #70</a>: CI failed. Suggested: open the CI run on the PR; tests: 178/178 passing, 0 failing</summary>
+<details class="case-card" open><summary>@testing-library/react 16.3.2 -&gt; 16.3.3 <a href="https://github.com/himanshu-systems/nats-studio/pull/70">PR #70</a>: CI failed</summary>
 <ul>
 <li><strong>Scope</strong>: Direct development-only dependency · chain: nats-studio-desktop &gt; @testing-library/react</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
@@ -177,13 +211,16 @@
 <li><strong>Advisory (high)</strong>: nanoid: custom generators can loop indefinitely when size is zero (affects &lt;3.3.18) — <a href="https://github.com/advisories/GHSA-2v37-7h3g-55p8">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
 <li><strong>Test suite vs. baseline</strong>: 178/178 passing, 0 failing</li>
-<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (draft-pr failed: git -c core.hooksPath=/dev/null -c credential.helper= -c credential.helper=!gh auth git-credential push https://github.com/himanshu-systems/nats-studio.git refs/heads/nightshift/nanoid-3.3.20:refs/heads/nightshift/nanoid-3.3.20 exited 128: remote: Permission to himanshu-systems/nats).</li>
+<li><strong>Your move</strong>: Parked cleanly; nothing broken was pushed.</li>
 </ul></details>
+<h2>Ready to merge</h2>
+<p>Nothing.</p>
 <h2>Unfinished</h2>
 <ul>
 <li>@testing-library/user-event 14.6.1 -&gt; 14.6.15 <a href="https://github.com/himanshu-systems/nats-studio/pull/71">PR #71</a></li>
 </ul>
 <h2>Not urgent</h2>
+<details class="case-card"><summary>7 packages that can wait: development only, or no fix without a new major</summary>
 <ul>
 <li>@types/react-dom 18.3.7: only a new major version is newer (never ships)</li>
 <li>@vitejs/plugin-react 4.7.0: only a new major version is newer (never ships)</li>
@@ -192,12 +229,9 @@
 <li>react-dom 18.3.1: only a new major version is newer</li>
 <li>tailwindcss 3.4.19: only a new major version is newer (never ships)</li>
 <li>typescript 5.9.3: only a new major version is newer (never ships)</li>
-</ul>
+</ul></details>
 <h2>Night stats</h2>
 <ul>
-<li>From 2026-12-20T19:03:22+05:30 to 2026-12-21T00:02:24+05:30</li>
-<li>15 items handled of 20 queued</li>
-<li>24 Tirion runs, $10.03 of $10.00 spent</li>
-<li>2 restarts survived, 12 items picked up again after being cut off</li>
+<li>19:03 to 00:02 · 15 items handled of 20 queued · 24 Tirion runs, $10.03 of $10.00 spent · 2 restarts survived, 12 items picked up again after being cut off</li>
 </ul>
-</body></html>
+</main></body></html>

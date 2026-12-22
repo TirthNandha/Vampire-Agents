@@ -1,163 +1,83 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Shift handover · TirthNandha/express-nightshift 2026-12-20</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;background:#10131a;color:#e8eaf0}h1{margin-bottom:0}h2{border-bottom:1px solid #333a4a;padding-bottom:.3rem;margin-top:1.75rem}a{color:#8ab4ff}blockquote{border-left:3px solid #c9a227;margin:1rem 0;padding:.4rem 1rem;color:#d8d3bf;background:#171b24;border-radius:0 .4rem .4rem 0}.tagline{font-style:italic;color:#c9a227;font-size:1.15rem;margin:.25rem 0 1rem}.tiles{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}.tile{flex:1 1 8rem;background:#1a1f2b;border:1px solid #333a4a;border-radius:.5rem;padding:.75rem;text-align:center}.tile b{display:block;font-size:1.9rem;color:#fff}.tile span{color:#9aa3b5;font-size:.82rem}details.case-card{background:#161b26;border:1px solid #2b3242;border-radius:.45rem;padding:.55rem .8rem;margin:.5rem 0}details.case-card summary{cursor:pointer;font-weight:500}details.case-card ul{margin:.5rem 0 .2rem 1.2rem;color:#c8d0e0;font-size:.93rem}</style></head><body>
-<h1>Shift handover · TirthNandha/express-nightshift 2026-12-20</h1><p class="tagline">They patched 14 while you slept and saved you 7 of the juicy decisions. You're welcome.</p>
-<p><strong>14 PRs ready, 7 need your decision, 4 parked. Nothing was merged without you.</strong></p>
-<div class="tiles"><div class="tile"><b>14</b><span>ready for you</span></div><div class="tile"><b>7</b><span>need your decision</span></div><div class="tile"><b>4</b><span>parked</span></div><div class="tile"><b>23</b><span>of 23 queued handled</span></div><div class="tile"><b>26</b><span>advisories in ready PRs</span></div><div class="tile"><b>$2.28</b><span>of $10.00 spent</span></div></div>
-<blockquote>Tonight's gala opened with plenty of backstage drama: 1 upgrade broke on set and needed 10 Tirion runs to patch back together, while 29 major jumps stayed in the wings and 5 draft PRs, 2 shipped major upgrades, and 4 parked items still await your executive spotlight. Even so, we tackled all 23 queued packages with 0 crashes, steered 19 through SonarQube without a single objection, and teed up 14 pull requests addressing 26 advisories for your morning review. Take a bow, darling—we kept the show running all night and left every final cut strictly in your hands.</blockquote>
-<h2>While you were asleep (the 30-second brief)</h2>
-<ul>
-<li><strong>Shift window &amp; scope</strong>: 2026-12-20T18:20:25+05:30 -&gt; 2026-12-20T18:22:02+05:30 · scanned 52 packages, attempted 23, deferred 29 major/runtime jumps.</li>
-<li><strong>Packages updated &amp; ready</strong>: 14 pull requests cleared CI and SonarQube (handlebars, connect-redis, multiparty, morgan, +10 more).</li>
-<li><strong>Tirion code surgery</strong>: 1 broken upgrade repaired by Tirion (finalhandler) across 10 headless Tirion runs.</li>
-<li><strong>SonarQube quality gate</strong>: 19 pull requests analysed — 19 cleared, 0 blocked.</li>
-<li><strong>Crash &amp; resume log</strong>: ran start-to-finish with 0 crashes or interruptions.</li>
-<li><strong>Needs your attention</strong>: 5 draft PRs to review (express.json() error wording, body-parser, qs, serve-static, +1 more) + 2 shipped major upgrades to plan (cookie, send); 4 items parked.</li>
-</ul>
-<h2>Tonight's cast</h2>
-<ul>
-<li><strong>The Scout</strong> (Samuel L. Jackson — fed-up night-commander detective): &quot;Enough is enough! 52 suspects walked into my office tonight. 29 could not be upgraded before sunrise without a major-version stunt, so I let them walk.&quot;</li>
-<li><strong>Triage</strong> (Jenna Ortega — deadpan gothic analyst): &quot;I stared into your dependency graph without blinking. 3 could really hurt you in production. 11 only work in development, so I made them an offer they could refuse — eternal irrelevance. 2 were above my pay grade; they are waiting on your desk.&quot;</li>
-<li><strong>The Tester</strong> (Ryan Reynolds — sarcastic fourth-wall action hero): &quot;Maximum effort. I ran the whole suite after every upgrade. 1 came back broken. I said I'd be back, and I came back with Tirion.&quot;</li>
-<li><strong>Tirion, the Fixer</strong> (Robert Downey Jr. — smug genius mechanic): &quot;I solve problems. Fixed 1 of 1. Everything I touched is waiting for your review, not merged — try not to smudge the craftsmanship.&quot;</li>
-<li><strong>The Gatekeeper</strong> (Meryl Streep — icy editor-in-chief on the bridge): &quot;19 pull requests came to my bridge. 14 crossed with CI and SonarQube on their side.&quot;</li>
-<li><strong>The Accountant</strong> (Margot Robbie — glamorous Wall-Street CFO): &quot;Show me the money, darling? $2.28 of $10.00 went on models; the other $7.72 is still yours.&quot;</li>
-</ul>
-<h2>Awards of the night</h2>
-<ul>
-<li><strong>Best Picture</strong>: handlebars 4.0.14 -&gt; 4.7.10, a critical advisory now one merge away from history. <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a></li>
-<li><strong>Best Comeback</strong>: finalhandler, broken by its own upgrade and put back together by Tirion in 1 attempt. <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a></li>
-<li><strong>Biggest Glow-Up</strong>: morgan jumped 3 minor versions in one night and still fits in its old major. <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a></li>
-<li><strong>Most Dramatic Exit</strong>: mkdirp, who stormed off set: a fresh install already gets the fixed version, so there is nothing to change.</li>
-<li><strong>Lifetime Achievement</strong>: the SonarQube quality gate, which judged 19 pull requests and found nothing to complain about. Suspicious, honestly.</li>
-</ul>
-<h2>Ready to merge</h2>
-<details class="case-card"><summary>handlebars 4.0.14 -&gt; 4.7.10 (critical, development only) <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; hbs &gt; handlebars; express &gt; istanbul &gt; handlebars</li>
-<li><strong>Advisory (high)</strong>: Arbitrary Code Execution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">view advisory</a></li>
-<li><strong>Advisory (high)</strong>: Prototype Pollution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-g9r4-xpmj-mj65">view advisory</a></li>
-<li><strong>Advisory (moderate)</strong>: Denial of Service in handlebars (affects &gt;=4.0.0 &lt;4.4.5) — <a href="https://github.com/advisories/GHSA-f52g-6jhx-586p">view advisory</a></li>
-<li><strong>Advisory (critical)</strong>: Remote code execution in handlebars when compiling templates (affects &lt;4.7.7) — <a href="https://github.com/advisories/GHSA-f2jv-r9rf-7988">view advisory</a></li>
-<li><strong>More advisories</strong>: +15 additional advisories fixed by 4.7.10</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>connect-redis 3.4.1 -&gt; 3.4.2 (high, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; connect-redis</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>multiparty 4.2.1 -&gt; 4.3.1 (high, development only) <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; multiparty</li>
-<li><strong>Advisory (high)</strong>: multiparty vulnerable to ReDoS via filename parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">view advisory</a></li>
-<li><strong>Advisory (high)</strong>: multiparty: Denial of Service via Prototype Pollution leads to Uncaught Exception (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-qxch-whhj-8956">view advisory</a></li>
-<li><strong>Advisory (high)</strong>: multiparty vulnerable to Denial of Service via Uncaught Exception in filename* parameter parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-xh3c-6gcq-g4rv">view advisory</a></li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>morgan 1.9.1 -&gt; 1.12.1 (moderate, development only) <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; morgan</li>
-<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unneutralized control characters in :remote-user (affects &gt;=1.2.0 &lt;=1.10.1) — <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">view advisory</a></li>
-<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unescaped Unicode line separators (affects &lt;1.12.0) — <a href="https://github.com/advisories/GHSA-jxfw-x594-9x9m">view advisory</a></li>
-<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Injection via unescaped double quote in quoted log fields (affects &lt;1.12.1) — <a href="https://github.com/advisories/GHSA-9f6g-j8ch-79g4">view advisory</a></li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>cookie-session 1.3.3 -&gt; 1.4.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; cookie-session</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>diff 3.5.0 -&gt; 3.5.1 (low, development only) <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; mocha &gt; diff</li>
-<li><strong>Advisory (low)</strong>: jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch (affects &lt;3.5.1) — <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">view advisory</a></li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>express-session 1.16.1 -&gt; 1.19.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a>; reachability: not needed: development dependency only: it never ships; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; express-session</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>content-disposition 0.5.3 -&gt; 0.5.4 <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>merge-descriptors 1.0.1 -&gt; 1.0.3 <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; merge-descriptors</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>on-finished 2.3.0 -&gt; 2.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; on-finished; express &gt; finalhandler &gt; on-finished; express &gt; morgan &gt; on-finished</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>range-parser 1.2.1 -&gt; 1.3.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; range-parser; express &gt; send &gt; range-parser</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>safe-buffer 5.1.2 -&gt; 5.2.1 <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; string_decoder &gt; safe-buffer</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>setprototypeof 1.1.1 -&gt; 1.2.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; http-errors &gt; setprototypeof; express &gt; setprototypeof</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
-<details class="case-card"><summary>supertest 3.3.0 -&gt; 3.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a>; reachability: not needed: no advisory to triage; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></summary>
-<ul>
-<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; supertest</li>
-<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
-<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
-<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></li>
-<li><strong>Your move</strong>: Safe to review and merge whenever you are ready.</li>
-</ul></details>
+<title>Shift handover · TirthNandha/express-nightshift 2026-12-20</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Delius&family=Delius+Swash+Caps&family=JetBrains+Mono:wght@400;600&display=swap"><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Patrick+Hand+SC&display=swap" rel="stylesheet"><style>
+:root{
+  color-scheme:light;
+  --color-primary:#49B6E5;--color-primary-soft:#E8F6FC;
+  --color-secondary:#263D5B;--color-secondary-hover:#1B2C42;
+  --color-text:#111827;--color-muted:#4B5563;
+  --color-surface:#FFFFFF;--color-wash:#F7F9FB;--color-line:#E5E7EB;--color-ink:#263D5B;
+  --color-success:#16A34A;--color-success-soft:#DCFCE7;--color-success-text:#15803D;
+  --color-warning:#D97706;--color-warning-soft:#FEF3C7;--color-warning-text:#92400E;
+  --color-danger:#DC2626;--color-danger-soft:#FEE2E2;--color-danger-text:#B91C1C;
+  /* Swash capitals turn "CI" into "CJ", so body text uses plain Delius; Swash Caps is for display only */
+  --font-primary:"Delius",system-ui,sans-serif;
+  --font-display:"Delius Swash Caps","Delius",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --text-14:14px;--text-16:16px;--text-18:18px;--text-24:24px;--text-32:32px;--text-40:40px;
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;
+  --radius-sm:4px;--radius-md:8px;
+  /* radius-md drawn by hand: each corner a little off */
+  --radius-doodle:8px 10px 7px 11px / 10px 7px 11px 8px;
+  --radius-pill:999px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-surface);color:var(--color-text);font:var(--text-16)/1.55 var(--font-primary)}
+code,pre,kbd{font-family:var(--font-mono);font-size:var(--text-14)}
+a{color:var(--color-secondary);text-decoration:underline;text-decoration-color:var(--color-primary);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--color-secondary)}
+h1,h2,h3{font-family:var(--font-display);font-weight:400}
+/* Delius has one weight, so emphasis is a highlighter stroke instead of faux bold */
+strong,b{font-weight:400}
+strong{background:linear-gradient(transparent 60%,rgb(73 182 229 / .35) 60%)}
+:focus-visible{outline:2px solid var(--color-secondary);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:var(--space-4);padding:0 var(--space-8);border:1.5px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font-size:var(--text-14);line-height:1.6;white-space:nowrap}
+.badge.ok,.badge.warn,.badge.err{padding-left:var(--space-8)}
+.badge.ok::before,.badge.warn::before,.badge.err::before{content:"";width:8px;height:8px;border-radius:50%}
+.badge.ok{background:var(--color-success-soft);border-color:var(--color-success)}.badge.ok::before{background:var(--color-success)}
+.badge.warn{background:var(--color-warning-soft);border-color:var(--color-warning)}.badge.warn::before{background:var(--color-warning)}
+.badge.err{background:var(--color-danger-soft);border-color:var(--color-danger)}.badge.err::before{background:var(--color-danger)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.episode{margin:0 0 var(--space-16)}
+.episode h2.ep-title{margin:var(--space-24) 0 var(--space-12);text-align:center;text-decoration:none;font:400 var(--text-24) 'Patrick Hand SC',var(--font-display);letter-spacing:.06em;color:var(--color-ink)}
+.fstrip{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-16)}
+@media (max-width:560px){.fstrip{grid-template-columns:1fr}}
+.fpanel{margin:0;border:2px solid var(--color-ink);background:#fff;padding:var(--space-8) var(--space-8) 0}
+.fpanel figcaption{font:var(--text-18)/1.2 'Patrick Hand SC',var(--font-display);letter-spacing:.03em;text-transform:uppercase;color:var(--color-ink);padding:var(--space-4) var(--space-8) 0;min-height:2.4em}
+.fpanel svg{display:block;width:100%;height:auto}
+.fpanel .say{font:13px 'Patrick Hand',var(--font-primary)}
+.fpanel .board{font:700 28px 'Patrick Hand',var(--font-primary)}
+
+main{max-width:52rem;margin:0 auto;padding:var(--space-32) var(--space-24)}
+.kicker{margin:0;font:var(--text-14)/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--color-muted)}
+h1{margin:var(--space-8) 0 var(--space-16);font-size:var(--text-32);font-weight:400;line-height:1.2;color:var(--color-secondary)}
+.card{border:2px solid var(--color-ink);border-radius:var(--radius-doodle);padding:var(--space-16) var(--space-24);margin:0 0 var(--space-24);box-shadow:4px 4px 0 var(--color-primary-soft)}
+.card .greeting{margin:0 0 var(--space-12);font:var(--text-24)/1.3 var(--font-display);color:var(--color-secondary)}
+.card ul{list-style:none;padding:0}.card li{margin:var(--space-8) 0;padding-left:var(--space-24);position:relative}
+.card li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--color-primary)}
+.card li:first-child::before{background:var(--color-danger)}
+blockquote{margin:0 0 var(--space-24);padding:var(--space-12) var(--space-16);background:var(--color-primary-soft);border-radius:var(--radius-doodle)}
+h2{margin:var(--space-32) 0 var(--space-16);font-size:var(--text-24);font-weight:400;color:var(--color-secondary);text-decoration:underline wavy var(--color-primary);text-decoration-thickness:2px;text-underline-offset:8px}
+ul{padding-left:var(--space-24);margin:0}li{margin:var(--space-8) 0}li::marker{color:var(--color-primary)}
+details.case-card{border:1.5px solid var(--color-line);border-radius:var(--radius-doodle);padding:var(--space-12) var(--space-16);margin:var(--space-12) 0}
+details.case-card[open]{border-color:var(--color-ink)}
+details.case-card summary{cursor:pointer}details.case-card summary::marker{color:var(--color-primary)}
+details.case-card ul{margin-top:var(--space-12);color:var(--color-muted);font-size:var(--text-14)}
+</style></head><body><main>
+<p class="kicker">Vampire Agents · morning report</p>
+<h1>Shift handover · TirthNandha/express-nightshift 2026-12-20</h1>
+<section class="card"><p class="greeting">Good morning. While you slept, the gang worked through 23 of the 23 packages on tonight's list.</p><ul>
+<li><strong>7 need your signature</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/3">express.json() error wording #3</a>, <a href="https://github.com/TirthNandha/express-nightshift/pull/2">body-parser #2</a>, <a href="https://github.com/TirthNandha/express-nightshift/pull/6">qs #6</a>, +2 more; 2 major upgrades to plan by hand</li>
+<li><strong>4 wouldn't behave</strong>: mkdirp, minimatch, rimraf, +1 more. Parked, nothing pushed.</li>
+<li><strong>14 ready to merge</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/7">handlebars #7</a>, <a href="https://github.com/TirthNandha/express-nightshift/pull/8">connect-redis #8</a>, <a href="https://github.com/TirthNandha/express-nightshift/pull/9">multiparty #9</a>, +11 more</li>
+<li><strong>SonarQube</strong>: 19 of 19 pull requests cleared the quality gate.</li>
+<li><strong>$2.28 of $10.00</strong> spent. Nothing merged without you.</li>
+</ul></section>
+<blockquote>Could 4 packages BE any more stubborn? We parked them and left 7 needing your signature, but we still worked through all 23 on the list, got 14 ready for you, and saw all 19 pull requests clear the quality gate.</blockquote>
+<section class="episode"><h2 class="ep-title">The One With the Break</h2><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="wash"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="2"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg><div class="fstrip"><figure class="fpanel"><figcaption>Ross counted the suspects</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Ross says: 52 suspects tonight. 3 can actually hurt you. I checked. Twice." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#9BC48A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><rect x="152" y="58" width="86" height="60" rx="2" fill="#fff"/><path d="M164,118 L158,170 M226,118 L232,170" fill="none"/><path d="M160,70 h28 M160,77 h20" stroke-width="1.5" fill="none"/></g><text x="196" y="106" text-anchor="middle" class="board" fill="#DC2626" stroke="none" font-family="Patrick Hand, sans-serif" font-size="28">52</text><g filter="url(#wobble)"><path d="M92,89 L92,136 M92,136 L82,176 l-7,0 M92,136 L102,176 l7,0" fill="none"/><path d="M92,100 L126,88 M92,100 L80,132" fill="none"/><g transform="translate(92 74)"><circle r="15" fill="#fff"/><path d="M-15,-2 Q-16,-19 0,-18 Q16,-19 15,-3 Q8,-11 0,-10 Q-8,-11 -15,-2Z" fill="#4A3426" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="12">52 suspects tonight. 3 can</tspan><tspan x="8" y="26">actually hurt you. I checked.</tspan><tspan x="8" y="40">Twice.</tspan></text><path d="M110,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>4 upgrades wouldn't behave</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Rachel says: mkdirp +3 broke again?. Ross says: It's PARKED! WE WERE ON A BREAK!" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M72,89 L72,136 M72,136 L62,176 l-7,0 M72,136 L82,176 l7,0" fill="none"/><path d="M72,100 L60,134 M72,100 L84,134" fill="none"/><g transform="translate(72 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q19,10 25,24 Q17,20 14,27 Q12,16 12,6 L-12,6 Q-12,16 -14,27 Q-17,20 -25,24 Q-19,10 -16,-4Z" fill="#B98552" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-13,-19 2,-19 Q16,-18 15,-2 Q5,-13 -15,-3Z" fill="#B98552" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-6,-8 L0,-5 M10,-8 L4,-5"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-3,10 Q2,5 7,10" fill="none"/></g></g><g filter="url(#wobble)"><path d="M188,89 L188,136 M188,136 L178,176 l-7,0 M188,136 L198,176 l7,0" fill="none"/><path d="M188,100 L168,64 M188,100 L208,64" fill="none"/><g transform="translate(188 74)"><circle r="15" fill="#fff"/><path d="M-15,-2 Q-16,-19 0,-18 Q16,-19 15,-3 Q8,-11 0,-10 Q-8,-11 -15,-2Z" fill="#4A3426" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-10,-8 L-4,-5 M6,-8 L0,-5"/><path d="M-3,1 q-3,3 0,5" fill="none"/><ellipse cx="-2" cy="8" rx="4" ry="5" fill="#fff"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">mkdirp +3 broke</tspan><tspan x="8" y="40">again?</tspan></text><path d="M90,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="26">It's PARKED! WE WERE</tspan><tspan x="252" y="40">ON A BREAK!</tspan></text><path d="M170,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>1 upgrade broke the tests</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Ross says: PIVOT! PIVOT! PIVOT!. Chandler says: 1 of 1 fixed. Shut up, shut up!" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)" transform="translate(130 112) rotate(-18)"><rect x="-44" y="-24" width="88" height="16" rx="4" fill="#E58A4E" fill-opacity=".85"/><rect x="-44" y="-10" width="88" height="22" rx="4" fill="#E58A4E" fill-opacity=".85"/><rect x="-52" y="-18" width="10" height="30" rx="3" fill="#E58A4E"/><rect x="42" y="-18" width="10" height="30" rx="3" fill="#E58A4E"/></g><g filter="url(#wobble)"><path d="M62,89 L62,136 M62,136 L52,176 l-7,0 M62,136 L72,176 l7,0" fill="none"/><path d="M62,100 L86,116 M62,100 L70,120 L82,118" fill="none"/><g transform="translate(62 74)"><circle r="15" fill="#fff"/><path d="M-15,-2 Q-16,-19 0,-18 Q16,-19 15,-3 Q8,-11 0,-10 Q-8,-11 -15,-2Z" fill="#4A3426" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-6,-8 L0,-5 M10,-8 L4,-5"/><path d="M3,1 q3,3 0,5" fill="none"/><ellipse cx="2" cy="8" rx="4" ry="5" fill="#fff"/></g></g><g filter="url(#wobble)"><path d="M198,89 L198,136 M198,136 L188,176 l-7,0 M198,136 L208,176 l7,0" fill="none"/><path d="M189,94 L207,94 L205,128 L191,128Z" fill="#6B7FA3" fill-opacity=".8"/><path d="M193,94 L198,104 L203,94" fill="#fff"/><path d="M198,100 L174,116 M198,100 L190,120 L178,118" fill="none"/><g transform="translate(198 74)"><circle r="15" fill="#fff"/><path d="M-15,-1 Q-16,-19 0,-18 Q16,-19 15,-2 Q10,-9 -3,-11 Q-9,-8 -15,-1Z" fill="#7A5536" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-3,1 q-3,3 0,5" fill="none"/><path d="M-5,8 Q1,10 5,4" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="40">PIVOT! PIVOT! PIVOT!</tspan></text><path d="M80,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="26">1 of 1 fixed. Shut</tspan><tspan x="252" y="40">up, shut up!</tspan></text><path d="M180,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>Monica checked the gate</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Joey says: Did they get past Monica?. Monica says: 19 pull requests. Not one smudge!" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#9BD3EC" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M72,89 L72,136 M72,136 L62,176 l-7,0 M72,136 L82,176 l7,0" fill="none"/><path d="M72,100 L60,134 M72,100 L84,134" fill="none"/><g transform="translate(72 74)"><circle r="15" fill="#fff"/><path d="M-15,-3 L-14,-12 L-9,-10 L-7,-19 L-2,-13 L2,-21 L5,-13 L10,-18 L11,-10 L15,-12 L15,-3 Q0,-10 -15,-3Z" fill="#231A15" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g></g><g filter="url(#wobble)"><path d="M188,89 L188,136 M188,136 L178,176 l-7,0 M188,136 L198,176 l7,0" fill="none"/><path d="M188,100 L164,116 M188,100 L180,120 L168,118" fill="none"/><g transform="translate(188 74)"><path d="M-17,-4 Q-18,-21 0,-20 Q18,-21 17,-4 L18,13 L10,13 L12,0 L-12,0 L-10,13 L-18,13Z" fill="#2E2420" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-4 Q-14,-19 0,-19 Q14,-19 15,-4 Q8,-9 0,-7 Q-8,-9 -15,-4Z" fill="#2E2420" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-3,1 q-3,3 0,5" fill="none"/><path d="M-8,6 Q-2,12 4,6" fill="none"/></g><g transform="translate(164 116) scale(-1 1)"><rect x="-5" y="-6" width="10" height="17" rx="2" fill="#9BD3EC"/><path d="M-3,-6 v-6 h9 l3,2" fill="none"/><path d="M14,-14 h1 M17,-10 h1 M16,-18 h1" stroke="#49B6E5"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">Did they get past</tspan><tspan x="8" y="40">Monica?</tspan></text><path d="M90,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="26">19 pull requests.</tspan><tspan x="252" y="40">Not one smudge!</tspan></text><path d="M170,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>Joey held the wallet</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Joey says: $2.28 of $10.00 spent. The rest? Joey's saving it for sandwiches." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F3D57A" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M120,89 L120,136 M120,136 L110,176 l-7,0 M120,136 L130,176 l7,0" fill="none"/><path d="M120,100 L144,116 M120,100 L128,120 L140,118" fill="none"/><g transform="translate(120 74)"><circle r="15" fill="#fff"/><path d="M-15,-3 L-14,-12 L-9,-10 L-7,-19 L-2,-13 L2,-21 L5,-13 L10,-18 L11,-10 L15,-12 L15,-3 Q0,-10 -15,-3Z" fill="#231A15" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-5,5 Q2,15 9,5 Z" fill="#fff"/></g><g transform="translate(144 116)"><path d="M-14,-4 L14,-4 L10,-11 L-10,-11Z" fill="#F2C879"/><path d="M-15,-3 q3,3 6,0 q3,3 6,0 q3,3 6,0 q3,3 6,0 q3,3 6,0" stroke="#16A34A" fill="none"/><rect x="-14" y="0" width="28" height="5" rx="2" fill="#F2C879"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">$2.28 of $10.00 spent. The rest?</tspan><tspan x="8" y="40">Joey's saving it for sandwiches.</tspan></text><path d="M138,44 q5,6 -2,12" fill="none" stroke-width="1.5"/></svg></figure><figure class="fpanel"><figcaption>Morning at the coffee shop</figcaption><svg viewBox="0 0 260 190" role="img" aria-label="Rachel says: Wait. Did anyone merge anything?. Chandler says: NO! 7 need your signature. We're going to bed." fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,180 H246" stroke="#F2B8A0" stroke-width="7" opacity=".5" filter="url(#wash)"/><path d="M14,181 h40 M150,181 h60" stroke-width="1.5"/><g filter="url(#wobble)"><path d="M72,89 L72,136 M72,136 L62,176 l-7,0 M72,136 L82,176 l7,0" fill="none"/><path d="M72,100 L96,116 M72,100 L80,120 L92,118" fill="none"/><g transform="translate(72 74)"><path d="M-16,-4 Q-18,-21 0,-20 Q18,-21 16,-4 Q19,10 25,24 Q17,20 14,27 Q12,16 12,6 L-12,6 Q-12,16 -14,27 Q-17,20 -25,24 Q-19,10 -16,-4Z" fill="#B98552" fill-opacity=".85"/><circle r="15" fill="#fff"/><path d="M-15,-3 Q-13,-19 2,-19 Q16,-18 15,-2 Q5,-13 -15,-3Z" fill="#B98552" fill-opacity=".9"/><circle cx="-3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M3,1 q3,3 0,5" fill="none"/><path d="M-4,6 Q2,12 8,6" fill="none"/></g><g transform="translate(96 116)"><path d="M-7,-9 h14 v12 q0,4 -4,4 h-6 q-4,0 -4,-4z" fill="#fff"/><path d="M7,-5 q5,0 5,4 q0,4 -5,3" fill="none"/><path d="M-2,-13 q2,-3 0,-6 M3,-13 q2,-3 0,-6" fill="none" stroke-width="1.5"/></g></g><g filter="url(#wobble)"><path d="M188,89 L188,136 M188,136 L178,176 l-7,0 M188,136 L198,176 l7,0" fill="none"/><path d="M179,94 L197,94 L195,128 L181,128Z" fill="#6B7FA3" fill-opacity=".8"/><path d="M183,94 L188,104 L193,94" fill="#fff"/><path d="M188,100 L164,116 M188,100 L180,120 L168,118" fill="none"/><g transform="translate(188 74)"><circle r="15" fill="#fff"/><path d="M-15,-1 Q-16,-19 0,-18 Q16,-19 15,-2 Q10,-9 -3,-11 Q-9,-8 -15,-1Z" fill="#7A5536" fill-opacity=".9"/><circle cx="-7" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><circle cx="3" cy="-1" r="1.6" fill="#1F2937" stroke="none"/><path d="M-3,1 q-3,3 0,5" fill="none"/><path d="M-5,8 Q1,10 5,4" fill="none"/></g><g transform="translate(164 116) scale(-1 1)"><rect x="-10" y="-14" width="20" height="24" rx="1" fill="#fff" transform="rotate(-8)"/><rect x="-10" y="-14" width="20" height="24" rx="1" fill="#fff"/><path d="M-6,-8 h12 M-6,-3 h12 M-6,2 h8" stroke-width="1.5" fill="none"/></g></g><text class="say" text-anchor="start" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="8" y="26">Wait. Did anyone</tspan><tspan x="8" y="40">merge anything?</tspan></text><path d="M90,44 q5,6 -2,12" fill="none" stroke-width="1.5"/><text class="say" text-anchor="end" fill="#1F2937" stroke="none" font-family="Patrick Hand, sans-serif" font-size="13"><tspan x="252" y="12">NO! 7 need your</tspan><tspan x="252" y="26">signature. We're</tspan><tspan x="252" y="40">going to bed.</tspan></text><path d="M170,44 q-5,6 2,12" fill="none" stroke-width="1.5"/></svg></figure></div></section>
 <h2>Needs you</h2>
-<details class="case-card" open><summary>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1150/1150 passing, 0 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></summary>
+<details class="case-card" open><summary>express.json() error wording 4 failing tests -&gt; passing <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a>: it changes what existing tests expect, so a person must approve it</summary>
 <ul>
 <li><strong>Scope</strong>: Baseline test-expectation alignment</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
@@ -165,7 +85,7 @@
 <li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/3">PR #3</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/3/checks">CI passed and gate OK</a></li>
 <li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
 </ul></details>
-<details class="case-card" open><summary>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1152/1156 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></summary>
+<details class="case-card" open><summary>body-parser 1.19.0 -&gt; 1.20.9 (high, ships) <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a>: it changes what existing tests expect, so a person must approve it</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser</li>
 <li><strong>Advisory (high)</strong>: body-parser vulnerable to denial of service when url encoding is enabled (affects &lt;1.20.3) — <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">view advisory</a></li>
@@ -176,7 +96,7 @@
 <li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/2">PR #2</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/2/checks">CI passed and gate OK</a></li>
 <li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
 </ul></details>
-<details class="case-card" open><summary>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></summary>
+<details class="case-card" open><summary>qs 6.7.0 -&gt; 6.17.2 (high, ships) <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a>: it adds a new source file, lib/middleware/urlencoded.js, so a person must review the code</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; qs; express &gt; qs; express &gt; supertest &gt; superagent &gt; qs</li>
 <li><strong>Advisory (high)</strong>: qs vulnerable to Prototype Pollution (affects &gt;=6.7.0 &lt;6.7.3) — <a href="https://github.com/advisories/GHSA-hrpp-h998-j3pp">view advisory</a></li>
@@ -189,7 +109,7 @@
 <li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/6">PR #6</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/6/checks">CI passed and gate OK</a></li>
 <li><strong>Your move</strong>: review the new code, or close the PR and upgrade by hand</li>
 </ul></details>
-<details class="case-card" open><summary>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it. Suggested: read the changed test lines in the PR comment, then merge or close; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></summary>
+<details class="case-card" open><summary>serve-static 1.14.1 -&gt; 1.16.3 (low, ships) <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a>: it changes what existing tests expect, so a person must approve it</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; serve-static</li>
 <li><strong>Advisory (low)</strong>: serve-static vulnerable to template injection that can lead to XSS (affects &lt;1.16.0) — <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">view advisory</a></li>
@@ -198,7 +118,7 @@
 <li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/5">PR #5</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/5/checks">CI passed and gate OK</a></li>
 <li><strong>Your move</strong>: read the changed test lines in the PR comment, then merge or close</li>
 </ul></details>
-<details class="case-card" open><summary>finalhandler 1.1.2 -&gt; 1.3.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a>: it adds 88 lines of library code, so a person must review the code. Suggested: review the new code, or close the PR and upgrade by hand; tests: 1149/1153 passing, 4 failing; Tirion fixed the break in 1 attempt; <a href="https://github.com/TirthNandha/express-nightshift/pull/21/checks">CI passed and gate OK</a></summary>
+<details class="case-card" open><summary>finalhandler 1.1.2 -&gt; 1.3.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/21">PR #21</a>: it adds 88 lines of library code, so a person must review the code</summary>
 <ul>
 <li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; finalhandler</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
@@ -222,7 +142,7 @@
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; eslint &gt; file-entry-cache &gt; flat-cache &gt; write &gt; mkdirp; express &gt; eslint &gt; mkdirp; express &gt; istanbul &gt; mkdirp</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (a fresh install already gets the fixed version, so there is nothing to change).</li>
+<li><strong>Your move</strong>: Parked cleanly; nothing broken was pushed.</li>
 </ul></details>
 <details class="case-card"><summary>minimatch 3.0.4 -&gt; 3.1.5 (high, development only) <a href="https://github.com/advisories/GHSA-f8q6-p94x-37v3">advisory</a>: still vulnerable after an override: 3.0.4</summary>
 <ul>
@@ -232,22 +152,148 @@
 <li><strong>Advisory (high)</strong>: minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments (affects &lt;3.1.3) — <a href="https://github.com/advisories/GHSA-7r86-cg39-jmmj">view advisory</a></li>
 <li><strong>Advisory (high)</strong>: minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions (affects &lt;3.1.4) — <a href="https://github.com/advisories/GHSA-23c5-xmqv-rm74">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (still vulnerable after an override: 3.0.4).</li>
+<li><strong>Your move</strong>: Parked cleanly; nothing broken was pushed.</li>
 </ul></details>
 <details class="case-card"><summary>rimraf 2.6.3 -&gt; 2.7.1 (moderate, development only): npm did not install rimraf 2.7.1</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; eslint &gt; file-entry-cache &gt; flat-cache &gt; rimraf</li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (npm did not install rimraf 2.7.1).</li>
+<li><strong>Your move</strong>: Parked cleanly; nothing broken was pushed.</li>
 </ul></details>
 <details class="case-card"><summary>on-headers 1.0.2 -&gt; 1.1.0 (low, development only) <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">advisory</a>: still vulnerable after an override: 1.0.2, 1.0.2</summary>
 <ul>
 <li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; cookie-session &gt; on-headers; express &gt; express-session &gt; on-headers; express &gt; morgan &gt; on-headers</li>
 <li><strong>Advisory (low)</strong>: on-headers is vulnerable to http response header manipulation (affects &lt;1.1.0) — <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">view advisory</a></li>
 <li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
-<li><strong>Your move</strong>: Parked cleanly with no broken changes pushed (still vulnerable after an override: 1.0.2, 1.0.2).</li>
+<li><strong>Your move</strong>: Parked cleanly; nothing broken was pushed.</li>
+</ul></details>
+<h2>Ready to merge</h2>
+<details class="case-card"><summary>handlebars 4.0.14 -&gt; 4.7.10 (critical, development only) <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; hbs &gt; handlebars; express &gt; istanbul &gt; handlebars</li>
+<li><strong>Advisory (high)</strong>: Arbitrary Code Execution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-q2c6-c6pm-g3gh">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: Prototype Pollution in handlebars (affects &gt;=4.0.0 &lt;4.5.3) — <a href="https://github.com/advisories/GHSA-g9r4-xpmj-mj65">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: Denial of Service in handlebars (affects &gt;=4.0.0 &lt;4.4.5) — <a href="https://github.com/advisories/GHSA-f52g-6jhx-586p">view advisory</a></li>
+<li><strong>Advisory (critical)</strong>: Remote code execution in handlebars when compiling templates (affects &lt;4.7.7) — <a href="https://github.com/advisories/GHSA-f2jv-r9rf-7988">view advisory</a></li>
+<li><strong>More advisories</strong>: +15 additional advisories fixed by 4.7.10</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/7">PR #7</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/7/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>connect-redis 3.4.1 -&gt; 3.4.2 (high, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; connect-redis</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/8">PR #8</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/8/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>multiparty 4.2.1 -&gt; 4.3.1 (high, development only) <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; multiparty</li>
+<li><strong>Advisory (high)</strong>: multiparty vulnerable to ReDoS via filename parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-65x3-rw7q-gx94">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: multiparty: Denial of Service via Prototype Pollution leads to Uncaught Exception (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-qxch-whhj-8956">view advisory</a></li>
+<li><strong>Advisory (high)</strong>: multiparty vulnerable to Denial of Service via Uncaught Exception in filename* parameter parsing (affects &lt;=4.2.3) — <a href="https://github.com/advisories/GHSA-xh3c-6gcq-g4rv">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/9">PR #9</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/9/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>morgan 1.9.1 -&gt; 1.12.1 (moderate, development only) <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; morgan</li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unneutralized control characters in :remote-user (affects &gt;=1.2.0 &lt;=1.10.1) — <a href="https://github.com/advisories/GHSA-4vj7-5mj6-jm8m">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Forging via unescaped Unicode line separators (affects &lt;1.12.0) — <a href="https://github.com/advisories/GHSA-jxfw-x594-9x9m">view advisory</a></li>
+<li><strong>Advisory (moderate)</strong>: morgan vulnerable to Log Injection via unescaped double quote in quoted log fields (affects &lt;1.12.1) — <a href="https://github.com/advisories/GHSA-9f6g-j8ch-79g4">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/10">PR #10</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/10/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>cookie-session 1.3.3 -&gt; 1.4.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; cookie-session</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/11">PR #11</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/11/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>diff 3.5.0 -&gt; 3.5.1 (low, development only) <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">advisory</a> <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Transitive development-only dependency · chain: express &gt; mocha &gt; diff</li>
+<li><strong>Advisory (low)</strong>: jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch (affects &lt;3.5.1) — <a href="https://github.com/advisories/GHSA-73rr-hh4g-fpgx">view advisory</a></li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/12">PR #12</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/12/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>express-session 1.16.1 -&gt; 1.19.0 (low, development only) <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; express-session</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: development dependency only: it never ships</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/13">PR #13</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/13/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>content-disposition 0.5.3 -&gt; 0.5.4 <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/14">PR #14</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/14/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>merge-descriptors 1.0.1 -&gt; 1.0.3 <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; merge-descriptors</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/15">PR #15</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/15/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>on-finished 2.3.0 -&gt; 2.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; on-finished; express &gt; finalhandler &gt; on-finished; express &gt; morgan &gt; on-finished</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/16">PR #16</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/16/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>range-parser 1.2.1 -&gt; 1.3.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; range-parser; express &gt; send &gt; range-parser</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/17">PR #17</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/17/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>safe-buffer 5.1.2 -&gt; 5.2.1 <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; content-disposition &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; safe-buffer; express &gt; eslint &gt; concat-stream &gt; readable-stream &gt; string_decoder &gt; safe-buffer</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/18">PR #18</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/18/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>setprototypeof 1.1.1 -&gt; 1.2.0 <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct production (ships) dependency · chain: express &gt; body-parser &gt; http-errors &gt; setprototypeof; express &gt; setprototypeof</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/19">PR #19</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/19/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
+</ul></details>
+<details class="case-card"><summary>supertest 3.3.0 -&gt; 3.4.2 <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a>; tests: 1146/1150 passing, 4 failing; <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></summary>
+<ul>
+<li><strong>Scope</strong>: Direct development-only dependency · chain: express &gt; supertest</li>
+<li><strong>Reachability (Omega Triage + Tirion)</strong>: not needed: no advisory to triage</li>
+<li><strong>Test suite vs. baseline</strong>: 1146/1150 passing, 4 failing</li>
+<li><strong>Verification</strong>: <a href="https://github.com/TirthNandha/express-nightshift/pull/20">PR #20</a> · <a href="https://github.com/TirthNandha/express-nightshift/pull/20/checks">CI passed and gate OK</a></li>
+<li><strong>Your move</strong>: Review it and merge whenever you are ready.</li>
 </ul></details>
 <h2>Not urgent</h2>
+<details class="case-card"><summary>27 packages that can wait: development only, or no fix without a new major</summary>
 <ul>
 <li>ajv 4.11.8 (moderate): no fix for 4.11.8 without a new major version (never ships)</li>
 <li>ejs 2.6.1 (critical): no fix for 2.6.1 without a new major version (never ships)</li>
@@ -276,7 +322,7 @@
 <li>statuses 1.5.0: only a new major version is newer</li>
 <li>type-is 1.6.18: only a new major version is newer</li>
 <li>vary 1.1.2: only a new major version is newer</li>
-</ul>
+</ul></details>
 <h2>Runtime health</h2>
 <ul>
 <li>.travis.yml includes 12 end-of-life Node versions (1.8, 2.5 … 12.3; active LTS is Node 26) (<a href="https://endoflife.date/nodejs">endoflife.date</a>)</li>
@@ -284,9 +330,6 @@
 </ul>
 <h2>Night stats</h2>
 <ul>
-<li>From 2026-12-20T18:20:25+05:30 to 2026-12-20T18:22:02+05:30</li>
-<li>23 items handled of 23 queued</li>
-<li>10 Tirion runs, $2.28 of $10.00 spent</li>
-<li>0 restarts survived, 0 items picked up again after being cut off</li>
+<li>18:20 to 18:22 · 23 items handled of 23 queued · 10 Tirion runs, $2.28 of $10.00 spent · 0 restarts survived, 0 items picked up again after being cut off</li>
 </ul>
-</body></html>
+</main></body></html>
