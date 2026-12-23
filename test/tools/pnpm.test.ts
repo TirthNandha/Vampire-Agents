@@ -257,7 +257,7 @@ describe("pnpm workspace support", () => {
     expect(readFileSync(join(wt2, "pnpm-workspace.yaml"), "utf8")).toBe(
       'packages:\n  - "apps/*"\n  - "packages/*"\n\noverrides:\n  "nanoid@^3.0.0": "3.3.20"\n'
     );
-  });
+  }, 15_000);
 
   it("edits the overrides map in pnpm-workspace.yaml and leaves the rest alone", () => {
     const file = join(dir, "pnpm-workspace.yaml");

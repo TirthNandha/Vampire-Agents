@@ -6,6 +6,7 @@ import { ensureTraceFile } from "./dashboard.js";
 import { initTarget } from "./init-target.js";
 import { preflight } from "./preflight.js";
 import { reset } from "./reset.js";
+import { exportStaticDashboard } from "./static-site.js";
 import { nightStatus } from "./status.js";
 import { run } from "./tools/exec.js";
 import { timestamp } from "./tools/log.js";
@@ -70,7 +71,16 @@ if (command === "preflight") {
   const result = await initTarget({ targetDir: argument, crewDir: ".", sonarOrg: env["SONAR_ORG"], exec: run });
   console.log(`wrote ${result.configFile}; in the target: ${result.written.join(", ") || "nothing"}`);
   console.log("next: see docs/OTHER_REPO.md");
+} else if (command === "export-site") {
+  const result = exportStaticDashboard({
+    cwd: ".",
+    ...(argument ? { outDir: argument } : {}),
+    env
+  });
+  console.log(
+    `exported static dashboard (${result.projects} target(s), ${result.reports.length} report(s)) to ${result.outDir}/`
+  );
 } else {
-  console.error("usage: tools-cli preflight | status | reset [--close-prs] | init-target <clone folder>");
+  console.error("usage: tools-cli preflight | status | reset [--close-prs] | init-target <clone folder> | export-site [out folder]");
   process.exitCode = 2;
 }

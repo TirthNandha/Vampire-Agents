@@ -21,6 +21,8 @@
     "status": "node --env-file-if-exists=.env dist/tools-cli.js status",
     "predashboard": "npm run build",
     "dashboard": "node --env-file-if-exists=.env dist/dashboard-cli.js",
+    "predashboard:static": "npm run build",
+    "dashboard:static": "node --env-file-if-exists=.env dist/tools-cli.js export-site",
     "prefarm": "npm run build",
     "farm": "node --env-file-if-exists=.env dist/farm-cli.js",
     "prestudio": "npm run build",

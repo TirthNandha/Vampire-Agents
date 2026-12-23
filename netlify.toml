@@ -1,0 +1,6 @@
+[build]
+  command = "npm run dashboard:static"
+  publish = "site"
+
+[build.environment]
+  NODE_VERSION = "22"

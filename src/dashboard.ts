@@ -366,9 +366,21 @@ export function buildDashboardSnapshot(options: {
   };
 }
 
-export function dashboardHtml(defaultView: "pipeline" | "crew" = "pipeline"): string {
+export interface DashboardHtmlOptions {
+  /** True when exporting a self-contained static snapshot (loads api/dashboard.json without SSE polling). */
+  staticSnapshot?: boolean;
+  /** Relative path prefix to the exported site root (e.g. "./" at root, "../" inside /crew/). */
+  basePrefix?: string;
+}
+
+export function dashboardHtml(
+  defaultView: "pipeline" | "crew" = "pipeline",
+  options: DashboardHtmlOptions = {}
+): string {
   const pipActive = defaultView === "pipeline";
   const crewActive = defaultView === "crew";
+  const isStatic = Boolean(options.staticSnapshot);
+  const basePrefix = options.basePrefix ?? "./";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -612,6 +624,8 @@ ${crewActive ? CREW_VIEW_HTML.replace('id="view-crew" class="hidden"', 'id="view
 <div id="toast" class="toast" role="status">Copied</div>
 
 <script>
+const STATIC = ${isStatic ? "true" : "false"};
+const BASE_PREFIX = ${JSON.stringify(basePrefix)};
 const S = {
   data: null,
   selectedConfig: null,
@@ -1043,7 +1057,9 @@ function renderLogs() {
 function renderReport() {
   const p = currentProject();
   if (!p) return;
-  const url = "/report/" + encodeURIComponent(p.configFile);
+  const url = STATIC
+    ? BASE_PREFIX + "report/" + encodeURIComponent(p.configFile) + ".html"
+    : "/report/" + encodeURIComponent(p.configFile);
   document.getElementById("open-report-link").href = url;
   const holder = document.getElementById("report-holder");
   if (!p.hasReport) {
@@ -1061,8 +1077,20 @@ function renderReport() {
 function render() {
   if (!S.data) return;
   if (!S.selectedConfig && S.data.projects.length) {
+    const params = typeof location !== "undefined" ? new URLSearchParams(location.search) : null;
+    const wanted = (params?.get("project") || "").toLowerCase();
+    const matched = wanted
+      ? S.data.projects.find((p) => p.configFile.toLowerCase().includes(wanted) || p.repo.toLowerCase().includes(wanted))
+      : null;
     const running = S.data.projects.find((p) => p.status === "running");
-    S.selectedConfig = (running || S.data.projects[0]).configFile;
+    const richest = STATIC
+      ? [...S.data.projects].sort((a, b) => b.counts.queued - a.counts.queued)[0]
+      : null;
+    S.selectedConfig = (matched || running || richest || S.data.projects[0]).configFile;
+    const wantedView = params?.get("view");
+    if (wantedView && ["pipeline", "crew", "traces", "logs", "report"].includes(wantedView)) {
+      S.view = wantedView;
+    }
   }
   renderSidebar();
   const p = currentProject();
@@ -1079,8 +1107,8 @@ function applySnapshot(snap) {
   S.data = snap;
   const pill = document.getElementById("live-pill");
   pill.className = "badge ok";
-  const prefix = S.view === "crew" && S.crewMode === "replay" ? "replay · " : "live ";
-  pill.textContent = prefix + new Date(snap.generatedAt).toLocaleTimeString();
+  const prefix = S.view === "crew" && S.crewMode === "replay" ? "replay · " : (STATIC ? "snapshot · " : "live ");
+  pill.textContent = prefix + (STATIC ? String(snap.generatedAt).slice(0, 10) : new Date(snap.generatedAt).toLocaleTimeString());
   if (!(S.view === "crew" && S.crewMode === "replay")) {
     render();
   } else {
@@ -1090,7 +1118,7 @@ function applySnapshot(snap) {
 
 async function pollNow() {
   try {
-    const res = await fetch("/api/dashboard");
+    const res = await fetch(STATIC ? BASE_PREFIX + "api/dashboard.json" : "/api/dashboard");
     applySnapshot(await res.json());
   } catch {
     if (!S.sseConnected) {
@@ -1116,8 +1144,10 @@ function connectLiveStream() {
 }
 
 pollNow();
-connectLiveStream();
-setInterval(() => { if (!S.sseConnected) pollNow(); }, 2000);
+if (!STATIC) {
+  connectLiveStream();
+  setInterval(() => { if (!S.sseConnected) pollNow(); }, 2000);
+}
 </script>
 </body>
 </html>`;

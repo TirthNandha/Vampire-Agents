@@ -6,6 +6,7 @@
 node_modules/
 dist/
 coverage/
+site/
 # Session records and raw Tirion results: may hold unredacted output
 runs/state*/
 runs/archive/
