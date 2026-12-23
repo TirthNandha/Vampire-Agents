@@ -8,6 +8,8 @@ Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hack
 
 | What | Where |
 | --- | --- |
+| Live dashboard | [vampire-agents.netlify.app](https://vampire-agents.netlify.app/) |
+| Demo video | [YouTube](https://youtu.be/46U93qcTT6E) |
 | Unattended run log (17 h 15 min, Excalidraw) | [runs/TirthNandha__excalidraw/2026-12-22/night-shift.log](runs/TirthNandha__excalidraw/2026-12-22/night-shift.log) |
 | Its morning report | [morning-report.md](runs/TirthNandha__excalidraw/2026-12-22/morning-report.md) ([HTML](runs/TirthNandha__excalidraw/2026-12-22/morning-report.html), [comic](runs/TirthNandha__excalidraw/2026-12-22/morning-report.png)) |
 | SonarQube Cloud, this repo | [TirthNandha_Vampires-Agents](https://sonarcloud.io/summary/overall?id=TirthNandha_Vampires-Agents) |
