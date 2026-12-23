@@ -151,8 +151,9 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 
 ## AI tools used
 
-- **Tirion** was the build tool, running Claude models, with Gemini models as a fallback when Claude limits were reached. See [docs/PROMPTS.md](docs/PROMPTS.md).
-- No other AI coding tool was used.
+- **Tirion** was the main build tool, running Claude Opus 5.5 and Claude Sonnet 5.5. When the Claude limits ran out, Tirion used Gemini models through a Gemini API key. See [docs/PROMPTS.md](docs/PROMPTS.md).
+- **Claude Code** was used to build the dashboard UI.
+- No other AI tools were used.
 - **At run time** the crew uses `gemini-4-neon` (Tirion fixes) and `gemini-4-hydrogen` (Triage and Reporter).
 
 More: [build plan](docs/IMPLEMENTATION_PLAN.md), [friction log](notes/friction.md).
