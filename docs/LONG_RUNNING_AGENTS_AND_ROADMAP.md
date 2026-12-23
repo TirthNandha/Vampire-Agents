@@ -171,9 +171,9 @@ flowchart LR
 - [x] Pull-the-plug crash & resume drill verified (10/10 recorded in `notes/pull-the-plug-results.md` + automated in CI via `npm run demo:pull-the-plug`).
 - [x] Honest, evidence-linked morning report: a handover card plus a six-panel Friends comic episode (`morning-report.md` & `.html` + optional Discord/Slack webhook).
 - [ ] Every team member registered on WeMakeDevs (Team Metamorphosis) and `future-agi/omega` starred on GitHub.
-- [ ] **6+ hour unattended run log** committed in `runs/` and linked in `README.md` ("Results so far").
-- [ ] **Demo video (≤ 3 minutes, aim 2:50)** recorded per `docs/DEMO_SCRIPT.md` showing Tirion building, agents working, live pull-the-plug resume, and the morning report.
-- [ ] **Tirion & Omega feedback form** submitted using `docs/SUBMISSION.md` and `notes/friction.md`.
-- [ ] **X and LinkedIn posts** live tagging `@SonarSource` / Sonar, `@FutureAGI_` / Future AGI, and `@WeMakeDevs` / WeMakeDevs (`docs/SUBMISSION.md`).
+- [x] **6+ hour unattended run log** committed in `runs/TirthNandha__excalidraw/2026-12-22/` and linked in `README.md`: 17 h 15 min on Excalidraw, stopped once on purpose for the pull-the-plug test.
+- [ ] **Demo video (≤ 3 minutes, aim 2:50)** showing Tirion building, agents working, live pull-the-plug resume, and the morning report.
+- [ ] **Tirion & Omega feedback form** submitted using `notes/friction.md`.
+- [ ] **X and LinkedIn posts** live tagging `@SonarSource` / Sonar, `@FutureAGI_` / Future AGI, and `@WeMakeDevs` / WeMakeDevs.
 - [ ] Submit project page on WeMakeDevs (aim before 6:00 PM IST, Wed 23 Dec) and **do not push to `main` after submitting** while judges evaluate the SonarQube gate.
 

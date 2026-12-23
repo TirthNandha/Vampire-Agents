@@ -2,7 +2,18 @@
 
 A crew of agents on [Omega](https://github.com/future-agi/omega) that works through a repository's vulnerable and outdated npm dependencies overnight. It checks whether each vulnerability ships and is reachable, upgrades on a branch, has [Tirion](https://github.com/tirioncode/tirion) fix what breaks, and marks a pull request ready only when the tests and the SonarQube Cloud quality gate agree. It never merges. In the morning it hands you a report.
 
-Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift). The first target is a fork of Express 4.17.1, [express-nightshift](https://github.com/TirthNandha/express-nightshift).
+Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift). It has run on three real repositories: a fork of [Excalidraw](https://github.com/TirthNandha/excalidraw) (the main unattended run, 89 packages), a fork of Express 4.17.1 ([express-nightshift](https://github.com/TirthNandha/express-nightshift)) and [nats-studio](https://github.com/himanshu-systems/nats-studio).
+
+**Hackathon links**
+
+| What | Where |
+| --- | --- |
+| Unattended run log (17 h 15 min, Excalidraw) | [runs/TirthNandha__excalidraw/2026-12-22/night-shift.log](runs/TirthNandha__excalidraw/2026-12-22/night-shift.log) |
+| Its morning report | [morning-report.md](runs/TirthNandha__excalidraw/2026-12-22/morning-report.md) ([HTML](runs/TirthNandha__excalidraw/2026-12-22/morning-report.html), [comic](runs/TirthNandha__excalidraw/2026-12-22/morning-report.png)) |
+| SonarQube Cloud, this repo | [TirthNandha_Vampires-Agents](https://sonarcloud.io/summary/overall?id=TirthNandha_Vampires-Agents) |
+| Pull requests the crew opened | [excalidraw](https://github.com/TirthNandha/excalidraw/pulls), [express-nightshift](https://github.com/TirthNandha/express-nightshift/pulls?q=is%3Apr) |
+| Pull-the-plug evidence | [notes/pull-the-plug-results.md](notes/pull-the-plug-results.md) |
+| How it was built with Tirion | [docs/PROMPTS.md](docs/PROMPTS.md) |
 
 ```text
 ## Needs you
@@ -114,16 +125,17 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 - Never pushes to the target's default branch, and has no way to merge.
 - Every PR starts as a draft. One that changes existing tests stays a draft.
 - Tirion never sees the GitHub token. The target's tests see no secrets.
-- $20 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start. The caps are checked between Tirion runs, so one long run can go a little over (the most seen: $1.07).
+- $20 per night and $1 per item, per target. Over the item cap the item is parked; over the night cap no new items start. The caps are checked between Tirion runs, so one long run can go a little over (the most seen: $2.21, on `@codemirror/view` in the Excalidraw night).
 - A fix that adds a source file or more than 40 lines of library code also stays a draft.
 - Secrets are redacted from logs.
 
 ## Results so far
 
+- **Unattended run on Excalidraw, 22 Dec 2026:** started at 03:14:57 IST and finished by itself at 20:30:21 IST, **17 h 15 min** in all, with nobody touching it except one deliberate stop for the pull-the-plug test. That gives two untouched stretches: 03:14 to 12:40 (**9 h 25 min**) and 12:41 to 20:30 (**7 h 49 min**). All 89 queued packages were handled: 79 pull requests ready (CI and SonarQube passed), 8 left as drafts for a person, 2 parked; 86 of 86 analysed pull requests cleared the SonarQube gate; $19.54 of the $20 budget spent. [Log](runs/TirthNandha__excalidraw/2026-12-22/night-shift.log), [morning report](runs/TirthNandha__excalidraw/2026-12-22/morning-report.md), [supervisor log](runs/supervisor.log).
+- **Pull-the-plug on that real night:** stopped at 12:40:46 while item 51 (`@types/react`) was waiting on its gate with PR #52 open. On restart the crew logged `RESUME` and `RETRY`, skipped the 50 finished items and carried on with PR #52, opening no duplicate.
 - [Pull-the-plug drills](notes/pull-the-plug-results.md): 10 of 10 passed on the keyless demo, plus a live `kill -9` mid-edit on a real headless Tirion `--mode build` run (`stopped 1 left-over process(es), 1 Tirion run(s) cut off`, 0 duplicate PRs).
-- Real pull requests on the Express target: [express-nightshift pulls](https://github.com/TirthNandha/express-nightshift/pulls).
-- SonarQube Cloud: [this repo](https://sonarcloud.io/summary/overall?id=TirthNandha_Vampires-Agents), [the target](https://sonarcloud.io/summary/overall?id=TirthNandha_express-nightshift).
-- Six-hour unattended run: **not done yet**. Link its log here afterwards.
+- Earlier nights: [Express](runs/2026-12-20/morning-report.md) (23 packages, 14 ready) and [nats-studio](runs/himanshu-systems__nats-studio/2026-12-20/morning-report.md) (5 hours, two crash restarts survived, stopped by its then $10 budget).
+- SonarQube Cloud: [this repo](https://sonarcloud.io/summary/overall?id=TirthNandha_Vampires-Agents) (gate passing on `main`), [Excalidraw fork](https://sonarcloud.io/summary/overall?id=TirthNandha_excalidraw), [Express fork](https://sonarcloud.io/summary/overall?id=TirthNandha_express-nightshift).
 
 ## Known limits
 
@@ -132,11 +144,13 @@ To work on another repository, add its config with `npm run init-target` ([docs/
 - The test guard catches deleted, skipped, commented-out and changed test lines. It does not catch a line added to a test that weakens it, so review test changes.
 - With the `command` test runner the whole suite is one result, so any failure counts as new.
 - A CI job that already fails on the base branch is not counted on a PR, and the PR comment and report name it. `npm run baseline` records those jobs from the CI run on the base commit; with no such run, every failing check counts. A job that fails on the base and also gets a new failure from the PR is still not counted.
-- Real items took about 1 to 7 minutes and $0.17 to $1.07 each. A small queue will not fill six hours.
+- Real items took about 1 to 15 minutes each, mostly waiting on CI and the gate, and $0.17 to $2.21. A small queue will not fill six hours.
+- Two Excalidraw pull requests (#37, #79) committed pnpm's local cache (`.pnpm-store`) because the target does not ignore it. The size guard kept both as drafts for a person.
 
 ## AI tools used
 
-- **Tirion** was the build tool, running Claude models. See [docs/PROMPTS.md](docs/PROMPTS.md).
+- **Tirion** was the build tool, running Claude models, with Gemini models as a fallback when Claude limits were reached. See [docs/PROMPTS.md](docs/PROMPTS.md).
+- No other AI coding tool was used.
 - **At run time** the crew uses `gemini-4-neon` (Tirion fixes) and `gemini-4-hydrogen` (Triage and Reporter).
 
 More: [build plan](docs/IMPLEMENTATION_PLAN.md), [friction log](notes/friction.md).
